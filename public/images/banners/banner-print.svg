@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" fill="none">
+  <rect width="1200" height="480" fill="#F6F2EA"/>
+  <rect x="842" y="96" width="210" height="296" rx="3" fill="#E7E2D8" transform="rotate(7 947 244)"/>
+  <rect x="826" y="92" width="210" height="296" rx="3" fill="#FFFFFF" stroke="#1B1A22" stroke-width="2" transform="rotate(-3 931 240)"/>
+  <g transform="rotate(-3 931 240)">
+    <rect x="850" y="118" width="162" height="96" fill="#00A3E0"/>
+    <path d="M850 214l54-56 36 36 26-24 46 44z" fill="#C0185A"/>
+    <circle cx="988" cy="140" r="14" fill="#F5C400"/>
+    <rect x="850" y="232" width="140" height="10" rx="2" fill="#1B1A22"/>
+    <rect x="850" y="254" width="162" height="7" rx="2" fill="#A8A29E"/>
+    <rect x="850" y="270" width="150" height="7" rx="2" fill="#A8A29E"/>
+    <rect x="850" y="286" width="120" height="7" rx="2" fill="#A8A29E"/>
+    <g transform="translate(850 340)"><rect width="26" height="16" fill="#00A3E0"/><rect x="28" width="26" height="16" fill="#C0185A"/><rect x="56" width="26" height="16" fill="#F5C400"/><rect x="84" width="26" height="16" fill="#1B1A22"/></g>
+  </g>
+</svg>

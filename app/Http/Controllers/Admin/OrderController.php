@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AdminOrderFilterRequest;
+use App\Http\Requests\Admin\UpdateOrderStatusRequest;
+use App\Models\Order;
+use App\Models\OrderItem;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class OrderController extends Controller
+{
+    public function index(AdminOrderFilterRequest $request): View
+    {
+        $filters = $request->validated();
+        $activeStatus = $filters['status'] ?? '';
+        $activePaymentStatus = $filters['payment_status'] ?? '';
+        $search = trim((string) ($filters['q'] ?? ''));
+
+        $query = Order::with('user')->withCount('items');
+
+        if ($activeStatus !== '') {
+            $query->where('status', $activeStatus);
+        }
+
+        if ($activePaymentStatus !== '') {
+            $query->where('payment_status', $activePaymentStatus);
+        }
+
+        if ($search !== '') {
+            $like = "%{$search}%";
+            $query->where(function (Builder $builder) use ($like): void {
+                $builder
+                    ->where('order_number', 'like', $like)
+                    ->orWhere('recipient_name', 'like', $like)
+                    ->orWhere('recipient_phone', 'like', $like)
+                    ->orWhereHas('user', fn (Builder $u) => $u->where('email', 'like', $like));
+            });
+        }
+
+        $orders = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(15)->withQueryString();
+
+        return view('admin.orders.index', [
+            'orders' => $orders,
+            'activeStatus' => $activeStatus,
+            'activePaymentStatus' => $activePaymentStatus,
+            'search' => $search,
+            'statusLabels' => Order::statusLabels(),
+            'paymentStatusLabels' => Order::paymentStatusLabels(),
+        ]);
+    }
+
+    public function show(Order $order): View
+    {
+        $order->load(['user', 'branch', 'items', 'payments']);
+
+        $digits = preg_replace('/\D+/', '', (string) $order->recipient_phone);
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        }
+        $waMessage = rawurlencode("Halo {$order->recipient_name}, kami dari PrintShop ingin mengonfirmasi pesanan {$order->order_number} (Status: {$order->statusLabel()}).");
+        $whatsappUrl = $digits !== '' ? "https://wa.me/{$digits}?text={$waMessage}" : null;
+
+        return view('admin.orders.show', [
+            'order' => $order,
+            'statusLabels' => Order::statusLabels(),
+            'whatsappUrl' => $whatsappUrl,
+        ]);
+    }
+
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
+    {
+        $newStatus = (string) $request->validated()['status'];
+        $updates = ['status' => $newStatus];
+
+        if (in_array($newStatus, Order::PAID_AND_ABOVE_STATUSES, true) && $order->paid_at === null) {
+            $updates['payment_status'] = 'paid';
+            $updates['paid_at'] = now();
+        }
+
+        $order->update($updates);
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('success', "Status pesanan {$order->order_number} diperbarui menjadi {$order->statusLabel()}.");
+    }
+
+    public function downloadDesign(Order $order, OrderItem $item): StreamedResponse
+    {
+        if ($item->order_id !== $order->id || ! $item->design_file_path) {
+            abort(404);
+        }
+
+        if (! Storage::disk('local')->exists($item->design_file_path)) {
+            abort(404);
+        }
+
+        $downloadName = $item->design_file_name ?: basename($item->design_file_path);
+
+        return Storage::disk('local')->download($item->design_file_path, $downloadName);
+    }
+}

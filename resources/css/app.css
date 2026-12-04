@@ -1,0 +1,409 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+/*
+ * Arah visual Cipta Jaya: "kertas dan tinta".
+ * - paper: latar krem seperti kertas HVS di bawah lampu toko, bukan putih steril.
+ * - ink: hitam tinta untuk teks, harga, dan tombol utama.
+ * - magenta: satu aksen dari tinta proses CMYK, khusus untuk aksi utama dan status aktif.
+ * - Archivo (lebar variabel): grotesk poster; judul dibuat melebar seperti papan nama ruko.
+ */
+@theme {
+    --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-paper: #F6F2EA;
+    --color-ink: #1B1A22;
+    --color-ink-deep: #0E0D13;
+    --color-magenta: #C0185A;
+    --color-magenta-deep: #99104A;
+    --color-magenta-tint: #FBE7EE;
+    --color-whatsapp: #0F7A3E;
+
+    /* Warna bar kalibrasi CMYK, hanya dipakai untuk motif strip tipis. */
+    --color-proof-cyan: #00A3E0;
+    --color-proof-yellow: #F5C400;
+
+    /* Abu-abu teks redup digelapkan sedikit agar lolos WCAG AA (4.5:1) di atas latar kertas. */
+    --color-stone-500: #6B655F;
+    --color-stone-400: #8A837C;
+}
+
+@layer base {
+    body {
+        accent-color: var(--color-magenta);
+    }
+
+    h1,
+    h2 {
+        font-stretch: 112%;
+        letter-spacing: -0.01em;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button'],
+    [role='tab'] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-magenta);
+        outline-offset: 2px;
+    }
+}
+
+/* Angka harga rata kolom, seperti nota. */
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Motif identitas: tanda potong (crop mark) di empat sudut, persis seperti tanda
+ * yang dicetak di tepi lembar sebelum dipotong. Dipakai di bingkai gambar produk dan hero.
+ */
+.crop-marks {
+    position: relative;
+}
+
+.crop-marks::before {
+    --mark: currentColor;
+    --len: 12px;
+    --gap: -8px;
+
+    content: '';
+    position: absolute;
+    inset: var(--gap);
+    pointer-events: none;
+    background:
+        linear-gradient(var(--mark), var(--mark)) top left / var(--len) 1px,
+        linear-gradient(var(--mark), var(--mark)) top left / 1px var(--len),
+        linear-gradient(var(--mark), var(--mark)) top right / var(--len) 1px,
+        linear-gradient(var(--mark), var(--mark)) top right / 1px var(--len),
+        linear-gradient(var(--mark), var(--mark)) bottom left / var(--len) 1px,
+        linear-gradient(var(--mark), var(--mark)) bottom left / 1px var(--len),
+        linear-gradient(var(--mark), var(--mark)) bottom right / var(--len) 1px,
+        linear-gradient(var(--mark), var(--mark)) bottom right / 1px var(--len);
+    background-repeat: no-repeat;
+}
+
+/* Strip kalibrasi warna C-M-Y-K di tepi atas halaman, seperti color bar di lembar proof cetak. */
+.cmyk-bar {
+    height: 4px;
+    background: linear-gradient(
+        to right,
+        var(--color-proof-cyan) 0 25%,
+        var(--color-magenta) 25% 50%,
+        var(--color-proof-yellow) 50% 75%,
+        var(--color-ink) 75% 100%
+    );
+}
+
+/* Native <dialog> modal scroll-containment & backdrop styling */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(15 23 42 / 0.55);
+    backdrop-filter: blur(2px);
+}
+
+/* Native horizontal scroll-snap carousel */
+.carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: manipulation;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.carousel-track > * {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .carousel-track {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Responsive container-query table for customer order history */
+.table-wrapper {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+}
+
+@container (width < 640px) {
+    .responsive-orders-table,
+    .responsive-orders-table thead,
+    .responsive-orders-table tbody,
+    .responsive-orders-table tr,
+    .responsive-orders-table th,
+    .responsive-orders-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .responsive-orders-table thead {
+        display: none;
+    }
+
+    .responsive-orders-table tr {
+        margin-block-end: 0.875rem;
+        border: 1px solid #e7e5e4;
+        border-radius: 0.875rem;
+        background: #ffffff;
+        padding: 0.75rem 1rem;
+    }
+
+    .responsive-orders-table tbody th,
+    .responsive-orders-table tbody td {
+        padding: 0.35rem 0;
+        border: 0;
+        text-align: left;
+    }
+
+    .responsive-orders-table tbody th {
+        border-bottom: 1px solid #f5f5f4;
+        padding-bottom: 0.5rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .responsive-orders-table td::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        color: #6b655f;
+    }
+}
+
+/* Native swipeable <dialog> Navigation Drawer for Mobile Admin */
+.Drawer {
+    --drawer-width: min(18rem, 80dvw, 100dvw - 24px);
+    --drawer-backdrop: 0;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    overflow: visible;
+}
+
+dialog.Drawer::backdrop {
+    background: #000;
+    backdrop-filter: none;
+    opacity: calc(var(--drawer-backdrop) / 2);
+}
+
+.Drawer-scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    overflow-x: scroll;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+}
+
+.Drawer-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .Drawer-scroller {
+        scroll-behavior: smooth;
+    }
+}
+
+.Drawer-scroller::after {
+    content: '';
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100svh;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+    .Drawer {
+        timeline-scope: --drawer-fade;
+        animation: fade-drawer-backdrop linear both;
+        animation-timeline: --drawer-fade;
+    }
+
+    .Drawer-scroller {
+        scroll-timeline: --drawer-fade x;
+    }
+
+    @property --drawer-backdrop {
+        syntax: '<number>';
+        inherits: true;
+        initial-value: 0;
+    }
+
+    @keyframes fade-drawer-backdrop {
+        0% {
+            --drawer-backdrop: 1;
+        }
+        100% {
+            --drawer-backdrop: 0;
+        }
+    }
+}
+
+/* Accessible indeterminate loading spinner using native <progress> */
+@property --arc-start {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --arc-end {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --progress-dash-animation {
+    syntax: '*';
+    inherits: false;
+    initial-value: , progress-dash 3s ease-in-out infinite;
+}
+
+progress.loading-spinner:indeterminate::-webkit-progress-bar {
+    display: none;
+    background: none;
+}
+
+progress.loading-spinner:indeterminate::-webkit-progress-value {
+    display: none;
+    background: none;
+}
+
+progress.loading-spinner:indeterminate::-moz-progress-bar {
+    display: none;
+    background: none;
+}
+
+progress.loading-spinner:indeterminate::slider-fill {
+    display: none;
+    background: none;
+}
+
+progress.loading-spinner:indeterminate {
+    --_from: calc(90deg + var(--arc-start, 0deg));
+    --_to: calc(90deg + var(--arc-end, 158deg));
+    --size: 18px;
+    --thickness: 2.5px;
+    --spinner-color: currentColor;
+    --track-color: color-mix(in srgb, currentColor 25%, transparent);
+    --spinner-duration: 1.5s;
+    --_used-spinner-duration: var(--spinner-duration);
+
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    appearance: none;
+    background: conic-gradient(
+            from var(--_from),
+            var(--spinner-color) calc(var(--_to) - var(--_from)),
+            transparent 0
+        )
+        var(--track-color);
+    animation:
+        progress-spin var(--_used-spinner-duration) linear infinite
+        var(--progress-dash-animation, );
+}
+
+@supports (background-clip: border-area) {
+    progress.loading-spinner:indeterminate {
+        background-clip: border-area;
+        border: var(--thickness) solid transparent;
+        background-origin: border-box;
+    }
+}
+
+@supports not (background-clip: border-area) {
+    progress.loading-spinner:indeterminate {
+        --clip-boundary: calc(100% - var(--thickness));
+        mask-image: radial-gradient(
+            farthest-side,
+            transparent var(--clip-boundary),
+            black var(--clip-boundary)
+        );
+        border: 0;
+    }
+}
+
+@media (forced-colors: active) {
+    progress.loading-spinner:indeterminate {
+        forced-color-adjust: none;
+        --spinner-color: CanvasText;
+        --track-color: Canvas;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    progress.loading-spinner:indeterminate {
+        --_used-spinner-duration: 6s;
+        --progress-dash-animation: ;
+        --arc-end: 158deg;
+    }
+}
+
+@keyframes progress-spin {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@keyframes progress-dash {
+    from {
+        --arc-start: 0deg;
+        --arc-end: 3deg;
+    }
+    50% {
+        --arc-start: 100deg;
+        --arc-end: 358deg;
+    }
+    to {
+        --arc-start: 360deg;
+        --arc-end: 363deg;
+    }
+}

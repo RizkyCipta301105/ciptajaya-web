@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Services\ReceiptService;
+use App\Services\XenditService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+
+class PaymentController extends Controller
+{
+    public function pay(Order $order, XenditService $xenditService): JsonResponse
+    {
+        Gate::authorize('pay', $order);
+
+        if (! $order->canBePaid()) {
+            return response()->json([
+                'message' => 'Pesanan ini sudah dibayar atau tidak dapat dibayar lagi.',
+            ], 422);
+        }
+
+        try {
+            $paymentUrl = $xenditService->getOrCreateInvoiceUrl($order);
+
+            return response()->json([
+                'payment_url' => $paymentUrl,
+                'order_number' => $order->order_number,
+            ]);
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], str_contains($exception->getMessage(), 'belum dikonfigurasi') ? 503 : 502);
+        } catch (Throwable $exception) {
+            Log::error('Gagal membuat invoice Xendit.', [
+                'order_number' => $order->order_number,
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Gagal menghubungi gateway pembayaran Xendit. Silakan coba lagi.',
+            ], 502);
+        }
+    }
+
+    public function status(Order $order): JsonResponse
+    {
+        Gate::authorize('view', $order);
+
+        return response()->json([
+            'order_number' => $order->order_number,
+            'status' => $order->status,
+            'status_label' => $order->statusLabel(),
+            'payment_status' => $order->payment_status,
+            'payment_status_label' => $order->paymentStatusLabel(),
+            'is_paid' => $order->payment_status === Order::PAYMENT_PAID,
+        ]);
+    }
+
+    public function downloadReceipt(Order $order, ReceiptService $receiptService): Response
+    {
+        Gate::authorize('downloadReceipt', $order);
+
+        return $receiptService->downloadPdf($order);
+    }
+}
