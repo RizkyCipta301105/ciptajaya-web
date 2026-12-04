@@ -1,30 +1,96 @@
-# PrintShop — Aplikasi Percetakan Digital Laravel
+# Cipta Jaya Printing
 
-Aplikasi toko percetakan digital berbasis Laravel, MySQL, Blade, Tailwind CSS, **Xendit Invoices API v2**, dan DomPDF (`barryvdh/laravel-dompdf`).
+Web toko untuk **Cipta Jaya Printing**, usaha print, fotokopi, spanduk, dan ATK di Pekarungan, Sukodono, Sidoarjo. Dibuat untuk tugas praktikum Pemrograman Web dan Aplikasi (PENS) dengan Cipta Jaya Printing sebagai mitra UMKM.
 
----
+Pelanggan bisa lihat katalog, hitung harga, upload file desain, checkout, dan bayar lewat Xendit (test mode). Pemilik toko mengelola produk, pesanan, banner, dan pengaturan toko dari halaman admin.
 
-## 1. Persiapan Awal
+## Stack
+
+- Laravel 13 (PHP 8.3+), Blade, Laravel Breeze untuk login dan registrasi
+- Tailwind CSS 4 lewat Vite, Alpine.js, font Archivo Variable
+- MySQL
+- Xendit Invoices API v2 (test mode) untuk pembayaran
+- DomPDF (`barryvdh/laravel-dompdf`) untuk receipt PDF
+- Queue `database` untuk kirim email receipt
+
+## Fitur
+
+**Pelanggan**
+- Beranda, katalog (`/katalog`), halaman kategori (`/k/{slug}`), dan detail produk (`/p/{slug}`)
+- Varian, opsi finishing, dan harga bertingkat sesuai jumlah
+- Keranjang dan checkout
+- Upload file desain per item pesanan
+- Riwayat pesanan (`/pesanan`), bayar lewat Xendit, cek status bayar, unduh receipt PDF
+- Registrasi dengan verifikasi email, edit profil
+
+**Admin** (`/admin`)
+- Dashboard
+- Kelola kategori, subkategori, produk, banner, dan cabang
+- Daftar pesanan, ubah status, unduh file desain pelanggan
+- Pengaturan toko (nama, tagline, alamat, jam buka, WhatsApp)
+
+Jumlah "dipesan N kali" di produk bertambah otomatis saat pesanan lunas.
+
+## Data toko di seeder
+
+Seeder (`SettingAndBranchSeeder`, `CatalogSeeder`) sudah memakai data asli toko:
+
+- Alamat: Pekorungan, Pekarungan, Kec. Sukodono, Kab. Sidoarjo, Jawa Timur 61258
+- Jam buka: setiap hari, 07.00 sampai 22.00 WIB
+- WhatsApp: 0896-9998-2010
+- Harga per lembar dari pemilik: print warna Rp2.000, print hitam putih Rp1.000, fotokopi Rp300 (bisa ditunggu)
+
+Kategori aktif: Print & Fotokopi, Banner & Spanduk, Cetak Stiker & Label, Kartu Nama & Brosur, Alat Tulis (ATK).
+
+## Desain
+
+Gaya "kertas dan tinta": latar krem kertas, teks tinta gelap, dan magenta sebagai satu-satunya aksen. Token warna ada di `resources/css/app.css`. Detail aturan desain dan catatan redesain ada di [`docs/handoff-redesain.md`](docs/handoff-redesain.md).
+
+## Menjalankan di lokal
+
+### Pakai Laravel Herd (cara yang dipakai sekarang)
 
 ```bash
 composer install
-npm install && npm run build
+npm install
+npm run build
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed
-php artisan storage:link
 ```
 
-> Catatan keamanan: Jangan pernah menyimpan kunci rahasia (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, `MAIL_PASSWORD`, `ADMIN_PASSWORD`) di dalam kode. Selalu isi melalui file `.env`.
+Isi `.env` (lihat bagian di bawah), lalu:
 
----
+```bash
+mysql -uroot -e "CREATE DATABASE printshop"
+php artisan migrate --seed
+php artisan storage:link
+herd link printshop
+```
 
-## 2. Konfigurasi `.env`
+Buka `http://printshop.test`. Saat mengubah tampilan, jalankan `npm run dev` supaya CSS dan JS ter-update otomatis.
 
-Salin atau sesuaikan variabel berikut pada file `.env` Anda:
+### Tanpa Herd
+
+```bash
+php artisan serve --port=8000
+```
+
+Lalu set `APP_URL=http://localhost:8000` di `.env`.
+
+### Queue worker
+
+Email receipt dikirim lewat queue. Jalankan di terminal terpisah:
+
+```bash
+php artisan queue:work
+```
+
+Kalau `MAIL_MAILER=log`, isi email (link verifikasi akun dan receipt) bisa dilihat di `storage/logs/laravel.log`.
+
+## Konfigurasi `.env`
 
 ```dotenv
-APP_URL=http://localhost:8000
+APP_URL=http://printshop.test
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -33,84 +99,56 @@ DB_DATABASE=printshop
 DB_USERNAME=root
 DB_PASSWORD=
 
-# Wajib 'database' agar email receipt dikirim asynchronous via queue
 QUEUE_CONNECTION=database
 
-# Akun admin seeder & batas domain registrasi
-ADMIN_EMAIL_DOMAIN=tokoanda.com
-ADMIN_EMAIL=owner@tokoanda.com
-ADMIN_PASSWORD=ganti-password-admin
+# Akun admin dibuat oleh seeder. Email admin wajib memakai domain ini.
+ADMIN_EMAIL_DOMAIN=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
 
-# Xendit Test Mode (ambil dari Xendit Dashboard -> mode Test -> Settings)
-XENDIT_SECRET_KEY=xnd_development_xxxxxxxxxxxx
-XENDIT_WEBHOOK_TOKEN=token-verifikasi-webhook-xendit
+# Xendit test mode
+XENDIT_SECRET_KEY=
+XENDIT_WEBHOOK_TOKEN=
 XENDIT_BASE_URL=https://api.xendit.co
 XENDIT_INVOICE_DURATION=86400
 
-# Email SMTP (contoh lokal pakai 'log' atau Gmail/Mailtrap)
-MAIL_MAILER=smtp
-MAIL_SCHEME=null
-MAIL_HOST=sandbox.smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=username-smtp
-MAIL_PASSWORD=password-smtp
-MAIL_FROM_ADDRESS="no-reply@tokoanda.com"
-MAIL_FROM_NAME="PrintShop"
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=
+MAIL_FROM_NAME="Cipta Jaya Printing"
 ```
 
-Di mana mengambil kunci Xendit di Dashboard:
-1. Login ke [Xendit Dashboard](https://dashboard.xendit.co/) dan aktifkan switch **Test Mode** di pojok kiri atas.
-2. **Secret Key (`XENDIT_SECRET_KEY`)**: buka **Settings** -> **API Keys** -> buat atau salin Secret Key (`xnd_development_...`).
-3. **Webhook Verification Token (`XENDIT_WEBHOOK_TOKEN`)**: buka **Settings** -> **Webhooks** -> salin **Webhook Verification Token**.
+Jangan simpan kunci rahasia (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, `MAIL_PASSWORD`, `ADMIN_PASSWORD`) di kode. Isi hanya di `.env`, dan `.env` tidak ikut ke Git. Kalau `ADMIN_PASSWORD` dikosongkan, seeder membuat password acak.
 
----
+Kunci Xendit diambil dari [Xendit Dashboard](https://dashboard.xendit.co/) dalam mode Test:
+1. **Secret key**: Settings, API Keys, salin key `xnd_development_...`
+2. **Webhook token**: Settings, Webhooks, salin Webhook Verification Token
 
-## 3. Menjalankan Server & Queue Worker
+## Tes pembayaran Xendit
 
-Receipt email (beserta lampiran PDF otomatis) menggunakan queue (`ShouldQueue`) dengan `QUEUE_CONNECTION=database`. Jalankan queue worker di terminal terpisah agar email langsung diproses:
+Xendit butuh URL publik HTTPS untuk mengirim webhook ke `POST /xendit/webhook`. Di lokal bisa pakai `herd share` atau ngrok:
 
 ```bash
-php artisan serve --port=8000
-php artisan queue:work
+ngrok http 8000
 ```
 
-Jika menggunakan `MAIL_MAILER=log` untuk uji lokal, hasil email (termasuk link verifikasi akun dan email receipt) dapat diperiksa pada `storage/logs/laravel.log`.
+1. Di Xendit Dashboard (Test Mode), buka Settings, Webhooks. Isi URL untuk Invoice paid dan Invoice expired dengan `https://<url-publik>/xendit/webhook`.
+2. Login sebagai pelanggan yang sudah verifikasi email, masukkan produk ke keranjang, lalu checkout.
+3. Di halaman pesanan, klik **Bayar Sekarang**. Kamu diarahkan ke halaman pembayaran Xendit.
+4. Pilih metode bayar, lalu klik **Simulate Payment**.
+5. Setelah webhook masuk, status bayar jadi **Lunas** dan pesanan jadi **Diproses** (atau **Menunggu File** kalau masih ada item tanpa file desain). Email receipt dengan lampiran PDF dikirim lewat queue, dan tombol unduh receipt aktif.
 
----
-
-## 4. Menghubungkan Webhook Xendit dengan `ngrok`
-
-Xendit membutuhkan URL publik HTTPS untuk mengirim notifikasi webhook ke `POST /xendit/webhook` (sudah dikecualikan dari CSRF):
-
-1. Jalankan tunnel ngrok ke port server Laravel:
-   ```bash
-   ngrok http 8000
-   ```
-2. Salin URL HTTPS yang diberikan ngrok (misalnya `https://abcd-1234.ngrok-free.app`).
-3. Buka **Xendit Dashboard (Test Mode)** -> **Settings** -> **Webhooks**.
-4. Pada bagian **Invoices -> Invoice paid / Invoice expired**, isi Webhook URL dengan:
-   ```text
-   https://abcd-1234.ngrok-free.app/xendit/webhook
-   ```
-5. Simpan dan tekan **Test and Save** bila tersedia.
-
----
-
-## 5. Cara Tes Pembayaran di Xendit Test Mode
-
-1. Login sebagai customer terverifikasi, tambahkan produk ke keranjang, lalu lakukan Checkout hingga masuk ke halaman detail pesanan (`/pesanan/{order_number}`).
-2. Pastikan `php artisan queue:work` dan `ngrok http 8000` sedang berjalan.
-3. Klik tombol **Bayar Sekarang** — server membuat invoice Xendit dan mengarahkan browser ke halaman checkout **Xendit Test Mode**.
-4. Pilih metode pembayaran (misalnya **Virtual Account BCA**, **QRIS**, atau **E-Wallet**), lalu klik tombol **Simulate Payment** di halaman Xendit Test Mode.
-5. Setelah simulasi sukses, Xendit akan mengarahkan kembali ke `/pesanan/{order_number}?payment=finish` dan mengirim HTTP POST webhook ke `/xendit/webhook`:
-   - Aplikasi memverifikasi header `x-callback-token` dan kecocokan `amount`.
-   - Status pembayaran berubah menjadi **Lunas**, status pesanan berubah menjadi **Diproses** (atau tetap **Menunggu File** bila ada item belum mengunggah file desain).
-   - Queue worker otomatis mengirim email **Bukti Pembayaran** lengkap dengan lampiran **Receipt PDF**, dan tombol **Unduh Receipt (PDF)** langsung aktif di halaman Transaksi customer.
-
----
-
-## 6. Menjalankan Pengujian Otomatis
+## Testing
 
 ```bash
 php artisan test
 ```
+
+Status terakhir: 56 test lulus.
+
+## Yang belum selesai
+
+- Harga spanduk, stiker, dan kartu nama masih estimasi tim, belum dikonfirmasi ke toko.
+- Estimasi 3 hari kerja untuk spanduk masih perkiraan.
+- Daftar barang dan harga ATK belum ada. Halaman ATK sementara mengajak tanya lewat WhatsApp.
+- Gambar produk dan banner masih ilustrasi SVG placeholder di `public/images/`, belum foto asli. Foto bisa diunggah lewat admin.
+- `.env.example` masih memakai `APP_NAME=printshop` dan domain contoh `tokoanda.com`.
