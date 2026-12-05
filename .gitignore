@@ -29,3 +29,11 @@ Thumbs.db
 # Lokal
 /_backup_sebelum_redesain
 /.claude/settings.local.json
+
+# File bantuan AI (hanya lokal)
+/.agents
+/.claude
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/.mcp.json

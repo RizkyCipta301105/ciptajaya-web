@@ -4,6 +4,22 @@ Web toko untuk **Cipta Jaya Printing**, usaha print, fotokopi, spanduk, dan ATK 
 
 Pelanggan bisa lihat katalog, hitung harga, upload file desain, checkout, dan bayar lewat Xendit (test mode). Pemilik toko mengelola produk, pesanan, banner, dan pengaturan toko dari halaman admin.
 
+## Masalah yang dijawab
+
+Project ini berangkat dari kajian kelompok soal masalah usaha percetakan: *belum optimalnya pengelolaan pesanan dan operasional akibat pencatatan manual*.
+
+| Masalah | Status |
+| --- | --- |
+| Pencatatan pesanan manual | ✅ Pesanan online dengan nomor pesanan |
+| Salah hitung biaya | ✅ Harga dihitung sistem |
+| Status pesanan sulit dipantau | ✅ Status bisa dilihat pelanggan dan admin |
+| File pelanggan berantakan | ✅ File tersimpan per pesanan |
+| Antrean belum teratur | ⚠️ Belum ada urutan antrean |
+| Laporan penjualan | ⚠️ Baru omzet harian dan bulanan |
+| Stok bahan, pengeluaran, laba | ❌ Belum ada |
+
+Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/masalah-mitra.md).
+
 ## Stack
 
 - Laravel 13 (PHP 8.3+), Blade, Laravel Breeze untuk login dan registrasi
