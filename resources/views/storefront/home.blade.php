@@ -124,7 +124,7 @@
                                 height="480"
                                 @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif
                                 class="hidden h-full w-full object-cover md:block"
-                                onerror="this.remove()"
+                                onerror="this.parentElement.classList.remove('md:grid-cols-2'); this.remove()"
                             >
                         </div>
                     @endforeach

@@ -149,9 +149,23 @@ class AdminSalesReportTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.reports.index', ['periode' => 'rentang', 'dari' => '2026-10-01', 'sampai' => '2026-10-31']))
             ->assertOk()
-            ->assertSee('Belum ada pesanan lunas')
+            ->assertSee('Belum ada pesanan lunas pada periode ini.')
+            ->assertSee('Pesanan lunas terakhir dibayar 10 Desember 2026.')
             ->assertDontSee('Rata-rata per pesanan')
-            ->assertDontSee('Layanan terlaris');
+            ->assertDontSee('Layanan terlaris')
+            ->assertDontSee('Ekspor CSV');
+    }
+
+    public function test_store_without_any_paid_order_gets_first_run_explanation(): void
+    {
+        Order::query()->where('payment_status', Order::PAYMENT_PAID)->delete();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertSee('Belum ada pesanan yang lunas.')
+            ->assertSee('Laporan terisi sendiri begitu ada pembayaran lunas')
+            ->assertDontSee('Belum ada pesanan lunas pada periode ini.');
     }
 
     public function test_csv_export_lists_paid_orders_in_selected_period(): void

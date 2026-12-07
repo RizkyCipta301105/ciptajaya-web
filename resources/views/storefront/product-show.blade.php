@@ -26,20 +26,29 @@
         <div x-data="printCalculator(@js($calculatorConfig), @js(old('upload_mode', 'later')))" class="grid gap-8 lg:grid-cols-12">
             {{-- Left Column: Product Preview + Description & File Guidelines --}}
             <div class="space-y-6 lg:col-span-5">
-                <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white p-4" x-data="{ activeImage: @js($product->thumbnail ?: '/images/products/product-card.svg') }">
+                @php $mainImage = $product->thumbnail ?: '/images/products/product-card.svg'; @endphp
+                <div
+                    class="overflow-hidden rounded-2xl border border-stone-200 bg-white p-4"
+                    x-data="{ activeImage: @js($mainImage), failed: false, fallback: '/images/products/product-card.svg' }"
+                >
                     <div class="aspect-square overflow-hidden rounded-xl bg-stone-100">
+                        {{-- src ditulis di HTML supaya foto utama dimuat tanpa menunggu Alpine. --}}
                         <img
-                            :src="activeImage"
+                            src="{{ $mainImage }}"
+                            :src="failed ? fallback : activeImage"
                             alt="{{ $product->name }}"
                             width="800"
                             height="800"
                             fetchpriority="high"
-                            x-on:error="activeImage = '/images/products/product-card.svg'"
+                            x-init="if ($el.complete && $el.naturalWidth === 0) failed = true"
+                            x-on:error="failed = true"
                             class="h-full w-full object-cover"
                         >
                     </div>
-                    @if (str_starts_with((string) $product->thumbnail, 'https://images.unsplash.com/'))
-                        <p class="mt-2 text-xs text-stone-600">Foto ilustrasi dari Unsplash, bukan hasil cetak toko.</p>
+                    @if (str_starts_with($mainImage, 'https://images.unsplash.com/'))
+                        <p x-show="! failed && activeImage.startsWith('https://images.unsplash.com/')" class="mt-2 text-xs text-stone-600">
+                            Foto ilustrasi dari Unsplash, bukan hasil cetak toko.
+                        </p>
                     @endif
 
                     @if (count((array) $product->gallery) > 1)
@@ -47,7 +56,7 @@
                             @foreach ((array) $product->gallery as $galleryImage)
                                 <button
                                     type="button"
-                                    @click="activeImage = @js($galleryImage)"
+                                    @click="activeImage = @js($galleryImage); failed = false"
                                     :class="activeImage === @js($galleryImage) ? 'border-magenta ring-2 ring-magenta/20' : 'border-stone-200'"
                                     class="h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-stone-50 cursor-pointer"
                                 >

@@ -60,7 +60,7 @@
                         <article class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
                             <div class="flex gap-4">
                                 <a href="{{ route('products.show', $item['product']) }}" class="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 sm:h-24 sm:w-24">
-                                    <img src="{{ $item['thumbnail'] }}" alt="{{ $item['product_name'] }}" onerror="this.onerror=null;this.src='/images/products/product-card.svg'" class="h-full w-full object-cover">
+                                    <img src="{{ $item['thumbnail'] }}" alt="{{ $item['product_name'] }}" width="96" height="96" onerror="this.onerror=null;this.src='/images/products/product-card.svg'" class="h-full w-full object-cover">
                                 </a>
 
                                 <div class="min-w-0 flex-1">

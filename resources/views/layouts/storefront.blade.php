@@ -284,7 +284,10 @@
         </div>
 
         <div class="border-t border-stone-700">
-            <p class="mx-auto max-w-7xl px-4 py-4 text-xs text-stone-400">&copy; {{ date('Y') }} {{ $siteName }}. Foto ilustrasi produk dari <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-white">Unsplash</a>, bukan foto toko.</p>
+            <p class="mx-auto max-w-7xl px-4 py-2 text-xs text-stone-400">
+                &copy; {{ date('Y') }} {{ $siteName }}. Foto ilustrasi produk dari
+                <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-white">Unsplash<span class="sr-only"> (buka di tab baru)</span></a>, bukan foto toko.
+            </p>
         </div>
     </footer>
 

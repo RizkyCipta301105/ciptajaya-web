@@ -52,6 +52,21 @@ class SalesReportService
     }
 
     /**
+     * Waktu bayar (WIB) pesanan lunas terakhir dari semua periode, atau null kalau belum pernah ada.
+     */
+    public function lastPaidAt(): ?CarbonImmutable
+    {
+        $latest = Order::query()
+            ->where('orders.payment_status', Order::PAYMENT_PAID)
+            ->selectRaw('MAX('.self::PAID_TIME.') as paid_time')
+            ->value('paid_time');
+
+        return $latest === null
+            ? null
+            : CarbonImmutable::parse($latest, 'UTC')->setTimezone(ReportPeriod::TIMEZONE);
+    }
+
+    /**
      * Omzet per hari (WIB). Hari tanpa pesanan lunas tidak ikut.
      *
      * @return Collection<int, array{date: CarbonImmutable, orders_count: int, revenue: int}>

@@ -16,13 +16,16 @@ class ReportController extends Controller
     public function index(SalesReportRequest $request): View
     {
         $period = $request->period();
+        $summary = $this->reports->summary($period);
 
         return view('admin.reports.index', [
             'period' => $period,
             'presets' => ReportPeriod::presetLabels(),
-            'summary' => $this->reports->summary($period),
+            'summary' => $summary,
             'daily' => $this->reports->daily($period),
             'products' => $this->reports->topProducts($period),
+            // Hanya dibutuhkan empty state, untuk membedakan "belum pernah ada" dan "periode ini kosong".
+            'lastPaidAt' => $summary['orders_count'] === 0 ? $this->reports->lastPaidAt() : null,
         ]);
     }
 
