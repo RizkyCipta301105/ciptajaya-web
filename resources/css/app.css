@@ -65,6 +65,11 @@
         outline: 2px solid var(--color-magenta);
         outline-offset: 2px;
     }
+
+    /* Sembunyikan elemen Alpine sampai Alpine selesai dimuat. */
+    [x-cloak] {
+        display: none !important;
+    }
 }
 
 /* Angka harga rata kolom, seperti nota. */
