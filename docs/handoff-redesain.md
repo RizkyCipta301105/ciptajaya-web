@@ -61,7 +61,7 @@ Data ini ada di `database/seeders/SettingAndBranchSeeder.php` dan `CatalogSeeder
 3. Harga spanduk, stiker, dan kartu nama masih estimasi tim. Konfirmasi ke toko, lalu ubah lewat admin atau seeder.
 4. Estimasi 3 hari kerja untuk spanduk masih perkiraan dari "beberapa hari".
 5. Daftar barang dan harga ATK belum ada. Saat ini halaman ATK menampilkan ajakan tanya lewat WA.
-6. Foto asli belum ada. Unggah lewat Admin, Produk, atau Banner.
+6. Foto asli toko belum ada. Sementara pakai foto ilustrasi Unsplash (daftar dan lisensinya di `docs/foto-unsplash.md`). Ganti lewat Admin, Produk, atau Banner kalau foto asli sudah ada.
 7. `.env.example` masih `APP_NAME=printshop` dan domain contoh `tokoanda.com`.
 8. File build lama di `public/build/assets/` boleh dihapus (`npm run build` membuat ulang).
 9. Setelah semua beres, hapus folder `_backup_sebelum_redesain/`.

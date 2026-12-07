@@ -123,7 +123,8 @@
                                 width="1200"
                                 height="480"
                                 @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif
-                                class="hidden h-full w-full object-cover object-right md:block"
+                                class="hidden h-full w-full object-cover md:block"
+                                onerror="this.remove()"
                             >
                         </div>
                     @endforeach
@@ -152,7 +153,7 @@
                 @foreach ($promoBanners->take(4) as $promo)
                     <li>
                         <a href="{{ $promo->cta_url ?: route('catalog.index') }}" class="flex h-full items-center gap-4 rounded-xl border border-stone-300 bg-white p-4 hover:border-ink">
-                            <img src="{{ $promo->image_path }}" alt="" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-sm bg-paper object-cover">
+                            <img src="{{ $promo->image_path }}" alt="" width="96" height="64" loading="lazy" class="h-16 w-24 shrink-0 rounded-sm bg-paper object-cover" onerror="this.remove()">
                             <span class="min-w-0">
                                 @if ($promo->badge_text)
                                     <span class="block text-xs font-bold text-magenta">{{ $promo->badge_text }}</span>

@@ -31,9 +31,16 @@
                         <img
                             :src="activeImage"
                             alt="{{ $product->name }}"
+                            width="800"
+                            height="800"
+                            fetchpriority="high"
+                            x-on:error="activeImage = '/images/products/product-card.svg'"
                             class="h-full w-full object-cover"
                         >
                     </div>
+                    @if (str_starts_with((string) $product->thumbnail, 'https://images.unsplash.com/'))
+                        <p class="mt-2 text-xs text-stone-600">Foto ilustrasi dari Unsplash, bukan hasil cetak toko.</p>
+                    @endif
 
                     @if (count((array) $product->gallery) > 1)
                         <div class="mt-3 flex gap-2 overflow-x-auto pb-1">

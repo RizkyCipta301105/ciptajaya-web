@@ -113,7 +113,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 2000,
                 'min_order' => 1,
                 'lead_time_days' => 0,
-                'thumbnail' => '/images/products/print-warna.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1780854352631-8bd370a2b03d?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [],
@@ -136,7 +136,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 1000,
                 'min_order' => 1,
                 'lead_time_days' => 0,
-                'thumbnail' => '/images/products/print-hitam-putih.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1516409590654-e8d51fc2d25c?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [],
@@ -159,7 +159,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 300,
                 'min_order' => 1,
                 'lead_time_days' => 0,
-                'thumbnail' => '/images/products/fotokopi.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1650094980833-7373de26feb6?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [],
@@ -185,7 +185,7 @@ class CatalogSeeder extends Seeder
                 'min_length' => 0.5,
                 'min_area' => 1.0,
                 'lead_time_days' => 3,
-                'thumbnail' => '/images/products/banner-spanduk.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1693031630369-bd429a57f115?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [
@@ -221,7 +221,7 @@ class CatalogSeeder extends Seeder
                 'min_length' => 1.0,
                 'min_area' => 2.0,
                 'lead_time_days' => 3,
-                'thumbnail' => '/images/products/banner-spanduk.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1770017863955-56a1501a3c93?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [
@@ -253,7 +253,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 165000,
                 'min_order' => 1,
                 'lead_time_days' => 3,
-                'thumbnail' => '/images/products/banner-spanduk.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1758708536058-142d64336046?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [
@@ -287,7 +287,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 6000,
                 'min_order' => 1,
                 'lead_time_days' => 1,
-                'thumbnail' => '/images/products/stiker-label.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1621252756235-7f37e5e5125e?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [
@@ -325,7 +325,7 @@ class CatalogSeeder extends Seeder
                 'min_length' => 0.5,
                 'min_area' => 1.0,
                 'lead_time_days' => 2,
-                'thumbnail' => '/images/products/stiker-label.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1621252756235-7f37e5e5125e?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => false,
                 'sold_count' => 0,
                 'variants' => [
@@ -361,7 +361,7 @@ class CatalogSeeder extends Seeder
                 'min_length' => 0.5,
                 'min_area' => 1.0,
                 'lead_time_days' => 2,
-                'thumbnail' => '/images/products/stiker-label.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1621252756235-7f37e5e5125e?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => false,
                 'sold_count' => 0,
                 'variants' => [
@@ -393,7 +393,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 35000,
                 'min_order' => 1,
                 'lead_time_days' => 1,
-                'thumbnail' => '/images/products/kartu-brosur.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1513710281312-7a43f9cdbfcc?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [
@@ -426,7 +426,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 7500,
                 'min_order' => 5,
                 'lead_time_days' => 2,
-                'thumbnail' => '/images/products/kartu-brosur.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1513710281312-7a43f9cdbfcc?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => false,
                 'sold_count' => 0,
                 'variants' => [
@@ -456,7 +456,7 @@ class CatalogSeeder extends Seeder
                 'base_price' => 135000,
                 'min_order' => 1,
                 'lead_time_days' => 2,
-                'thumbnail' => '/images/products/kartu-brosur.svg',
+                'thumbnail' => 'https://images.unsplash.com/photo-1562240020-ce31ccb0fa7d?w=800&h=800&fit=crop&q=70&auto=format',
                 'is_featured' => true,
                 'sold_count' => 0,
                 'variants' => [

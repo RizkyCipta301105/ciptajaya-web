@@ -14,6 +14,7 @@
             width="400"
             height="400"
             loading="lazy"
+            onerror="this.onerror=null;this.src='/images/products/product-card.svg'"
             class="aspect-square w-full rounded-sm bg-paper object-cover"
         >
     </div>
