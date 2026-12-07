@@ -5,8 +5,8 @@
 @section('content')
     <div class="mx-auto max-w-7xl px-4 pb-24 pt-5 lg:pb-10">
         {{-- Breadcrumbs --}}
-        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-            <a href="{{ route('home') }}" class="hover:text-ink hover:underline">Beranda</a>
+        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">Beranda</a>
             <span>/</span>
             <span class="font-semibold text-stone-800">Keranjang Belanja</span>
         </nav>
@@ -48,7 +48,7 @@
                 </div>
                 <h2 class="mt-4 text-lg font-bold text-stone-900">Keranjang belanja masih kosong</h2>
                 <p class="mt-1 text-sm text-stone-600">Pilih produk cetak satuan atau meteran terlebih dahulu untuk menghitung harga dan memesan.</p>
-                <a href="{{ route('catalog.index') }}" class="mt-5 inline-flex rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-ink-deep">
+                <a href="{{ route('catalog.index') }}" class="mt-5 inline-flex h-11 items-center rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-ink-deep">
                     Pilih layanan lain
                 </a>
             </div>

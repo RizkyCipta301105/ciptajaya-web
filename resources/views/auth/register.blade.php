@@ -56,10 +56,9 @@
                 <button
                     type="button"
                     @click="show = !show"
-                    class="absolute inset-y-0 right-2 my-auto h-7 rounded px-2 text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
-                    x-text="show ? 'Tutup' : 'Lihat'"
-                    aria-label="Tampilkan atau sembunyikan kata sandi"
-                ></button>
+                    class="absolute inset-y-0 right-0 h-11 rounded-r-lg px-3 text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
+                    x-bind:aria-pressed="show.toString()"
+                ><span x-text="show ? 'Tutup' : 'Lihat'">Lihat</span><span class="sr-only"> kata sandi</span></button>
             </div>
             <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
@@ -79,21 +78,20 @@
                 <button
                     type="button"
                     @click="show = !show"
-                    class="absolute inset-y-0 right-2 my-auto h-7 rounded px-2 text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
-                    x-text="show ? 'Tutup' : 'Lihat'"
-                    aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi"
-                ></button>
+                    class="absolute inset-y-0 right-0 h-11 rounded-r-lg px-3 text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
+                    x-bind:aria-pressed="show.toString()"
+                ><span x-text="show ? 'Tutup' : 'Lihat'">Lihat</span><span class="sr-only"> konfirmasi kata sandi</span></button>
             </div>
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5" />
         </div>
 
-        <button type="submit" class="w-full rounded-lg bg-magenta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-magenta-deep cursor-pointer">
+        <button type="submit" class="h-11 w-full rounded-lg bg-magenta px-4 text-sm font-semibold text-white transition hover:bg-magenta-deep cursor-pointer">
             Buat Akun
         </button>
 
         <p class="pt-2 text-center text-sm text-stone-600">
             Sudah memiliki akun?
-            <a href="{{ route('login') }}" class="font-semibold text-ink hover:underline">Masuk di sini</a>
+            <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center font-semibold text-ink hover:underline">Masuk di sini</a>
         </p>
     </form>
 </x-guest-layout>

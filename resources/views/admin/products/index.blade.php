@@ -31,7 +31,7 @@
 
     <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-2xs">
         <table class="w-full border-collapse text-left text-sm">
-            <thead class="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-600">
+            <thead class="border-b border-stone-200 bg-stone-50 text-xs font-bold text-stone-600">
                 <tr>
                     <th class="px-4 py-3">Produk</th>
                     <th class="px-4 py-3">Kategori</th>
@@ -66,7 +66,7 @@
                             Rp {{ number_format($product->base_price, 0, ',', '.') }}
                         </td>
                         <td class="px-4 py-3 text-xs">
-                            <span class="rounded-full px-2.5 py-0.5 font-bold {{ $product->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-500' }}">
+                            <span class="rounded-full px-2.5 py-0.5 font-bold {{ $product->is_active ? 'bg-ink text-white' : 'bg-stone-100 text-stone-600' }}">
                                 {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </td>
@@ -76,7 +76,7 @@
                                 <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Hapus produk ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-bold text-magenta hover:bg-rose-50 cursor-pointer">Hapus</button>
+                                    <button type="submit" class="rounded-lg border border-magenta px-2.5 py-1 text-xs font-bold text-magenta hover:bg-magenta-tint cursor-pointer">Hapus</button>
                                 </form>
                             </div>
                         </td>

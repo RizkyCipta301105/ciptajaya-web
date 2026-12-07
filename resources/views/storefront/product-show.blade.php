@@ -5,17 +5,17 @@
 @section('content')
     <div class="mx-auto max-w-7xl px-4 pb-24 pt-5 lg:pb-8">
         {{-- Breadcrumbs --}}
-        <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-            <a href="{{ route('home') }}" class="hover:text-ink hover:underline">Beranda</a>
+        <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">Beranda</a>
             <span>/</span>
             @if ($product->category)
-                <a href="{{ route('categories.show', $product->category) }}" class="hover:text-ink hover:underline">
+                <a href="{{ route('categories.show', $product->category) }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">
                     {{ $product->category->name }}
                 </a>
                 <span>/</span>
             @endif
             @if ($product->subcategory)
-                <a href="{{ route('categories.show', ['category' => $product->category, 'sub' => $product->subcategory->slug]) }}" class="hover:text-ink hover:underline">
+                <a href="{{ route('categories.show', ['category' => $product->category, 'sub' => $product->subcategory->slug]) }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">
                     {{ $product->subcategory->name }}
                 </a>
                 <span>/</span>
@@ -182,15 +182,16 @@
                                         <button
                                             type="button"
                                             @click="selectedVariantId = variant.id"
+                                            :aria-pressed="(selectedVariantId === variant.id).toString()"
                                             :class="selectedVariantId === variant.id
                                                 ? 'border-ink bg-paper text-ink ring-1 ring-ink'
-                                                : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'"
-                                            class="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer"
+                                                : 'border-stone-400 bg-white text-stone-700 hover:border-ink'"
+                                            class="flex min-h-11 items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer"
                                         >
                                             <span x-text="variant.name"></span>
                                             <span
                                                 class="ml-2 shrink-0 text-xs"
-                                                :class="variant.price_delta === 0 ? 'text-stone-400' : (variant.price_delta > 0 ? 'text-ink' : 'text-emerald-700')"
+                                                :class="variant.price_delta === 0 ? 'text-stone-500' : (variant.price_delta > 0 ? 'text-ink' : 'text-magenta-deep')"
                                                 x-text="variant.price_delta === 0 ? 'Standar' : (variant.price_delta > 0 ? '+ ' + formatRp(variant.price_delta) : '- ' + formatRp(Math.abs(variant.price_delta)))"
                                             ></span>
                                         </button>
@@ -245,7 +246,7 @@
                                             :min="config.minLength"
                                             x-model.number="length"
                                             required
-                                            class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-900 focus:border-ink"
+                                            class="mt-1 h-11 w-full rounded-lg border border-stone-400 px-3 text-sm font-semibold text-stone-900 focus:border-ink"
                                         >
                                     </div>
                                     <div>
@@ -258,7 +259,7 @@
                                             :min="config.minWidth"
                                             x-model.number="width"
                                             required
-                                            class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-900 focus:border-ink"
+                                            class="mt-1 h-11 w-full rounded-lg border border-stone-400 px-3 text-sm font-semibold text-stone-900 focus:border-ink"
                                         >
                                     </div>
                                 @endif
@@ -322,10 +323,11 @@
                                                 <button
                                                     type="button"
                                                     @click="selectedFinishings[group.group_name] = option.id"
+                                                    :aria-pressed="(selectedFinishings[group.group_name] === option.id).toString()"
                                                     :class="selectedFinishings[group.group_name] === option.id
                                                         ? 'border-ink bg-paper text-ink ring-1 ring-ink'
-                                                        : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'"
-                                                    class="flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer"
+                                                        : 'border-stone-400 bg-white text-stone-700 hover:border-ink'"
+                                                    class="flex min-h-11 items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer"
                                                 >
                                                     <span x-text="option.name"></span>
                                                     <span class="ml-2 shrink-0 text-xs"
@@ -456,7 +458,7 @@
                     <button
                         type="submit"
                         form="add-to-cart-form"
-                        class="rounded-lg bg-magenta px-4 py-2.5 text-xs font-bold text-white hover:bg-magenta-deep cursor-pointer"
+                        class="inline-flex h-11 items-center rounded-lg bg-magenta px-4 text-xs font-bold text-white hover:bg-magenta-deep cursor-pointer"
                     >
                         Masukkan ke keranjang
                     </button>

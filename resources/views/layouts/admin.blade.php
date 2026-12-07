@@ -41,7 +41,7 @@
                             aria-label="Menu"
                             aria-expanded="false"
                             aria-controls="admin-drawer"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100 lg:hidden cursor-pointer"
+                            class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-400 text-stone-700 hover:bg-stone-100 lg:hidden cursor-pointer"
                         >
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -52,12 +52,12 @@
 
                     <div class="flex items-center gap-2 sm:gap-3">
                         <span class="hidden text-xs font-semibold text-stone-600 md:inline">{{ auth()->user()->name }}</span>
-                        <a href="{{ route('home') }}" class="rounded-lg border border-ink px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
+                        <a href="{{ route('home') }}" class="inline-flex h-11 items-center rounded-lg border border-ink px-3 text-xs font-bold text-ink hover:bg-ink hover:text-white">
                             Lihat Website
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer">
+                            <button type="submit" class="inline-flex h-11 items-center rounded-lg border border-stone-400 px-3 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer">
                                 Logout
                             </button>
                         </form>
@@ -67,19 +67,20 @@
 
             <main class="flex-1 p-4 sm:p-6">
                 @if (session('success'))
-                    <div role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+                    <div role="status" class="mb-4 rounded-xl border border-stone-400 bg-white px-4 py-3 text-sm font-semibold text-ink">
                         {{ session('success') }}
                     </div>
                 @endif
 
                 @if (session('error'))
-                    <div role="alert" class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+                    <div role="alert" class="mb-4 rounded-xl border border-magenta bg-magenta-tint px-4 py-3 text-sm font-semibold text-magenta-deep">
                         {{ session('error') }}
                     </div>
                 @endif
 
-                @if ($errors->any())
-                    <div role="alert" class="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+                {{-- Halaman yang menampilkan error di samping kolomnya mengisi section inline_errors supaya pesan tidak muncul dua kali. --}}
+                @if ($errors->any() && ! View::hasSection('inline_errors'))
+                    <div role="alert" class="mb-4 rounded-xl border border-magenta bg-magenta-tint p-4 text-xs text-magenta-deep">
                         <p class="font-bold">Terjadi kesalahan validasi:</p>
                         <ul class="mt-1 list-disc pl-4">
                             @foreach ($errors->all() as $error)
@@ -105,7 +106,7 @@
                         type="button"
                         aria-label="Tutup menu"
                         autofocus
-                        class="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/25 cursor-pointer"
+                        class="inline-flex h-11 items-center rounded-lg bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25 cursor-pointer"
                     >
                         Tutup
                     </button>

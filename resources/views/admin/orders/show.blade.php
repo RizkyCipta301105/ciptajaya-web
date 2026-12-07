@@ -50,12 +50,12 @@
 
                             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs">
                                 @if ($item->hasDesignFile())
-                                    <span class="font-semibold text-emerald-700">File Privat: {{ $item->design_file_name }}</span>
+                                    <span class="font-semibold text-ink">File Privat: {{ $item->design_file_name }}</span>
                                     <a href="{{ route('admin.orders.items.download', [$order, $item]) }}" class="rounded-lg bg-ink px-3 py-1.5 font-bold text-white hover:bg-ink-deep">
                                         Unduh File Desain
                                     </a>
                                 @else
-                                    <span class="font-semibold text-amber-700">Belum ada file desain diunggah customer</span>
+                                    <span class="font-semibold text-magenta-deep">Belum ada file desain diunggah customer</span>
                                 @endif
                             </div>
                         </div>
@@ -113,14 +113,14 @@
                     @if ($order->receipt_sent_at)
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-stone-500">Receipt Terkirim</dt>
-                            <dd class="font-semibold text-emerald-700">{{ $order->receipt_sent_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                            <dd class="font-semibold text-ink">{{ $order->receipt_sent_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
                         </div>
                     @endif
                 </dl>
 
                 @if ($order->payments->isNotEmpty())
                     <div class="mt-4 border-t border-stone-100 pt-3">
-                        <p class="text-xs font-bold uppercase text-stone-500">Riwayat Log Xendit</p>
+                        <p class="text-xs font-bold text-stone-600">Riwayat Log Xendit</p>
                         <ul class="mt-2 space-y-1.5 text-xs">
                             @foreach ($order->payments as $payment)
                                 <li class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-2">

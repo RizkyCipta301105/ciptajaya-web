@@ -105,14 +105,15 @@ class Order extends Model
 
     public function statusBadgeClass(): string
     {
+        // Palet "kertas dan tinta": magenta untuk yang butuh tindakan, tinta penuh untuk siap diambil, abu untuk yang sudah selesai.
         return match ($this->status) {
-            self::STATUS_WAITING_FILE => 'bg-amber-50 text-amber-800 border-amber-200',
-            self::STATUS_WAITING_PAYMENT => 'bg-blue-50 text-brand-navy border-blue-200',
-            self::STATUS_PAID, self::STATUS_PROCESSING => 'bg-indigo-50 text-indigo-800 border-indigo-200',
-            self::STATUS_READY_OR_SHIPPED => 'bg-sky-50 text-sky-800 border-sky-200',
-            self::STATUS_COMPLETED => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            self::STATUS_CANCELLED => 'bg-rose-50 text-rose-700 border-rose-200',
-            default => 'bg-slate-100 text-slate-700 border-slate-200',
+            self::STATUS_WAITING_FILE => 'bg-magenta-tint text-magenta-deep border-magenta',
+            self::STATUS_WAITING_PAYMENT => 'bg-paper text-ink border-stone-400',
+            self::STATUS_PAID, self::STATUS_PROCESSING => 'bg-white text-ink border-ink',
+            self::STATUS_READY_OR_SHIPPED => 'bg-ink text-white border-ink',
+            self::STATUS_COMPLETED => 'bg-stone-100 text-stone-700 border-stone-300',
+            self::STATUS_CANCELLED => 'bg-white text-stone-600 border-stone-300',
+            default => 'bg-stone-100 text-stone-700 border-stone-300',
         };
     }
 
@@ -146,10 +147,10 @@ class Order extends Model
     public function paymentStatusBadgeClass(): string
     {
         return match ($this->payment_status) {
-            self::PAYMENT_PAID => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            self::PAYMENT_FAILED => 'bg-rose-50 text-rose-700 border-rose-200',
-            self::PAYMENT_EXPIRED => 'bg-slate-100 text-slate-600 border-slate-300',
-            default => 'bg-amber-50 text-amber-800 border-amber-200',
+            self::PAYMENT_PAID => 'bg-ink text-white border-ink',
+            self::PAYMENT_FAILED => 'bg-magenta-tint text-magenta-deep border-magenta',
+            self::PAYMENT_EXPIRED => 'bg-stone-100 text-stone-700 border-stone-300',
+            default => 'bg-paper text-ink border-stone-400',
         };
     }
 

@@ -141,7 +141,8 @@ class AdminSalesReportTest extends TestCase
             ->get(route('admin.reports.index', ['periode' => 'rentang', 'dari' => '2026-12-05', 'sampai' => '2026-12-01']))
             ->assertOk()
             ->assertSee('<p id="sampai-error"', false)
-            ->assertSee('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+            ->assertSee('Tanggal selesai tidak boleh sebelum tanggal mulai.')
+            ->assertDontSee('Terjadi kesalahan validasi');
     }
 
     public function test_empty_period_shows_explanation_instead_of_zero_figures(): void

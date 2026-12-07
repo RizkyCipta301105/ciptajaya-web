@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="mx-auto max-w-7xl px-4 pb-20 pt-5 lg:pb-10">
-        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-            <a href="{{ route('home') }}" class="hover:text-ink hover:underline">Beranda</a>
+        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">Beranda</a>
             <span>/</span>
             <span class="font-semibold text-stone-800">Riwayat Transaksi</span>
         </nav>

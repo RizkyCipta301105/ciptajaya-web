@@ -69,7 +69,7 @@
     {{-- Header utama --}}
     <header class="sticky top-0 z-40 border-b border-stone-300/70 bg-paper">
         <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 lg:gap-6">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2" aria-label="{{ $siteName }}, ke beranda">
+            <a href="{{ route('home') }}" class="flex min-h-11 shrink-0 items-center gap-2" aria-label="{{ $siteName }}, ke beranda">
                 @if (! empty($siteSettings['site_logo']))
                     <img src="{{ $siteSettings['site_logo'] }}" alt="" width="36" height="36" class="h-9 w-auto object-contain">
                 @endif
@@ -133,9 +133,9 @@
                             autocapitalize="none"
                             spellcheck="false"
                             placeholder="Cari layanan..."
-                            class="w-full rounded-lg border border-stone-300 bg-white py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-stone-500 focus:border-ink"
+                            class="h-11 w-full rounded-lg border border-stone-400 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-stone-500 focus:border-ink"
                         >
-                        <svg class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-stone-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <svg class="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-stone-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
                         </svg>
                     </div>
@@ -241,14 +241,14 @@
 
             <nav aria-labelledby="footer-kategori">
                 <h2 id="footer-kategori" class="text-sm font-bold text-white">Layanan</h2>
-                <ul class="mt-3 space-y-2 text-sm">
+                <ul class="mt-1 text-sm">
                     @foreach ($navCategories as $navCategory)
                         <li>
-                            <a href="{{ route('categories.show', $navCategory) }}" class="hover:text-white hover:underline">{{ $navCategory->name }}</a>
+                            <a href="{{ route('categories.show', $navCategory) }}" class="inline-flex min-h-11 items-center hover:text-white hover:underline">{{ $navCategory->name }}</a>
                         </li>
                     @endforeach
                     <li>
-                        <a href="{{ route('catalog.index') }}" class="hover:text-white hover:underline">Semua produk</a>
+                        <a href="{{ route('catalog.index') }}" class="inline-flex min-h-11 items-center hover:text-white hover:underline">Semua produk</a>
                     </li>
                 </ul>
             </nav>

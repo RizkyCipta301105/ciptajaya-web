@@ -40,14 +40,14 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 border-t border-stone-100 pt-2.5">
-            <span class="mr-1 text-xs font-bold uppercase text-stone-500">Pembayaran:</span>
+            <span class="mr-1 text-xs font-bold text-stone-600">Pembayaran:</span>
             <a href="{{ route('admin.orders.index', ['status' => $activeStatus, 'q' => $search]) }}"
                class="rounded-full px-3 py-1 text-xs font-bold {{ $activePaymentStatus === '' ? 'bg-stone-800 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                 Semua
             </a>
             @foreach ($paymentStatusLabels as $payKey => $payLabel)
                 <a href="{{ route('admin.orders.index', ['status' => $activeStatus, 'payment_status' => $payKey, 'q' => $search]) }}"
-                   class="rounded-full px-3 py-1 text-xs font-bold {{ $activePaymentStatus === $payKey ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+                   class="rounded-full px-3 py-1 text-xs font-bold {{ $activePaymentStatus === $payKey ? 'bg-magenta text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                     {{ $payLabel }}
                 </a>
             @endforeach
@@ -56,7 +56,7 @@
 
     <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-2xs">
         <table class="w-full border-collapse text-left text-sm">
-            <thead class="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-600">
+            <thead class="border-b border-stone-200 bg-stone-50 text-xs font-bold text-stone-600">
                 <tr>
                     <th class="px-4 py-3">No. Order</th>
                     <th class="px-4 py-3">Pelanggan</th>

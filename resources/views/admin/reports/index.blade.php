@@ -2,6 +2,7 @@
 
 @section('title', 'Laporan Penjualan')
 @section('header', 'Laporan Penjualan')
+@section('inline_errors', 'ya')
 
 @php
     $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');

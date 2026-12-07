@@ -5,10 +5,10 @@
 @section('content')
     <div class="mx-auto max-w-7xl px-4 pb-24 pt-5 lg:pb-10">
         {{-- Breadcrumbs --}}
-        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-            <a href="{{ route('home') }}" class="hover:text-ink hover:underline">Beranda</a>
+        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">Beranda</a>
             <span>/</span>
-            <a href="{{ route('cart.index') }}" class="hover:text-ink hover:underline">Keranjang</a>
+            <a href="{{ route('cart.index') }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">Keranjang</a>
             <span>/</span>
             <span class="font-semibold text-stone-800">Checkout</span>
         </nav>

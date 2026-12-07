@@ -10,13 +10,13 @@
 @section('content')
     <div class="mx-auto max-w-7xl px-4 pt-5">
         {{-- Breadcrumbs --}}
-        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-            <a href="{{ route('home') }}" class="hover:text-ink hover:underline">Beranda</a>
+        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-500">
+            <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:text-ink hover:underline">Beranda</a>
             <span>/</span>
-            <a href="{{ route('catalog.index') }}" class="{{ ! $category ? 'font-semibold text-stone-800' : 'hover:text-ink hover:underline' }}">Katalog</a>
+            <a href="{{ route('catalog.index') }}" class="inline-flex min-h-11 items-center {{ ! $category ? 'font-semibold text-stone-800' : 'hover:text-ink hover:underline' }}">Katalog</a>
             @if ($category)
                 <span>/</span>
-                <a href="{{ route('categories.show', $category) }}" class="{{ ! $activeSubcategory ? 'font-semibold text-stone-800' : 'hover:text-ink hover:underline' }}">
+                <a href="{{ route('categories.show', $category) }}" class="inline-flex min-h-11 items-center {{ ! $activeSubcategory ? 'font-semibold text-stone-800' : 'hover:text-ink hover:underline' }}">
                     {{ $category->name }}
                 </a>
             @endif
@@ -134,7 +134,7 @@
                     <button
                         type="button"
                         onclick="document.getElementById('mobile-filter-dialog').showModal()"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-bold text-stone-800 cursor-pointer"
+                        class="inline-flex h-11 items-center gap-1.5 rounded-lg border border-stone-400 bg-stone-50 px-3 text-xs font-bold text-stone-800 cursor-pointer"
                     >
                         <svg class="h-4 w-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -149,7 +149,7 @@
                             @endif
                         @endforeach
                         <label for="mobile-sort" class="text-xs font-medium text-stone-500">Urutkan:</label>
-                        <select id="mobile-sort" name="sort" onchange="this.form.submit()" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800">
+                        <select id="mobile-sort" name="sort" onchange="this.form.submit()" class="h-11 rounded-lg border border-stone-400 bg-white px-2.5 text-xs font-semibold text-stone-800">
                             <option value="terkait" @selected($filters['sort'] === 'terkait')>Paling Sesuai</option>
                             <option value="terlaris" @selected($filters['sort'] === 'terlaris')>Sering dipesan</option>
                             <option value="terbaru" @selected($filters['sort'] === 'terbaru')>Terbaru</option>

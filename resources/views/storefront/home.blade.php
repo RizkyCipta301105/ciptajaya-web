@@ -180,7 +180,7 @@
                         <p class="mt-1 text-sm text-stone-700">{{ $category->description }}</p>
                     @endif
                 </div>
-                <a href="{{ route('categories.show', $category) }}" class="text-sm font-bold text-ink underline underline-offset-4 hover:text-magenta">
+                <a href="{{ route('categories.show', $category) }}" class="inline-flex min-h-11 items-center text-sm font-bold text-ink underline underline-offset-4 hover:text-magenta">
                     Semua {{ \Illuminate\Support\Str::lower($category->name) }}
                 </a>
             </div>

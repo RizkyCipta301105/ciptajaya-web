@@ -160,7 +160,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 65 test lulus.
+Status terakhir: 68 test lulus.
 
 ## Yang belum selesai
 

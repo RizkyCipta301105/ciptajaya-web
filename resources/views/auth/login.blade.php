@@ -31,7 +31,7 @@
             <div class="flex items-center justify-between">
                 <x-input-label for="password" value="Kata Sandi" />
                 @if (Route::has('password.request'))
-                    <a class="text-xs font-medium text-ink hover:underline" href="{{ route('password.request') }}">
+                    <a class="inline-flex min-h-11 items-center text-xs font-medium text-ink hover:underline" href="{{ route('password.request') }}">
                         Lupa kata sandi?
                     </a>
                 @endif
@@ -50,26 +50,25 @@
                 <button
                     type="button"
                     @click="show = !show"
-                    class="absolute inset-y-0 right-2 my-auto h-7 rounded px-2 text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
-                    x-text="show ? 'Tutup' : 'Lihat'"
-                    aria-label="Tampilkan atau sembunyikan kata sandi"
-                ></button>
+                    class="absolute inset-y-0 right-0 h-11 rounded-r-lg px-3 text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
+                    x-bind:aria-pressed="show.toString()"
+                ><span x-text="show ? 'Tutup' : 'Lihat'">Lihat</span><span class="sr-only"> kata sandi</span></button>
             </div>
             <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
-        <div class="flex items-center">
-            <input id="remember_me" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-ink focus:ring-ink" name="remember">
-            <label for="remember_me" class="ms-2 text-sm text-stone-600">Ingat saya</label>
-        </div>
+        <label for="remember_me" class="inline-flex min-h-11 items-center gap-2 text-sm text-stone-600">
+            <input id="remember_me" type="checkbox" class="h-4 w-4 rounded border-stone-500 text-ink focus:ring-ink" name="remember">
+            Ingat saya
+        </label>
 
-        <button type="submit" class="w-full rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink-deep cursor-pointer">
+        <button type="submit" class="h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-deep cursor-pointer">
             Masuk
         </button>
 
         <p class="pt-2 text-center text-sm text-stone-600">
             Belum punya akun?
-            <a href="{{ route('register') }}" class="font-semibold text-magenta hover:underline">Daftar sekarang</a>
+            <a href="{{ route('register') }}" class="inline-flex min-h-11 items-center font-semibold text-magenta hover:underline">Daftar sekarang</a>
         </p>
     </form>
 </x-guest-layout>
