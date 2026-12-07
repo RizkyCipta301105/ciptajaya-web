@@ -29,7 +29,7 @@
     <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
         <div class="mb-4 flex items-center justify-between">
             <h2 class="text-sm font-extrabold text-stone-900">Ringkasan Status Pesanan</h2>
-            <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-ink hover:underline">Kelola Semua Pesanan &rarr;</a>
+            <a href="{{ route('admin.orders.index') }}" class="inline-flex min-h-11 items-center text-xs font-bold text-ink hover:underline">Kelola Semua Pesanan &rarr;</a>
         </div>
 
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -46,7 +46,7 @@
     <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
         <div class="mb-4 flex items-center justify-between">
             <h2 class="text-sm font-extrabold text-stone-900">5 Pesanan Terbaru</h2>
-            <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-magenta hover:underline">Lihat Daftar &rarr;</a>
+            <a href="{{ route('admin.orders.index') }}" class="inline-flex min-h-11 items-center text-xs font-bold text-magenta hover:underline">Lihat Daftar &rarr;</a>
         </div>
 
         @if ($latestOrders->isEmpty())
@@ -82,7 +82,7 @@
                                     </span>
                                 </td>
                                 <td class="py-3 text-right">
-                                    <a href="{{ route('admin.orders.show', $order) }}" class="rounded-lg border border-stone-300 px-3 py-1 text-xs font-bold text-stone-700 hover:bg-stone-50">
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-11 items-center rounded-lg border border-stone-400 px-3 text-xs font-bold text-stone-700 hover:bg-stone-50">
                                         Detail
                                     </a>
                                 </td>

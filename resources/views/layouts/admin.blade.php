@@ -41,7 +41,7 @@
                             aria-label="Menu"
                             aria-expanded="false"
                             aria-controls="admin-drawer"
-                            class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-400 text-stone-700 hover:bg-stone-100 lg:hidden cursor-pointer"
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-400 text-stone-700 hover:bg-stone-100 lg:hidden cursor-pointer"
                         >
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />

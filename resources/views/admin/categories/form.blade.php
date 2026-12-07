@@ -10,7 +10,7 @@
 
 @section('content')
     <div class="mb-4">
-        <a href="{{ route('admin.categories.index') }}" class="text-xs font-bold text-ink hover:underline">&larr; Kembali ke Daftar Kategori</a>
+        <a href="{{ route('admin.categories.index') }}" class="inline-flex min-h-11 items-center text-xs font-bold text-ink hover:underline">&larr; Kembali ke Daftar Kategori</a>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-12">
@@ -24,18 +24,18 @@
 
                 <div>
                     <label for="name" class="block text-xs font-bold text-stone-700">Nama Kategori *</label>
-                    <input id="name" type="text" name="name" value="{{ old('name', $category->name) }}" required class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                    <input id="name" type="text" name="name" value="{{ old('name', $category->name) }}" required class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm">
                 </div>
 
                 <div>
                     <label for="slug" class="block text-xs font-bold text-stone-700">Slug URL (opsional)</label>
-                    <input id="slug" type="text" name="slug" value="{{ old('slug', $category->slug) }}" placeholder="Otomatis dari nama" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                    <input id="slug" type="text" name="slug" value="{{ old('slug', $category->slug) }}" placeholder="Otomatis dari nama" class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="icon" class="block text-xs font-bold text-stone-700">Ikon</label>
-                        <select id="icon" name="icon" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                        <select id="icon" name="icon" class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm">
                             @foreach ($iconChoices as $iconKey => $iconLabel)
                                 <option value="{{ $iconKey }}" @selected(old('icon', $category->icon) === $iconKey)>{{ $iconLabel }}</option>
                             @endforeach
@@ -43,22 +43,22 @@
                     </div>
                     <div>
                         <label for="sort_order" class="block text-xs font-bold text-stone-700">Urutan Tampil</label>
-                        <input id="sort_order" type="number" min="0" name="sort_order" value="{{ old('sort_order', $category->sort_order ?? 0) }}" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                        <input id="sort_order" type="number" min="0" name="sort_order" value="{{ old('sort_order', $category->sort_order ?? 0) }}" class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm">
                     </div>
                 </div>
 
                 <div>
                     <label for="description" class="block text-xs font-bold text-stone-700">Deskripsi Singkat</label>
-                    <textarea id="description" name="description" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">{{ old('description', $category->description) }}</textarea>
+                    <textarea id="description" name="description" rows="2" class="mt-1 w-full rounded-lg border border-stone-400 px-3 py-2 text-sm">{{ old('description', $category->description) }}</textarea>
                 </div>
 
-                <label class="inline-flex items-center gap-2 text-sm font-semibold">
+                <label class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
                     <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active ?? true))>
                     Kategori Aktif
                 </label>
 
                 <div class="pt-2">
-                    <button type="submit" class="rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-ink-deep cursor-pointer">
+                    <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-ink-deep cursor-pointer">
                         {{ $isEdit ? 'Simpan Perubahan Kategori' : 'Buat Kategori' }}
                     </button>
                 </div>
@@ -78,24 +78,24 @@
                                     @csrf
                                     @method('PUT')
                                     <div class="sm:col-span-5">
-                                        <input type="text" name="name" value="{{ $sub->name }}" required aria-label="Nama subkategori" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs">
+                                        <input type="text" name="name" value="{{ $sub->name }}" required aria-label="Nama subkategori" class="w-full h-11 rounded-lg border border-stone-400 bg-white px-2.5 text-xs">
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <input type="number" min="0" name="sort_order" value="{{ $sub->sort_order }}" aria-label="Urutan" class="w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs">
+                                        <input type="number" min="0" name="sort_order" value="{{ $sub->sort_order }}" aria-label="Urutan" class="w-full h-11 rounded-lg border border-stone-400 bg-white px-2 text-xs">
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <label class="inline-flex items-center gap-1 text-xs">
+                                        <label class="inline-flex min-h-11 min-w-11 items-center gap-1 text-xs">
                                             <input type="checkbox" name="is_active" value="1" @checked($sub->is_active)> Aktif
                                         </label>
                                     </div>
                                     <div class="flex justify-end gap-1.5 sm:col-span-3">
-                                        <button type="submit" class="rounded-lg bg-ink px-2.5 py-1.5 text-xs font-bold text-white cursor-pointer">Simpan</button>
+                                        <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-ink px-2.5 text-xs font-bold text-white cursor-pointer">Simpan</button>
                                     </div>
                                 </form>
                                 <form method="POST" action="{{ route('admin.subcategories.destroy', $sub) }}" onsubmit="return confirm('Hapus subkategori ini?')" class="mt-2 text-right">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs font-bold text-magenta hover:underline cursor-pointer">Hapus Subkategori</button>
+                                    <button type="submit" class="inline-flex min-h-11 items-center text-xs font-bold text-magenta hover:underline cursor-pointer">Hapus Subkategori</button>
                                 </form>
                             </div>
                         @empty
@@ -108,14 +108,14 @@
                         <p class="text-xs font-bold text-stone-800">+ Tambah Subkategori Baru</p>
                         <div class="mt-2 grid gap-2 sm:grid-cols-12">
                             <div class="sm:col-span-6">
-                                <input type="text" name="name" placeholder="Nama Subkategori" required class="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs">
+                                <input type="text" name="name" placeholder="Nama Subkategori" required class="w-full h-11 rounded-lg border border-stone-400 px-3 text-xs">
                             </div>
                             <div class="sm:col-span-3">
-                                <input type="number" min="0" name="sort_order" value="0" placeholder="Urutan" class="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs">
+                                <input type="number" min="0" name="sort_order" value="0" placeholder="Urutan" class="w-full h-11 rounded-lg border border-stone-400 px-3 text-xs">
                             </div>
                             <div class="sm:col-span-3">
                                 <input type="hidden" name="is_active" value="1">
-                                <button type="submit" class="w-full rounded-lg bg-magenta px-3 py-1.5 text-xs font-bold text-white cursor-pointer">Tambah</button>
+                                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-magenta px-3 text-xs font-bold text-white cursor-pointer">Tambah</button>
                             </div>
                         </div>
                     </form>

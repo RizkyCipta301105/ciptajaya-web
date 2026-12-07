@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="mb-4 flex justify-end">
-        <a href="{{ route('admin.branches.create') }}" class="rounded-xl bg-magenta px-4 py-2 text-xs font-bold text-white hover:bg-magenta-deep">
+        <a href="{{ route('admin.branches.create') }}" class="inline-flex min-h-11 items-center rounded-xl bg-magenta px-4 text-xs font-bold text-white hover:bg-magenta-deep">
             + Tambah Cabang
         </a>
     </div>
@@ -40,11 +40,11 @@
                         </td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex items-center gap-2">
-                                <a href="{{ route('admin.branches.edit', $branch) }}" class="rounded-lg border border-ink px-3 py-1 text-xs font-bold text-ink hover:bg-ink hover:text-white">Edit</a>
+                                <a href="{{ route('admin.branches.edit', $branch) }}" class="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 text-xs font-bold text-ink hover:bg-ink hover:text-white">Edit</a>
                                 <form method="POST" action="{{ route('admin.branches.destroy', $branch) }}" onsubmit="return confirm('Hapus cabang ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="rounded-lg border border-magenta px-2.5 py-1 text-xs font-bold text-magenta hover:bg-magenta-tint cursor-pointer">Hapus</button>
+                                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-magenta px-2.5 text-xs font-bold text-magenta hover:bg-magenta-tint cursor-pointer">Hapus</button>
                                 </form>
                             </div>
                         </td>

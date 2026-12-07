@@ -6,14 +6,14 @@
 @section('content')
     <div class="mb-4 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
                 <a href="{{ route('admin.orders.index', ['payment_status' => $activePaymentStatus, 'q' => $search]) }}"
-                   class="rounded-full px-3 py-1.5 text-xs font-bold {{ $activeStatus === '' ? 'bg-ink text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+                   class="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold {{ $activeStatus === '' ? 'bg-ink text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                     Semua Pesanan
                 </a>
                 @foreach ($statusLabels as $key => $label)
                     <a href="{{ route('admin.orders.index', ['status' => $key, 'payment_status' => $activePaymentStatus, 'q' => $search]) }}"
-                       class="rounded-full px-3 py-1.5 text-xs font-bold {{ $activeStatus === $key ? 'bg-magenta text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+                       class="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold {{ $activeStatus === $key ? 'bg-magenta text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                         {{ $label }}
                     </a>
                 @endforeach
@@ -33,21 +33,21 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="Cari no. order, nama, HP..."
-                    class="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs focus:border-ink sm:w-56"
+                    class="w-full h-11 rounded-lg border border-stone-400 px-3 text-xs focus:border-ink sm:w-56"
                 >
-                <button type="submit" class="rounded-lg bg-ink px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer">Cari</button>
+                <button type="submit" class="inline-flex h-11 items-center rounded-lg bg-ink px-3.5 text-xs font-bold text-white cursor-pointer">Cari</button>
             </form>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 border-t border-stone-100 pt-2.5">
+        <div class="flex flex-wrap items-center gap-2 border-t border-stone-100 pt-2.5">
             <span class="mr-1 text-xs font-bold text-stone-600">Pembayaran:</span>
             <a href="{{ route('admin.orders.index', ['status' => $activeStatus, 'q' => $search]) }}"
-               class="rounded-full px-3 py-1 text-xs font-bold {{ $activePaymentStatus === '' ? 'bg-stone-800 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+               class="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold {{ $activePaymentStatus === '' ? 'bg-stone-800 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                 Semua
             </a>
             @foreach ($paymentStatusLabels as $payKey => $payLabel)
                 <a href="{{ route('admin.orders.index', ['status' => $activeStatus, 'payment_status' => $payKey, 'q' => $search]) }}"
-                   class="rounded-full px-3 py-1 text-xs font-bold {{ $activePaymentStatus === $payKey ? 'bg-magenta text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
+                   class="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold {{ $activePaymentStatus === $payKey ? 'bg-magenta text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200' }}">
                     {{ $payLabel }}
                 </a>
             @endforeach
@@ -72,7 +72,7 @@
                 @forelse ($orders as $order)
                     <tr class="hover:bg-stone-50/70">
                         <td class="px-4 py-3 font-extrabold text-ink">
-                            <a href="{{ route('admin.orders.show', $order) }}" class="hover:underline">{{ $order->order_number }}</a>
+                            <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-11 items-center whitespace-nowrap hover:underline">{{ $order->order_number }}</a>
                         </td>
                         <td class="px-4 py-3 text-xs">
                             <p class="font-bold text-stone-900">{{ $order->recipient_name }}</p>
@@ -100,7 +100,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <a href="{{ route('admin.orders.show', $order) }}" class="rounded-lg border border-ink px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
+                            <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 text-xs font-bold text-ink hover:bg-ink hover:text-white">
                                 Kelola
                             </a>
                         </td>
@@ -115,6 +115,6 @@
     </div>
 
     <div class="mt-4">
-        {{ $orders->links() }}
+        {{ $orders->links('admin.partials.pagination') }}
     </div>
 @endsection

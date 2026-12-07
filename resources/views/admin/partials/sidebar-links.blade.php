@@ -18,7 +18,7 @@
             <a
                 href="{{ route($item['route']) }}"
                 @if ($isCurrent) aria-current="page" @endif
-                class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ $isCurrent ? 'bg-magenta text-white' : 'text-stone-200 hover:bg-white/10 hover:text-white' }}"
+                class="flex items-center justify-between min-h-11 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ $isCurrent ? 'bg-magenta text-white' : 'text-stone-200 hover:bg-white/10 hover:text-white' }}"
             >
                 <span>{{ $item['label'] }}</span>
             </a>

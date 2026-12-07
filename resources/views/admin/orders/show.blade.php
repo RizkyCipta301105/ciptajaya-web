@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="mb-4">
-        <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-ink hover:underline">&larr; Kembali ke Daftar Pesanan</a>
+        <a href="{{ route('admin.orders.index') }}" class="inline-flex min-h-11 items-center text-xs font-bold text-ink hover:underline">&larr; Kembali ke Daftar Pesanan</a>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-12">
@@ -51,7 +51,7 @@
                             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs">
                                 @if ($item->hasDesignFile())
                                     <span class="font-semibold text-ink">File Privat: {{ $item->design_file_name }}</span>
-                                    <a href="{{ route('admin.orders.items.download', [$order, $item]) }}" class="rounded-lg bg-ink px-3 py-1.5 font-bold text-white hover:bg-ink-deep">
+                                    <a href="{{ route('admin.orders.items.download', [$order, $item]) }}" class="inline-flex min-h-11 items-center rounded-lg bg-ink px-3 font-bold text-white hover:bg-ink-deep">
                                         Unduh File Desain
                                     </a>
                                 @else
@@ -75,14 +75,14 @@
 
                     <div>
                         <label for="order-status" class="block text-xs font-semibold text-stone-600">Status Saat Ini</label>
-                        <select id="order-status" name="status" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold">
+                        <select id="order-status" name="status" class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm font-semibold">
                             @foreach ($statusLabels as $key => $label)
                                 <option value="{{ $key }}" @selected($order->status === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
 
-                    <button type="submit" class="w-full rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white hover:bg-ink-deep cursor-pointer">
+                    <button type="submit" class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-4 text-xs font-bold text-white hover:bg-ink-deep cursor-pointer">
                         Simpan Status
                     </button>
                 </form>
@@ -172,7 +172,7 @@
                         href="{{ $whatsappUrl }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="mt-4 flex w-full items-center justify-center rounded-xl bg-whatsapp px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-95"
+                        class="mt-4 flex w-full items-center justify-center rounded-xl bg-whatsapp min-h-11 px-4 text-xs font-bold text-white shadow-xs hover:brightness-95"
                     >
                         Hubungi via WhatsApp
                     </a>

@@ -13,18 +13,18 @@
                 name="q"
                 value="{{ $search }}"
                 placeholder="Cari nama atau SKU..."
-                class="w-full rounded-lg border border-stone-300 px-3 py-1.5 text-xs focus:border-ink sm:w-52"
+                class="w-full h-11 rounded-lg border border-stone-400 px-3 text-xs focus:border-ink sm:w-52"
             >
-            <select name="category_id" aria-label="Filter kategori" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs">
+            <select name="category_id" aria-label="Filter kategori" class="h-11 rounded-lg border border-stone-400 px-3 text-xs">
                 <option value="">Semua Kategori</option>
                 @foreach ($categories as $cat)
                     <option value="{{ $cat->id }}" @selected($categoryId === $cat->id)>{{ $cat->name }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="rounded-lg bg-ink px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer">Filter</button>
+            <button type="submit" class="inline-flex h-11 items-center rounded-lg bg-ink px-3.5 text-xs font-bold text-white cursor-pointer">Filter</button>
         </form>
 
-        <a href="{{ route('admin.products.create') }}" class="w-fit rounded-xl bg-magenta px-4 py-2 text-xs font-bold text-white hover:bg-magenta-deep">
+        <a href="{{ route('admin.products.create') }}" class="w-fit inline-flex min-h-11 items-center rounded-xl bg-magenta px-4 text-xs font-bold text-white hover:bg-magenta-deep">
             + Tambah Produk
         </a>
     </div>
@@ -72,11 +72,11 @@
                         </td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex items-center gap-2">
-                                <a href="{{ route('admin.products.edit', $product) }}" class="rounded-lg border border-ink px-3 py-1 text-xs font-bold text-ink hover:bg-ink hover:text-white">Edit</a>
+                                <a href="{{ route('admin.products.edit', $product) }}" class="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 text-xs font-bold text-ink hover:bg-ink hover:text-white">Edit</a>
                                 <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Hapus produk ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="rounded-lg border border-magenta px-2.5 py-1 text-xs font-bold text-magenta hover:bg-magenta-tint cursor-pointer">Hapus</button>
+                                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-magenta px-2.5 text-xs font-bold text-magenta hover:bg-magenta-tint cursor-pointer">Hapus</button>
                                 </form>
                             </div>
                         </td>
@@ -91,6 +91,6 @@
     </div>
 
     <div class="mt-4">
-        {{ $products->links() }}
+        {{ $products->links('admin.partials.pagination') }}
     </div>
 @endsection
