@@ -42,7 +42,7 @@ Token ada di `resources/css/app.css` (`@theme`).
 - Harga dari pemilik toko (8 Des 2026): spanduk Flexi Rp18.000 per m², stiker A3+ Rp5.000 per lembar. Harga grosir tebakan lama dihapus. Selisih harga varian bahan (Flexi 340/440, stiker vinyl) dan finishing masih perkiraan tim.
 - Barang ATK (12 item) memakai harga pasaran perkiraan atas permintaan Cipta (8 Des 2026). Tidak butuh file desain dan bisa ditunggu. Cek ulang harganya ke toko, ubah lewat Admin, Produk.
 - Foto depan toko asli ada di `public/images/toko/depan-toko.jpg`, tampil di beranda bagian Cara pesan.
-- Papan nama toko mencantumkan nomor 0851-0071-0174 dan layanan pengetikan, service komputer/laptop, neon box, undangan, dan yasin. Nomor ini berbeda dengan WhatsApp di listing Google Maps (0896-9998-2010) yang dipakai web. Belum dipastikan mana yang aktif.
+- Papan nama toko mencantumkan nomor 0851-0071-0174 dan layanan pengetikan, service komputer/laptop, neon box, undangan, dan yasin. Cipta memastikan nomor WhatsApp yang aktif adalah 0896-9998-2010 (8 Des 2026), jadi web tetap memakai nomor itu.
 - Spanduk dan banner dikerjakan bersama mitra percetakan, biasanya beberapa hari. Kalau file sudah final, kadang bisa lebih cepat.
 - Cara bayar (dari pemilik toko, 8 Des 2026): pelanggan biasa pesan lewat chat lalu bayar tunai saat mengambil. Web menyediakan dua pilihan: tunai di toko atau online (Xendit).
 - Toko tidak mengantar. Semua pesanan diambil di toko, tanpa ongkos kirim.
