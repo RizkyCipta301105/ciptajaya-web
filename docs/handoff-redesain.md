@@ -60,12 +60,12 @@ Data ini ada di `database/seeders/SettingAndBranchSeeder.php` dan `CatalogSeeder
 
 ## Belum selesai / perlu dicek
 
-1. Database lokal `printshop` belum dibuat. Jalankan `php artisan migrate --seed`, lalu `php artisan storage:link`.
-2. `printshop.test` belum terdaftar di Herd. Jalankan `herd link printshop` di folder project.
+1. ~~Database lokal dan `storage:link`~~ Selesai (7 Des 2026).
+2. ~~`printshop.test` di Herd~~ Selesai.
 3. Harga spanduk, stiker, dan kartu nama masih estimasi tim. Konfirmasi ke toko, lalu ubah lewat admin atau seeder.
 4. Estimasi 3 hari kerja untuk spanduk masih perkiraan dari "beberapa hari".
 5. Daftar barang dan harga ATK belum ada. Saat ini halaman ATK menampilkan ajakan tanya lewat WA.
 6. Foto asli toko belum ada. Sementara pakai foto ilustrasi Unsplash (daftar dan lisensinya di `docs/foto-unsplash.md`). Ganti lewat Admin, Produk, atau Banner kalau foto asli sudah ada.
-7. `.env.example` masih `APP_NAME=printshop` dan domain contoh `tokoanda.com`.
-8. File build lama di `public/build/assets/` boleh dihapus (`npm run build` membuat ulang).
+7. `.env.example` sudah memakai nama toko dan locale `id` (8 Des 2026). Domain admin contoh `tokoanda.com` sengaja dibiarkan sebagai contoh, isi domain asli di `.env`.
+8. ~~File build lama~~ Selesai, `npm run build` membersihkan folder build.
 9. Setelah semua beres, hapus folder `_backup_sebelum_redesain/`.
