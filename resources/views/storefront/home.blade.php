@@ -206,16 +206,27 @@
                         </li>
                         <li class="flex gap-3">
                             <span class="tabular font-black text-magenta">02</span>
-                            <span>Bayar lewat QRIS, virtual account, atau e-wallet, lalu unggah file di halaman pesanan.</span>
+                            <span>Pilih bayar tunai saat ambil, atau bayar online lewat QRIS, virtual account, atau e-wallet. Spanduk, stiker, kartu nama, ID card, dan brosur perlu DP 50% dulu.</span>
                         </li>
                         <li class="flex gap-3">
                             <span class="tabular font-black text-magenta">03</span>
-                            <span>Ambil di toko, atau minta diantar. Ongkir dikonfirmasi lewat WhatsApp.</span>
+                            <span>Unggah file di halaman pesanan atau kirim lewat WhatsApp, lalu ambil di toko. Toko tidak melayani antar.</span>
                         </li>
                     </ol>
                 </div>
 
                 <div class="border-t border-stone-300 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                    <figure class="crop-marks mb-5">
+                        <img
+                            src="{{ asset('images/toko/depan-toko.jpg') }}"
+                            alt="Depan toko Cipta Jaya Printing di Pekarungan, Sukodono, dengan papan nama toko di atas pintu"
+                            width="1156"
+                            height="465"
+                            loading="lazy"
+                            class="aspect-[1156/465] w-full rounded-lg object-cover"
+                        >
+                        <figcaption class="mt-2 text-xs text-stone-600">Tampak depan toko.</figcaption>
+                    </figure>
                     <h3 class="text-lg font-bold text-ink">{{ $mainBranch->name }}</h3>
                     <p class="mt-2 text-sm text-stone-700">{{ $mainBranch->address }}</p>
                     <p class="mt-1 text-sm text-stone-700">{{ $mainBranch->operational_hours }}</p>

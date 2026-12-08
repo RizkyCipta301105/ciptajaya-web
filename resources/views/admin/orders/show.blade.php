@@ -54,8 +54,10 @@
                                     <a href="{{ route('admin.orders.items.download', [$order, $item]) }}" class="inline-flex min-h-11 items-center rounded-lg bg-ink px-3 font-bold text-white hover:bg-ink-deep">
                                         Unduh File Desain
                                     </a>
-                                @else
+                                @elseif ($item->isMissingDesignFile())
                                     <span class="font-semibold text-magenta-deep">Belum ada file desain diunggah customer</span>
+                                @else
+                                    <span class="font-semibold text-stone-700">Tidak perlu file desain</span>
                                 @endif
                             </div>
                         </div>
@@ -216,7 +218,7 @@
                     </div>
                     <div>
                         <dt class="text-stone-500">Metode Pengiriman</dt>
-                        <dd class="font-bold text-stone-900">{{ $order->isPickup() ? 'Ambil di Cabang' : 'Kirim ke Alamat' }}</dd>
+                        <dd class="font-bold text-stone-900">{{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke Alamat' }}</dd>
                         <dd class="mt-0.5 text-stone-600">{{ $order->isPickup() ? $order->branch_snapshot : $order->shipping_address }}</dd>
                     </div>
                     @if ($order->customer_notes)

@@ -165,6 +165,7 @@ class ProductController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'is_featured' => $request->boolean('is_featured'),
             'is_partner_made' => $request->boolean('is_partner_made'),
+            'requires_design_file' => $request->boolean('requires_design_file'),
             'is_active' => $request->boolean('is_active'),
         ])->save();
 

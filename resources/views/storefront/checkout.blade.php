@@ -172,8 +172,8 @@
                                             {{ $item['variant_name'] }}
                                             &bull; {{ $item['qty'] }} {{ $item['pricing_type'] === 'meteran' ? 'pcs (' . number_format($item['area'], 2) . ' m²/pcs)' : $item['unit_label'] }}
                                         </p>
-                                        <p class="mt-0.5 {{ $item['design_file_name'] ? 'text-stone-700' : 'font-semibold text-magenta-deep' }}">
-                                            {{ $item['design_file_name'] ? 'File: ' . $item['design_file_name'] : 'File menyusul (Menunggu File)' }}
+                                        <p class="mt-0.5 {{ $item['design_file_name'] || ! $item['requires_design_file'] ? 'text-stone-700' : 'font-semibold text-magenta-deep' }}">
+                                            {{ $item['design_file_name'] ? 'File: ' . $item['design_file_name'] : ($item['requires_design_file'] ? 'File menyusul (Menunggu File)' : 'Tidak perlu file desain') }}
                                         </p>
                                     </div>
                                     <span class="shrink-0 font-bold text-stone-900">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>

@@ -79,7 +79,7 @@
                             <p class="text-stone-500">{{ $order->recipient_phone }} &bull; {{ $order->user?->email }}</p>
                         </td>
                         <td class="px-4 py-3 text-xs text-stone-700">
-                            {{ $order->isPickup() ? 'Ambil di Cabang' : 'Kirim ke Alamat' }}
+                            {{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke alamat' }}
                             <span class="block text-stone-500">{{ $order->items_count }} item</span>
                         </td>
                         <td class="px-4 py-3 text-xs text-stone-600">

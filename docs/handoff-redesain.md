@@ -39,11 +39,15 @@ Token ada di `resources/css/app.css` (`@theme`).
 - WhatsApp: 0896-9998-2010 (`6289699982010`)
 - Maps: `https://www.google.com/maps/search/?api=1&query=CIPTA+JAYA+PRINTING&query_place_id=ChIJr7Jl3Ezi1y0R_4bpIoCCoHs`
 - Harga dari pemilik toko, per lembar: print warna Rp2.000, print hitam putih Rp1.000, fotokopi Rp300. Bisa ditunggu (`lead_time_days = 0`).
+- Harga dari pemilik toko (8 Des 2026): spanduk Flexi Rp18.000 per m², stiker A3+ Rp5.000 per lembar. Harga grosir tebakan lama dihapus. Selisih harga varian bahan (Flexi 340/440, stiker vinyl) dan finishing masih perkiraan tim.
+- Barang ATK (12 item) memakai harga pasaran perkiraan atas permintaan Cipta (8 Des 2026). Tidak butuh file desain dan bisa ditunggu. Cek ulang harganya ke toko, ubah lewat Admin, Produk.
+- Foto depan toko asli ada di `public/images/toko/depan-toko.jpg`, tampil di beranda bagian Cara pesan.
+- Papan nama toko mencantumkan nomor 0851-0071-0174 dan layanan pengetikan, service komputer/laptop, neon box, undangan, dan yasin. Nomor ini berbeda dengan WhatsApp di listing Google Maps (0896-9998-2010) yang dipakai web. Belum dipastikan mana yang aktif.
 - Spanduk dan banner dikerjakan bersama mitra percetakan, biasanya beberapa hari. Kalau file sudah final, kadang bisa lebih cepat.
 - Cara bayar (dari pemilik toko, 8 Des 2026): pelanggan biasa pesan lewat chat lalu bayar tunai saat mengambil. Web menyediakan dua pilihan: tunai di toko atau online (Xendit).
 - Toko tidak mengantar. Semua pesanan diambil di toko, tanpa ongkos kirim.
 - Verifikasi email tidak wajib untuk pesan (keputusan 8 Des 2026). Email dikirim lewat Gmail SMTP milik Cipta, pengaturannya di `.env` (`MAIL_*`). Receipt dikirim lewat antrean, jadi `php artisan queue:work` harus jalan.
-- Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama) wajib DP 50% dan baru dikerjakan setelah DP masuk. Sisanya dibayar saat ambil. ID card dan brosur belum dikonfirmasi, jadi belum ditandai. Tanda ini bisa diubah di Admin, Produk ("Dikerjakan mitra").
+- Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama, ID card, brosur) wajib DP 50% dan baru dikerjakan setelah DP masuk. Sisanya dibayar saat ambil. ID card dan brosur juga dikerjakan mitra (dikonfirmasi 8 Des 2026). Tanda ini bisa diubah di Admin, Produk ("Dikerjakan mitra").
 
 Data ini ada di `database/seeders/SettingAndBranchSeeder.php` dan `CatalogSeeder.php`.
 
@@ -62,10 +66,10 @@ Data ini ada di `database/seeders/SettingAndBranchSeeder.php` dan `CatalogSeeder
 
 1. ~~Database lokal dan `storage:link`~~ Selesai (7 Des 2026).
 2. ~~`printshop.test` di Herd~~ Selesai.
-3. Harga spanduk, stiker, dan kartu nama masih estimasi tim. Konfirmasi ke toko, lalu ubah lewat admin atau seeder.
+3. Harga spanduk dan stiker A3+ sudah dari toko. Harga kartu nama, backdrop, roll banner, stiker meteran, ID card, brosur, serta selisih varian dan finishing masih estimasi tim.
 4. Estimasi 3 hari kerja untuk spanduk masih perkiraan dari "beberapa hari".
-5. Daftar barang dan harga ATK belum ada. Saat ini halaman ATK menampilkan ajakan tanya lewat WA.
-6. Foto asli toko belum ada. Sementara pakai foto ilustrasi Unsplash (daftar dan lisensinya di `docs/foto-unsplash.md`). Ganti lewat Admin, Produk, atau Banner kalau foto asli sudah ada.
+5. ATK sudah ada 12 barang dengan harga pasaran perkiraan. Cek ulang ke toko.
+6. Foto depan toko asli sudah dipasang di beranda. Foto produk masih ilustrasi Unsplash (daftar dan lisensinya di `docs/foto-unsplash.md`). Ganti lewat Admin, Produk, atau Banner kalau foto asli sudah ada.
 7. `.env.example` sudah memakai nama toko dan locale `id` (8 Des 2026). Domain admin contoh `tokoanda.com` sengaja dibiarkan sebagai contoh, isi domain asli di `.env`.
 8. ~~File build lama~~ Selesai, `npm run build` membersihkan folder build.
 9. Setelah semua beres, hapus folder `_backup_sebelum_redesain/`.

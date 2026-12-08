@@ -43,7 +43,7 @@ class WorkQueueService
             // Masuk antrean: punya queued_at (tunai, DP masuk, atau lunas), atau pesanan lunas lama.
             ->where(fn ($query) => $query->whereNotNull('queued_at')->orWhere('payment_status', Order::PAYMENT_PAID))
             ->whereIn('status', self::QUEUE_STATUSES)
-            ->with(['items.product:id,lead_time_days'])
+            ->with(['items.product:id,lead_time_days,requires_design_file'])
             ->orderByRaw('COALESCE(queued_at, paid_at, created_at)')
             ->orderBy('id')
             ->get()
@@ -57,8 +57,9 @@ class WorkQueueService
                     'lead_days' => $order->leadTimeDays(),
                     'due_date' => $order->estimatedCompletionDate(),
                     'is_overdue' => $order->isPastEstimate($now),
-                    'files_total' => $order->items->count(),
-                    'files_missing' => $order->items->reject(fn (OrderItem $item): bool => $item->hasDesignFile())->count(),
+                    // Hanya item yang butuh file desain (barang ATK tidak).
+                    'files_total' => $order->items->filter(fn (OrderItem $item): bool => (bool) ($item->product?->requires_design_file ?? true))->count(),
+                    'files_missing' => $order->items->filter(fn (OrderItem $item): bool => $item->isMissingDesignFile())->count(),
                 ];
             });
     }

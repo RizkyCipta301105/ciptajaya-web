@@ -59,4 +59,12 @@ class OrderItem extends Model
     {
         return filled($this->design_file_path);
     }
+
+    /**
+     * Item yang wajib punya file desain tapi belum diunggah. Barang ATK tidak butuh file.
+     */
+    public function isMissingDesignFile(): bool
+    {
+        return ($this->product?->requires_design_file ?? true) && ! $this->hasDesignFile();
+    }
 }

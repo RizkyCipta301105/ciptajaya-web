@@ -327,6 +327,36 @@ class CashAndDownPaymentTest extends TestCase
             ->assertDontSee('XENDIT_SECRET_KEY');
     }
 
+    public function test_atk_items_need_no_design_file_and_go_straight_to_queue(): void
+    {
+        $pulpen = Product::where('slug', 'pulpen-standar')->firstOrFail();
+        $this->assertFalse($pulpen->requires_design_file);
+        $this->assertSame(0, $pulpen->lead_time_days);
+
+        $this->get(route('products.show', $pulpen))
+            ->assertOk()
+            ->assertDontSee('Panduan File Desain')
+            ->assertDontSee('Upload file desain sekarang');
+
+        $this->addToCart('pulpen-standar', 2);
+        $this->actingAs($this->customer)->post(route('checkout.store'), $this->checkoutPayload());
+
+        $order = Order::sole();
+        $this->assertSame(Order::STATUS_QUEUED, $order->status);
+        $this->assertNull($order->down_payment_amount);
+
+        $this->actingAs($this->customer)
+            ->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('Tidak perlu file desain.')
+            ->assertDontSee('Menunggu File Desain');
+
+        $entry = app(WorkQueueService::class)->entries()->sole();
+        $this->assertSame(0, $entry['files_total']);
+        $this->assertSame(0, $entry['files_missing']);
+        $this->actingAs($this->admin)->get(route('admin.queue.index'))->assertSee('Tidak perlu file');
+    }
+
     public function test_unverified_customer_can_order_and_sees_verification_reminder(): void
     {
         Notification::fake();

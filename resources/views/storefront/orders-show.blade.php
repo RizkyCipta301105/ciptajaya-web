@@ -100,6 +100,9 @@
                                 </div>
 
                                 {{-- File Desain Status & Action --}}
+                                @if (! $item->hasDesignFile() && ! $item->isMissingDesignFile())
+                                    <p class="mt-3 text-xs text-stone-600">Tidak perlu file desain.</p>
+                                @else
                                 <div class="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5">
                                     @if ($item->hasDesignFile())
                                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -139,6 +142,7 @@
                                         @endcan
                                     @endif
                                 </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>

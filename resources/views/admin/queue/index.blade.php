@@ -82,9 +82,9 @@
                                     @endphp
                                     <li>
                                         <span class="font-semibold">{{ $item->product_name }}</span><span class="text-stone-600">{{ $item->variant_name ? ' ('.$item->variant_name.')' : '' }}, {{ $detail }}</span>
-                                        @unless ($item->hasDesignFile())
+                                        @if ($item->isMissingDesignFile())
                                             <span class="text-xs font-bold text-magenta-deep">belum ada file</span>
-                                        @endunless
+                                        @endif
                                     </li>
                                 @endforeach
                             </ul>
@@ -125,7 +125,9 @@
                             <div>
                                 <dt class="text-xs font-bold text-stone-600">File desain</dt>
                                 <dd class="mt-0.5">
-                                    @if ($entry['files_missing'] === 0)
+                                    @if ($entry['files_total'] === 0)
+                                        <span class="font-bold text-ink">Tidak perlu file</span>
+                                    @elseif ($entry['files_missing'] === 0)
                                         <span class="font-bold text-ink">Lengkap</span>
                                         <span class="block text-xs text-stone-600">{{ $entry['files_total'] }} dari {{ $entry['files_total'] }} item</span>
                                     @else

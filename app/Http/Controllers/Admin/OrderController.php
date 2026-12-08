@@ -60,7 +60,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'branch', 'items.product:id,lead_time_days', 'payments.receiver']);
+        $order->load(['user', 'branch', 'items.product:id,lead_time_days,requires_design_file', 'payments.receiver']);
 
         $digits = preg_replace('/\D+/', '', (string) $order->recipient_phone);
         if (str_starts_with($digits, '0')) {

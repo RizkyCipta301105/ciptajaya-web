@@ -323,7 +323,7 @@ class Order extends Model
      */
     public function leadTimeDays(): ?int
     {
-        $this->loadMissing('items.product:id,lead_time_days');
+        $this->loadMissing('items.product:id,lead_time_days,requires_design_file');
 
         $days = $this->items
             ->map(fn (OrderItem $item): ?int => $item->product?->lead_time_days)

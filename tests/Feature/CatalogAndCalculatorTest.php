@@ -24,8 +24,9 @@ class CatalogAndCalculatorTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(5, Category::count());
-        $this->assertSame(12, Product::count());
-        $this->assertSame(8, Product::where('pricing_type', Product::PRICING_SATUAN)->count());
+        // 12 produk cetak + 12 barang ATK.
+        $this->assertSame(24, Product::count());
+        $this->assertSame(20, Product::where('pricing_type', Product::PRICING_SATUAN)->count());
         $this->assertSame(4, Product::where('pricing_type', Product::PRICING_METERAN)->count());
         $this->assertSame(2, Banner::where('position', Banner::POSITION_HERO)->count());
         $this->assertSame(0, Banner::where('position', Banner::POSITION_PROMO)->count());
@@ -78,8 +79,8 @@ class CatalogAndCalculatorTest extends TestCase
         $sortedAscRes->assertOk();
         $sortedAscRes->assertSeeInOrder([
             'Print Hitam Putih',
-            'Print Warna',
-            'Stiker A3+ Bontak / Vinyl / Transparan',
+            'Amplop Coklat Folio',
+            'Pulpen Standar',
         ]);
 
         // Invalid sort value rejected via CatalogFilterRequest

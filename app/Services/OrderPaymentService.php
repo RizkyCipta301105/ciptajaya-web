@@ -118,7 +118,7 @@ class OrderPaymentService
             return $order->status;
         }
 
-        if ($order->items->contains(fn (OrderItem $item): bool => ! $item->hasDesignFile())) {
+        if ($order->items->contains(fn (OrderItem $item): bool => $item->isMissingDesignFile())) {
             return Order::STATUS_WAITING_FILE;
         }
 

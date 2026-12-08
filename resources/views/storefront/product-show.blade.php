@@ -93,6 +93,7 @@
                         >
                             Deskripsi Produk
                         </button>
+                        @if ($product->requires_design_file)
                         <button
                             type="button"
                             @click="activeTab = 'guidelines'"
@@ -101,6 +102,7 @@
                         >
                             Panduan File Desain
                         </button>
+                        @endif
                     </div>
 
                     <div class="p-5 text-sm leading-relaxed text-stone-700">
@@ -340,7 +342,8 @@
                             </div>
                         @endif
 
-                        {{-- 5. File Desain Siap Cetak & Catatan --}}
+                        {{-- 5. File Desain Siap Cetak & Catatan (barang ATK tidak butuh file) --}}
+                        @if ($product->requires_design_file)
                         <fieldset class="space-y-3 rounded-xl border border-stone-200 bg-stone-50/70 p-4">
                             <legend class="px-1 text-sm font-bold text-stone-900">{{ ++$step }}. File yang mau dicetak</legend>
 
@@ -393,6 +396,19 @@
                                 >{{ old('notes') }}</textarea>
                             </div>
                         </fieldset>
+                        @else
+                            <input type="hidden" name="upload_mode" value="later">
+                            <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+                                <label for="item-notes" class="block text-sm font-bold text-stone-900">{{ ++$step }}. Catatan (opsional)</label>
+                                <textarea
+                                    id="item-notes"
+                                    name="notes"
+                                    rows="2"
+                                    placeholder="Contoh: warna tinta biru"
+                                    class="mt-1 w-full rounded-lg border border-stone-400 bg-white px-3 py-2 text-sm text-stone-900 focus:border-ink"
+                                >{{ old('notes') }}</textarea>
+                            </div>
+                        @endif
 
                         {{-- 6. Ringkasan Estimasi Harga & CTA --}}
                         <div class="rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:p-5">

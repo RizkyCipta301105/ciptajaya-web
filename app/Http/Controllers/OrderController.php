@@ -23,7 +23,7 @@ class OrderController extends Controller
         $query = $request->user()
             ->orders()
             ->withCount('items')
-            ->with('items.product:id,lead_time_days');
+            ->with('items.product:id,lead_time_days,requires_design_file');
 
         if ($activeStatus !== '') {
             $query->where('status', $activeStatus);
@@ -42,7 +42,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['items.product:id,lead_time_days', 'branch']);
+        $order->load(['items.product:id,lead_time_days,requires_design_file', 'branch']);
 
         return view('storefront.orders-show', [
             'order' => $order,
@@ -93,7 +93,7 @@ class OrderController extends Controller
 
         if (
             $order->status === Order::STATUS_WAITING_FILE
-            && $order->items()->whereNull('design_file_path')->doesntExist()
+            && ! $order->items()->with('product:id,requires_design_file')->get()->contains(fn (OrderItem $orderItem): bool => $orderItem->isMissingDesignFile())
         ) {
             $nextStatus = match (true) {
                 // Lunas online: langsung diproses seperti sebelumnya.

@@ -91,7 +91,9 @@ Kajian menyarankan observasi dan wawancara dulu sebelum membangun solusi. Yang s
 - Harga print warna, print hitam putih, dan fotokopi didapat langsung dari pemilik toko.
 - Proses spanduk (dikerjakan bersama mitra percetakan, biasanya beberapa hari) didapat dari pemilik toko.
 
-Yang belum: harga spanduk, stiker, kartu nama, dan daftar ATK masih perlu dikonfirmasi ke toko. Lihat daftar di [`handoff-redesain.md`](handoff-redesain.md).
+- Harga spanduk (Rp18.000 per m²) dan stiker A3+ (Rp5.000 per lembar) didapat dari pemilik toko (8 Des 2026). ATK memakai harga pasaran perkiraan atas permintaan Cipta.
+
+Yang belum: harga kartu nama, backdrop, roll banner, stiker meteran, ID card, brosur, dan harga varian bahan masih estimasi tim. Lihat daftar di [`handoff-redesain.md`](handoff-redesain.md).
 
 ## Kalau mau menutup celah
 

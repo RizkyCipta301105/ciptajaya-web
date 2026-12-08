@@ -523,6 +523,7 @@ class CartService
             'unit_price' => $calc['unit_price'],
             'finishing_total' => $calc['finishing_total'],
             'subtotal' => $calc['subtotal'],
+            'requires_design_file' => (bool) ($product->requires_design_file ?? true),
             'design_file_path' => $meta['design_file_path'] ?? null,
             'design_file_name' => $meta['design_file_name'] ?? null,
             'design_file_mime' => $meta['design_file_mime'] ?? null,
@@ -541,7 +542,8 @@ class CartService
             'item_count' => count($items),
             'total_qty' => (int) array_sum(array_column($items, 'qty')),
             'subtotal' => (int) array_sum(array_column($items, 'subtotal')),
-            'has_missing_files' => collect($items)->contains(fn (array $item): bool => empty($item['design_file_path'])),
+            // Barang tanpa file desain (ATK) tidak membuat pesanan tertahan di Menunggu File.
+            'has_missing_files' => collect($items)->contains(fn (array $item): bool => $item['requires_design_file'] && empty($item['design_file_path'])),
         ];
     }
 

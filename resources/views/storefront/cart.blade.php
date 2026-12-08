@@ -93,7 +93,7 @@
                                             <span class="rounded border border-stone-400 bg-white px-2 py-0.5 font-semibold text-ink">
                                                 File: {{ $item['design_file_name'] }}
                                             </span>
-                                        @else
+                                        @elseif ($item['requires_design_file'])
                                             <span class="rounded border border-magenta bg-magenta-tint px-2 py-0.5 font-semibold text-magenta-deep">
                                                 Upload nanti / via WhatsApp
                                             </span>

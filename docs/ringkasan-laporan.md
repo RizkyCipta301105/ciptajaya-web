@@ -71,7 +71,7 @@ Dijalankan 8 Desember 2026 dengan `php artisan test` (database SQLite di memori)
 
 | Jumlah test | Lulus | Gagal | Assertion | Status |
 | --- | --- | --- | --- | --- |
-| 101 | 101 | 0 | 707 | Lulus semua |
+| 102 | 102 | 0 | 721 | Lulus semua |
 
 `npm run build` juga berhasil pada commit terakhir.
 
@@ -106,15 +106,14 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 
 - Pelanggan boleh bayar tunai saat mengambil pesanan, sesuai kebiasaan toko. Bayar online lewat Xendit tetap tersedia.
 - Toko tidak mengantar, jadi semua pesanan diambil di toko tanpa ongkos kirim.
-- Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama) wajib DP 50% sebelum dikerjakan.
+- Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama, ID card, brosur) wajib DP 50% sebelum dikerjakan.
 
 **Yang masih bergantung pada data dari toko:**
 
-- Harga spanduk, stiker, kartu nama, dan daftar ATK belum dikonfirmasi pemilik toko.
+- Harga spanduk dan stiker A3+ sudah dari pemilik toko. Harga kartu nama, backdrop, roll banner, stiker meteran, ID card, brosur, dan varian bahan masih estimasi. ATK memakai harga pasaran perkiraan.
 - Lama pengerjaan spanduk masih perkiraan dari "beberapa hari".
 - Pengeluaran belum ada isinya, jadi laba kotor di laporan baru berarti setelah toko mulai mencatat.
-- Foto produk masih ilustrasi Unsplash, belum foto asli toko.
-- ID card dan brosur belum dipastikan dikerjakan mitra atau tidak, jadi belum wajib DP.
+- Foto depan toko asli sudah dipasang di beranda. Foto produk masih ilustrasi Unsplash.
 - Kunci Xendit test belum dipasang, jadi pembayaran online belum bisa dicoba. Bayar tunai sudah bisa.
 
 **Di luar cakupan:** modul stok bahan sengaja tidak dibuat. Alasannya ada di bagian "Di luar cakupan" pada [`masalah-mitra.md`](masalah-mitra.md).

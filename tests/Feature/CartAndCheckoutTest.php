@@ -48,7 +48,7 @@ class CartAndCheckoutTest extends TestCase
         ]);
         $res1->assertRedirect(route('cart.index'));
 
-        // Add meteran item with upload_mode=later (2.5m x 2.0m = 5m² * qty 2 = 10m² -> tier 10-49 @ Rp 17.500 = Rp 175.000)
+        // Add meteran item with upload_mode=later (2.5m x 2.0m = 5m² * qty 2 = 10m² @ Rp 18.000 = Rp 180.000)
         $res2 = $this->post('/cart', [
             'product_id' => $meteran->id,
             'qty' => 2,
@@ -65,8 +65,8 @@ class CartAndCheckoutTest extends TestCase
         $cartRes->assertSee('desain-stiker.pdf');
         $cartRes->assertSee('Spanduk Flexi China 280gr');
         $cartRes->assertSee('Upload nanti / via WhatsApp');
-        // Satuan tier 10 (4800 + 3500 = 8300 * 10 = 83.000) + Meteran 10m² (175.000) = 258.000
-        $cartRes->assertSee('Rp 258.000');
+        // Stiker vinyl (5.000 + 3.500 = 8.500 * 10 = 85.000) + spanduk 10m² (180.000) = 265.000
+        $cartRes->assertSee('Rp 265.000');
 
         $guestCart = session('guest_cart');
         $this->assertCount(2, $guestCart);
@@ -131,11 +131,11 @@ class CartAndCheckoutTest extends TestCase
         $loginRes->assertRedirect(route('checkout.create'));
         $this->assertEmpty(session('guest_cart', []));
 
-        // Merged into DB cart: 1 + 9 = 10 -> wholesale tier Rp 4.800/lembar = Rp 48.000
+        // Merged into DB cart: 1 + 9 = 10 lembar @ Rp 5.000 (harga dari toko, tanpa harga grosir) = Rp 50.000
         $dbItem = CartItem::whereHas('cart', fn ($q) => $q->where('user_id', $customer->id))->firstOrFail();
         $this->assertSame(10, $dbItem->qty);
-        $this->assertSame(4800, $dbItem->unit_price);
-        $this->assertSame(48000, $dbItem->subtotal);
+        $this->assertSame(5000, $dbItem->unit_price);
+        $this->assertSame(50000, $dbItem->subtotal);
     }
 
     public function test_checkout_does_not_require_verified_email_and_creates_order_with_waiting_file_or_waiting_payment_status(): void
@@ -171,15 +171,15 @@ class CartAndCheckoutTest extends TestCase
         $this->assertSame(Order::STATUS_WAITING_FILE, $waitingFileOrder->status);
         $this->assertSame(0, $waitingFileOrder->shipping_cost);
         $this->assertSame(Order::DELIVERY_PICKUP, $waitingFileOrder->delivery_method);
-        $this->assertSame(48000, $waitingFileOrder->total_amount);
+        $this->assertSame(50000, $waitingFileOrder->total_amount);
         // Stiker dikerjakan mitra: wajib DP 50%.
-        $this->assertSame(24000, $waitingFileOrder->down_payment_amount);
+        $this->assertSame(25000, $waitingFileOrder->down_payment_amount);
         $this->assertSame(0, CartItem::whereHas('cart', fn ($q) => $q->where('user_id', $verified->id))->count());
 
         $this->actingAs($verified)->get(route('orders.show', $waitingFileOrder))
             ->assertOk()
             ->assertSee('Bayar DP online')
-            ->assertSee('Rp 24.000')
+            ->assertSee('Rp 25.000')
             ->assertSee('Belum Dibayar');
 
         // Scenario B: item with design file, bayar online -> status menunggu_pembayaran
