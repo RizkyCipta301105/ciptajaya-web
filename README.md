@@ -14,7 +14,7 @@ Project ini berangkat dari kajian kelompok soal masalah usaha percetakan: *belum
 | Salah hitung biaya | ✅ Harga dihitung sistem |
 | Status pesanan sulit dipantau | ✅ Status bisa dilihat pelanggan dan admin |
 | File pelanggan berantakan | ✅ File tersimpan per pesanan |
-| Antrean belum teratur | ⚠️ Belum ada urutan antrean |
+| Antrean belum teratur | ✅ Antrean kerja urut dari yang bayar duluan, dengan perkiraan selesai |
 | Laporan penjualan | ✅ Laporan per periode, layanan terlaris, ekspor CSV |
 | Stok bahan, pengeluaran, laba | ❌ Belum ada |
 
@@ -41,6 +41,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 
 **Admin** (`/admin`)
 - Dashboard
+- Antrean kerja (`/admin/antrean`): pesanan lunas yang belum siap, urut dari yang bayar paling dulu, dengan status file, perkiraan selesai, tanda lewat estimasi, dan tombol cepat Diproses atau Siap diambil/dikirim
 - Laporan penjualan (`/admin/laporan`): pilih periode, omzet per hari, layanan terlaris, ekspor CSV. Hanya pesanan lunas yang dihitung
 - Kelola kategori, subkategori, produk, banner, dan cabang
 - Daftar pesanan, ubah status, unduh file desain pelanggan
@@ -160,7 +161,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 68 test lulus.
+Status terakhir: 74 test lulus.
 
 ## Yang belum selesai
 

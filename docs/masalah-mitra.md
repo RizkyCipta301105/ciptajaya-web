@@ -9,7 +9,7 @@ Sumber kajian (di luar repo):
 
 Slide adalah versi ringkas dari dokumen Word, isinya sama.
 
-Status dicek terhadap kode per 7 Desember 2026.
+Status dicek terhadap kode per 8 Desember 2026.
 
 ## Rumusan masalah
 
@@ -24,7 +24,7 @@ Cakupan sistem yang disarankan kajian: pencatatan pesanan, penghitungan biaya, p
 | Pencatatan pesanan | ✅ Selesai | Pesanan masuk lewat checkout, tersimpan dengan nomor pesanan unik |
 | Penghitungan biaya | ✅ Selesai | Harga dihitung sistem dari varian, finishing, dan harga bertingkat |
 | Pemantauan status pesanan | ✅ Selesai | 7 status, bisa dilihat pelanggan dan admin |
-| Pengelolaan antrean | ⚠️ Sebagian | Ada nomor pesanan dan status, belum ada urutan antrean atau prioritas |
+| Pengelolaan antrean | ✅ Selesai | Halaman `/admin/antrean`: pesanan lunas berstatus Dibayar, Menunggu File, dan Diproses, urut dari yang bayar paling dulu, dengan nomor urut, status file, perkiraan selesai, tanda lewat estimasi, dan tombol cepat ubah status |
 | Laporan transaksi | ✅ Selesai | Halaman `/admin/laporan`: pilih periode (hari ini, 7 hari, bulan ini, rentang tanggal), ringkasan omzet, omzet per hari, layanan terlaris, ekspor CSV. Hanya pesanan lunas |
 
 ## 10 masalah klasik
@@ -33,7 +33,7 @@ Cakupan sistem yang disarankan kajian: pencatatan pesanan, penghitungan biaya, p
 | --- | --- | --- | --- |
 | 1 | Pencatatan pesanan manual | ✅ | Tabel `orders` dan `order_items`, `order_number` unik, checkout di `/checkout` |
 | 2 | Salah hitung biaya | ✅ | `ProductVariant`, `FinishingOption`, `PriceTier` (harga sesuai jumlah). Harga per lembar print dan fotokopi sudah dari pemilik toko |
-| 3 | Antrean belum teratur | ⚠️ | Pesanan bisa difilter per status di `/admin/orders`, tapi daftarnya diurutkan dari yang terbaru, bukan urutan kerja. Belum ada nomor antrean atau prioritas |
+| 3 | Antrean belum teratur | ✅ | `/admin/antrean` mengurutkan pesanan lunas yang belum siap dari waktu bayar paling lama (`WorkQueueService`). Perkiraan selesai = tanggal bayar + `lead_time_days` terbesar di item pesanan. Belum ada prioritas manual (misalnya pesanan mendesak didahulukan) |
 | 4 | Status pesanan sulit dipantau | ✅ | Status Menunggu File, Menunggu Pembayaran, Dibayar, Diproses, Siap Diambil/Dikirim, Selesai, Dibatalkan (`Order::statusLabels()`). Pelanggan lihat di `/pesanan` |
 | 5 | Stok kertas, tinta, toner tidak tercatat | ❌ | Belum ada modul stok bahan |
 | 6 | Salah hasil cetak (ukuran, warna, jumlah) | ⚠️ | Pelanggan memilih varian dan jumlah sendiri, ada catatan per item (`order_items.notes`). Belum ada langkah cek atau konfirmasi sebelum cetak |
@@ -42,7 +42,7 @@ Cakupan sistem yang disarankan kajian: pencatatan pesanan, penghitungan biaya, p
 | 9 | File pelanggan berantakan | ✅ | Upload file per item, disimpan per nomor pesanan (`design-files/orders/{order_number}`), format dibatasi PDF, JPG, PNG, ZIP, RAR, maksimal 50 MB |
 | 10 | Keuntungan sulit dihitung | ❌ | Belum ada data biaya, jadi laba belum bisa dihitung |
 
-Ringkasan: 5 selesai, 3 sebagian, 2 belum.
+Ringkasan: 6 selesai, 2 sebagian, 2 belum.
 
 ## Masalah per aspek
 
@@ -51,15 +51,15 @@ Ringkasan: 5 selesai, 3 sebagian, 2 belum.
 | Masalah | Status | Bukti |
 | --- | --- | --- |
 | Harus datang cuma untuk tanya harga | ✅ | Katalog `/katalog`, halaman kategori dan produk menampilkan harga |
-| Estimasi waktu pengerjaan tidak jelas | ⚠️ | `Product::leadTimeLabel()` tampil di halaman produk ("Bisa ditunggu" atau N hari kerja). Belum tampil di halaman pesanan. Estimasi spanduk masih perkiraan |
+| Estimasi waktu pengerjaan tidak jelas | ⚠️ | `Product::leadTimeLabel()` tampil di halaman produk ("Bisa ditunggu" atau N hari kerja). Admin melihat perkiraan selesai per pesanan di `/admin/antrean`, pelanggan belum melihatnya di halaman pesanan. Estimasi spanduk masih perkiraan |
 | Belum ada pesanan online dan kirim file terpusat | ✅ | Keranjang, checkout, upload file, bayar Xendit |
-| Antrean menumpuk saat musim ramai (skripsi, pendaftaran) | ⚠️ | Pesanan online mengurangi antrean di toko, tapi belum ada pengaturan antrean |
+| Antrean menumpuk saat musim ramai (skripsi, pendaftaran) | ⚠️ | Pesanan online mengurangi antrean di toko, dan admin punya urutan kerja di `/admin/antrean`. Pelanggan belum bisa melihat nomor antreannya |
 
 ### Operasional
 
 | Masalah | Status | Bukti |
 | --- | --- | --- |
-| Pegawai lupa mengerjakan pesanan | ⚠️ | Dashboard admin menghitung pesanan per status, belum ada pengingat atau tenggat |
+| Pegawai lupa mengerjakan pesanan | ⚠️ | `/admin/antrean` menandai pesanan yang lewat perkiraan selesai. Belum ada notifikasi, jadi admin tetap harus membuka halamannya |
 | Hasil cetak tertukar antar pelanggan | ✅ | Tiap file terikat ke nomor pesanan dan item |
 | Riwayat pesanan sulit ditelusuri | ✅ | Admin bisa cari nomor pesanan, nama, nomor HP, atau email, plus filter status bayar dan status pesanan |
 | Sulit tahu mana pesanan baru, diproses, selesai | ✅ | Hitungan per status di dashboard `/admin` |
@@ -77,10 +77,10 @@ Ringkasan: 5 selesai, 3 sebagian, 2 belum.
 
 | Ide | Status di project |
 | --- | --- |
-| Smart Printing Management System (pesan, antrean, bayar, pantau) | ⚠️ Pesan, bayar, dan pantau sudah. Antrean belum |
+| Smart Printing Management System (pesan, antrean, bayar, pantau) | ✅ Pesan, bayar, pantau, dan antrean kerja admin (`/admin/antrean`) sudah |
 | Web-Based Printing Order System (unggah dokumen, estimasi harga otomatis) | ✅ Ini inti project sekarang |
 | Inventory Prediction System (prediksi stok kertas dan tinta) | ❌ Di luar cakupan sekarang |
-| Digital Queue and Order Tracking (pantau status dari rumah) | ⚠️ Tracking sudah, nomor antrean belum |
+| Digital Queue and Order Tracking (pantau status dari rumah) | ⚠️ Tracking sudah. Nomor antrean baru ada di admin, belum tampil ke pelanggan |
 | Printing Business Analytics Dashboard (penjualan, untung, terlaris) | ⚠️ Penjualan dan layanan terlaris sudah (`/admin/laporan`). Untung belum, karena biaya belum dicatat |
 
 ## Langkah awal dari kajian
@@ -97,11 +97,10 @@ Yang belum: harga spanduk, stiker, kartu nama, dan daftar ATK masih perlu dikonf
 
 Urutan dari yang paling ringan:
 
-1. **Antrean kerja.** Urutkan pesanan berstatus Dibayar dan Diproses dari yang paling lama, tampilkan perkiraan selesai dari `lead_time_days`.
-2. **Estimasi selesai di halaman pesanan pelanggan.** Pakai `lead_time_days` yang sudah ada.
-3. **Pencatatan pengeluaran.** Tabel baru untuk biaya (bahan, listrik, perawatan), supaya laba bisa dihitung. Laporan penjualan sudah ada, jadi tinggal dikurangi biaya.
-4. **Stok bahan.** Tabel baru untuk kertas, tinta, toner, dengan batas minimum.
+1. **Estimasi selesai dan nomor antrean di halaman pesanan pelanggan.** Hitungannya sudah ada di `WorkQueueService`, tinggal ditampilkan.
+2. **Pencatatan pengeluaran.** Tabel baru untuk biaya (bahan, listrik, perawatan), supaya laba bisa dihitung. Laporan penjualan sudah ada, jadi tinggal dikurangi biaya.
+3. **Stok bahan.** Tabel baru untuk kertas, tinta, toner, dengan batas minimum.
 
-Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026).
+Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Antrean kerja admin sudah selesai (8 Des 2026).
 
-Nomor 3 dan 4 butuh data asli dari toko (jenis bahan, biaya rutin), jadi tanyakan dulu ke Cipta sebelum dibuat.
+Nomor 2 dan 3 butuh data asli dari toko (jenis bahan, biaya rutin), jadi tanyakan dulu ke Cipta sebelum dibuat.

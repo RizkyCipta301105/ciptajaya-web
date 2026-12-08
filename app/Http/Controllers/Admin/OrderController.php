@@ -85,8 +85,11 @@ class OrderController extends Controller
 
         $order->update($updates);
 
-        return redirect()
-            ->route('admin.orders.show', $order)
+        $backTo = $request->validated('kembali') === 'antrean'
+            ? route('admin.queue.index')
+            : route('admin.orders.show', $order);
+
+        return redirect($backTo)
             ->with('success', "Status pesanan {$order->order_number} diperbarui menjadi {$order->statusLabel()}.");
     }
 

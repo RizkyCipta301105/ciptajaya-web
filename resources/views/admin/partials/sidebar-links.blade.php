@@ -1,6 +1,7 @@
 @php
     $navItems = [
         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => 'Dashboard'],
+        ['route' => 'admin.queue.index', 'active' => 'admin.queue.*', 'label' => 'Antrean'],
         ['route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'label' => 'Pesanan'],
         ['route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'label' => 'Laporan'],
         ['route' => 'admin.products.index', 'active' => 'admin.products.*', 'label' => 'Produk'],

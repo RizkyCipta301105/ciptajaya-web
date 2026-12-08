@@ -21,6 +21,8 @@ class UpdateOrderStatusRequest extends FormRequest
     {
         return [
             'status' => ['required', Rule::in(array_keys(Order::statusLabels()))],
+            // Tombol cepat di halaman antrean mengirim kembali=antrean supaya admin tetap di antrean.
+            'kembali' => ['nullable', Rule::in(['antrean'])],
         ];
     }
 }
