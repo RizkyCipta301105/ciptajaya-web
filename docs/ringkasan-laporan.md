@@ -71,7 +71,7 @@ Dijalankan 8 Desember 2026 dengan `php artisan test` (database SQLite di memori)
 
 | Jumlah test | Lulus | Gagal | Assertion | Status |
 | --- | --- | --- | --- | --- |
-| 102 | 102 | 0 | 721 | Lulus semua |
+| 102 | 102 | 0 | 725 | Lulus semua |
 
 `npm run build` juga berhasil pada commit terakhir.
 
