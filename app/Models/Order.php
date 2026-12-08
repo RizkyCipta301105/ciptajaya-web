@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +32,9 @@ class Order extends Model
         self::STATUS_READY_OR_SHIPPED,
         self::STATUS_COMPLETED,
     ];
+
+    /** Zona waktu toko, dipakai untuk tanggal bayar dan perkiraan selesai. */
+    public const TIMEZONE = 'Asia/Jakarta';
 
     public const DELIVERY_PICKUP = 'pickup';
 
@@ -201,6 +206,77 @@ class Order extends Model
     {
         return in_array($this->payment_status, [self::PAYMENT_UNPAID, self::PAYMENT_FAILED], true)
             && ! in_array($this->status, [self::STATUS_CANCELLED, self::STATUS_COMPLETED], true);
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === self::PAYMENT_PAID;
+    }
+
+    /**
+     * Waktu bayar dalam WIB. Pesanan lama tanpa paid_at memakai waktu dibuat. Null kalau belum lunas.
+     */
+    public function paidAtLocal(): ?CarbonImmutable
+    {
+        if (! $this->isPaid()) {
+            return null;
+        }
+
+        return CarbonImmutable::instance($this->paid_at ?? $this->created_at)->setTimezone(self::TIMEZONE);
+    }
+
+    /**
+     * Lama pengerjaan terpanjang di antara item pesanan (dari lead_time_days produk).
+     * Null kalau semua produknya sudah dihapus dari katalog.
+     */
+    public function leadTimeDays(): ?int
+    {
+        $this->loadMissing('items.product:id,lead_time_days');
+
+        $days = $this->items
+            ->map(fn (OrderItem $item): ?int => $item->product?->lead_time_days)
+            ->filter(fn (?int $days): bool => $days !== null);
+
+        return $days->isEmpty() ? null : max(0, (int) $days->max());
+    }
+
+    /**
+     * Perkiraan selesai = tanggal bayar (WIB) + lama pengerjaan terpanjang.
+     * Dipakai bersama oleh antrean admin dan halaman pesanan pelanggan.
+     */
+    public function estimatedCompletionDate(): ?CarbonImmutable
+    {
+        $paidAt = $this->paidAtLocal();
+        $leadDays = $paidAt ? $this->leadTimeDays() : null;
+
+        return $leadDays === null ? null : $paidAt->startOfDay()->addDays($leadDays);
+    }
+
+    /**
+     * Lewat estimasi kalau hari perkiraan selesai sudah habis (WIB).
+     */
+    public function isPastEstimate(?CarbonInterface $now = null): bool
+    {
+        $dueDate = $this->estimatedCompletionDate();
+        $now = CarbonImmutable::instance($now ?? now())->setTimezone(self::TIMEZONE);
+
+        return $dueDate !== null && $now->greaterThan($dueDate->endOfDay());
+    }
+
+    /**
+     * Teks perkiraan selesai untuk pelanggan.
+     */
+    public function estimatedCompletionLabel(): string
+    {
+        return match (true) {
+            $this->status === self::STATUS_CANCELLED => 'Pesanan dibatalkan',
+            $this->status === self::STATUS_COMPLETED => 'Pesanan sudah selesai',
+            $this->status === self::STATUS_READY_OR_SHIPPED => $this->isPickup() ? 'Sudah siap diambil' : 'Sudah siap dikirim',
+            ! $this->isPaid() => 'Dihitung setelah pembayaran',
+            $this->estimatedCompletionDate() === null => 'Tanyakan ke toko lewat WhatsApp',
+            $this->leadTimeDays() === 0 => 'Bisa ditunggu',
+            default => $this->estimatedCompletionDate()->translatedFormat('l, j F Y'),
+        };
     }
 
     public function recalculateTotalAmount(): int

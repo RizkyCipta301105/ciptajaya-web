@@ -36,7 +36,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Varian, opsi finishing, dan harga bertingkat sesuai jumlah
 - Keranjang dan checkout
 - Upload file desain per item pesanan
-- Riwayat pesanan (`/pesanan`), bayar lewat Xendit, cek status bayar, unduh receipt PDF
+- Riwayat pesanan (`/pesanan`) dengan perkiraan selesai, bayar lewat Xendit, cek status bayar, unduh receipt PDF
 - Registrasi dengan verifikasi email, edit profil
 
 **Admin** (`/admin`)
@@ -161,7 +161,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 74 test lulus.
+Status terakhir: 79 test lulus.
 
 ## Yang belum selesai
 

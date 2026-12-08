@@ -22,7 +22,8 @@ class OrderController extends Controller
 
         $query = $request->user()
             ->orders()
-            ->withCount('items');
+            ->withCount('items')
+            ->with('items.product:id,lead_time_days');
 
         if ($activeStatus !== '') {
             $query->where('status', $activeStatus);
@@ -41,7 +42,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['items', 'branch']);
+        $order->load(['items.product:id,lead_time_days', 'branch']);
 
         return view('storefront.orders-show', [
             'order' => $order,

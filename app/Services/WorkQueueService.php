@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
  */
 class WorkQueueService
 {
-    public const TIMEZONE = 'Asia/Jakarta';
+    public const TIMEZONE = Order::TIMEZONE;
 
     /** @var array<int, string> */
     public const QUEUE_STATUSES = [
@@ -46,33 +46,17 @@ class WorkQueueService
             ->get()
             ->values()
             ->map(function (Order $order, int $index) use ($now): array {
-                $paidAt = CarbonImmutable::instance($order->paid_at ?? $order->created_at)->setTimezone(self::TIMEZONE);
-                $leadDays = $this->leadDays($order);
-                $dueDate = $leadDays === null ? null : $paidAt->startOfDay()->addDays($leadDays);
-
+                // Rumus perkiraan selesai ada di model Order, sama dengan yang dilihat pelanggan.
                 return [
                     'position' => $index + 1,
                     'order' => $order,
-                    'paid_at' => $paidAt,
-                    'lead_days' => $leadDays,
-                    'due_date' => $dueDate,
-                    // Lewat estimasi kalau hari perkiraan selesai sudah habis (WIB).
-                    'is_overdue' => $dueDate !== null && $now->greaterThan($dueDate->endOfDay()),
+                    'paid_at' => $order->paidAtLocal(),
+                    'lead_days' => $order->leadTimeDays(),
+                    'due_date' => $order->estimatedCompletionDate(),
+                    'is_overdue' => $order->isPastEstimate($now),
                     'files_total' => $order->items->count(),
                     'files_missing' => $order->items->reject(fn (OrderItem $item): bool => $item->hasDesignFile())->count(),
                 ];
             });
-    }
-
-    /**
-     * Lama pengerjaan terpanjang di antara item pesanan. Null kalau semua produknya sudah dihapus.
-     */
-    private function leadDays(Order $order): ?int
-    {
-        $days = $order->items
-            ->map(fn (OrderItem $item): ?int => $item->product?->lead_time_days)
-            ->filter(fn (?int $days): bool => $days !== null);
-
-        return $days->isEmpty() ? null : max(0, (int) $days->max());
     }
 }

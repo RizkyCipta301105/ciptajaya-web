@@ -58,6 +58,7 @@
                             <th scope="col" class="px-4 py-3.5">Total</th>
                             <th scope="col" class="px-4 py-3.5">Pembayaran</th>
                             <th scope="col" class="px-4 py-3.5">Status Pesanan</th>
+                            <th scope="col" class="px-4 py-3.5">Perkiraan Selesai</th>
                             <th scope="col" class="px-4 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -89,6 +90,9 @@
                                     <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $order->statusBadgeClass() }}">
                                         {{ $order->statusLabel() }}
                                     </span>
+                                </td>
+                                <td data-label="Perkiraan Selesai" class="px-4 py-3.5 text-xs font-bold text-ink">
+                                    {{ $order->estimatedCompletionLabel() }}
                                 </td>
                                 <td data-label="Aksi" class="px-4 py-3.5 text-right">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">

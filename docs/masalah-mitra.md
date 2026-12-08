@@ -51,7 +51,7 @@ Ringkasan: 6 selesai, 2 sebagian, 2 belum.
 | Masalah | Status | Bukti |
 | --- | --- | --- |
 | Harus datang cuma untuk tanya harga | ✅ | Katalog `/katalog`, halaman kategori dan produk menampilkan harga |
-| Estimasi waktu pengerjaan tidak jelas | ⚠️ | `Product::leadTimeLabel()` tampil di halaman produk ("Bisa ditunggu" atau N hari kerja). Admin melihat perkiraan selesai per pesanan di `/admin/antrean`, pelanggan belum melihatnya di halaman pesanan. Estimasi spanduk masih perkiraan |
+| Estimasi waktu pengerjaan tidak jelas | ✅ | `Product::leadTimeLabel()` tampil di halaman produk ("Bisa ditunggu" atau N hari kerja). Perkiraan selesai per pesanan dihitung di satu tempat, `Order::estimatedCompletionDate()` (tanggal bayar WIB + `lead_time_days` terbesar di item), dan dipakai bersama oleh `/admin/antrean`, daftar pesanan `/pesanan`, dan detail pesanan pelanggan. Sebelum lunas tampil "Dihitung setelah pembayaran". Catatan: angka `lead_time_days` spanduk masih perkiraan, belum dikonfirmasi ke toko |
 | Belum ada pesanan online dan kirim file terpusat | ✅ | Keranjang, checkout, upload file, bayar Xendit |
 | Antrean menumpuk saat musim ramai (skripsi, pendaftaran) | ⚠️ | Pesanan online mengurangi antrean di toko, dan admin punya urutan kerja di `/admin/antrean`. Pelanggan belum bisa melihat nomor antreannya |
 
@@ -97,10 +97,10 @@ Yang belum: harga spanduk, stiker, kartu nama, dan daftar ATK masih perlu dikonf
 
 Urutan dari yang paling ringan:
 
-1. **Estimasi selesai dan nomor antrean di halaman pesanan pelanggan.** Hitungannya sudah ada di `WorkQueueService`, tinggal ditampilkan.
+1. **Nomor antrean di halaman pesanan pelanggan.** Urutannya sudah ada di `WorkQueueService`, tinggal ditampilkan.
 2. **Pencatatan pengeluaran.** Tabel baru untuk biaya (bahan, listrik, perawatan), supaya laba bisa dihitung. Laporan penjualan sudah ada, jadi tinggal dikurangi biaya.
 3. **Stok bahan.** Tabel baru untuk kertas, tinta, toner, dengan batas minimum.
 
-Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Antrean kerja admin sudah selesai (8 Des 2026).
+Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Antrean kerja admin dan perkiraan selesai di halaman pesanan pelanggan sudah selesai (8 Des 2026).
 
 Nomor 2 dan 3 butuh data asli dari toko (jenis bahan, biaya rutin), jadi tanyakan dulu ke Cipta sebelum dibuat.

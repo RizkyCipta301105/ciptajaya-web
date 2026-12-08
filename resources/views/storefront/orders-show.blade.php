@@ -156,6 +156,32 @@
                             <dd class="font-bold text-stone-900">{{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
                         </div>
                         <div>
+                            <dt class="text-stone-500">Perkiraan Selesai</dt>
+                            <dd class="text-sm font-extrabold text-ink">{{ $order->estimatedCompletionLabel() }}</dd>
+                            @php
+                                $dueDate = $order->estimatedCompletionDate();
+                                $isOpen = ! in_array($order->status, [\App\Models\Order::STATUS_READY_OR_SHIPPED, \App\Models\Order::STATUS_COMPLETED, \App\Models\Order::STATUS_CANCELLED], true);
+                            @endphp
+                            @if ($isOpen)
+                                <dd class="mt-0.5 text-stone-600">
+                                    @if (! $order->isPaid())
+                                        Perkiraan dihitung dari tanggal bayar ditambah lama pengerjaan produk.
+                                    @elseif ($dueDate === null)
+                                        Produk di pesanan ini sudah tidak ada di katalog, jadi lama pengerjaannya belum bisa dihitung.
+                                    @elseif ($order->leadTimeDays() === 0)
+                                        Dikerjakan di hari pembayaran, {{ $dueDate->translatedFormat('j F Y') }}.
+                                    @else
+                                        {{ $order->leadTimeDays() }} hari setelah pembayaran.
+                                    @endif
+                                </dd>
+                                @if ($order->status === \App\Models\Order::STATUS_WAITING_FILE)
+                                    <dd class="mt-0.5 font-semibold text-magenta-deep">File desain belum lengkap. Unggah filenya supaya pesanan bisa dikerjakan.</dd>
+                                @elseif ($order->isPastEstimate())
+                                    <dd class="mt-0.5 font-semibold text-magenta-deep">Pesanan belum siap sesuai perkiraan. Kalau belum ada kabar, tanyakan ke toko lewat WhatsApp.</dd>
+                                @endif
+                            @endif
+                        </div>
+                        <div>
                             <dt class="text-stone-500">Penerima</dt>
                             <dd class="font-bold text-stone-900">{{ $order->recipient_name }} ({{ $order->recipient_phone }})</dd>
                         </div>
