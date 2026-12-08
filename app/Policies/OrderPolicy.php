@@ -20,7 +20,8 @@ class OrderPolicy
     public function uploadFile(User $user, Order $order): bool
     {
         return $order->user_id === $user->id
-            && in_array($order->status, [Order::STATUS_WAITING_FILE, Order::STATUS_WAITING_PAYMENT, Order::STATUS_QUEUED], true);
+            // Selama pesanan belum siap diambil, pelanggan boleh mengirim file atau revisinya.
+            && in_array($order->status, [Order::STATUS_WAITING_FILE, Order::STATUS_WAITING_PAYMENT, Order::STATUS_QUEUED, Order::STATUS_PAID, Order::STATUS_PROCESSING], true);
     }
 
     public function pay(User $user, Order $order): bool

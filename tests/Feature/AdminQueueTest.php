@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -120,6 +121,10 @@ class AdminQueueTest extends TestCase
     {
         $order = $this->order('PS-A', Order::STATUS_PAID, '2026-12-10 09:00', [$this->fotokopi]);
         $this->actingAs($this->admin);
+
+        // File belum dicek: antrean menyuruh cek file dulu.
+        $this->get(route('admin.queue.index'))->assertSee('Cek file dulu')->assertSee('Belum dicek');
+        $order->items()->update(['file_review_status' => OrderItem::FILE_APPROVED]);
 
         $this->patch(route('admin.orders.status', $order), ['status' => Order::STATUS_PROCESSING, 'kembali' => 'antrean'])
             ->assertRedirect(route('admin.queue.index'));

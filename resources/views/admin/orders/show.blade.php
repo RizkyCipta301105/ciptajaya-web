@@ -60,6 +60,51 @@
                                     <span class="font-semibold text-stone-700">Tidak perlu file desain</span>
                                 @endif
                             </div>
+
+                            {{-- Konfirmasi sebelum cetak --}}
+                            @if ($item->hasDesignFile() && $item->needsDesignFile())
+                                <div class="mt-2 rounded-xl border px-3.5 py-3 text-sm {{ $item->isFileApproved() ? 'border-stone-300 bg-white' : 'border-magenta bg-magenta-tint' }}">
+                                    @if ($item->isFileApproved())
+                                        <p class="font-bold text-ink">File sudah dicek, siap cetak</p>
+                                        <p class="mt-0.5 text-xs text-stone-600">Dicek {{ $item->file_reviewed_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
+                                    @else
+                                        <p class="font-bold text-magenta-deep">
+                                            {{ $item->needsFileRevision() ? 'Menunggu revisi dari pelanggan' : 'File belum dicek' }}
+                                        </p>
+                                        @if ($item->needsFileRevision() && $item->file_review_note)
+                                            <p class="mt-0.5 text-xs text-stone-700">Catatan revisi: {{ $item->file_review_note }}</p>
+                                        @else
+                                            <p class="mt-0.5 text-xs text-stone-700">Buka filenya, cek ukuran, warna, dan jumlah sesuai pesanan sebelum dicetak.</p>
+                                        @endif
+                                    @endif
+
+                                    @unless ($item->isFileApproved() || $item->needsFileRevision())
+                                        <div x-data="{ revisi: {{ $errors->has('catatan') && old('item_id') == $item->id ? 'true' : 'false' }} }" class="mt-3 space-y-2">
+                                            <div class="flex flex-wrap gap-2">
+                                                <form method="POST" action="{{ route('admin.orders.items.review', [$order, $item]) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="keputusan" value="ok">
+                                                    <button type="submit" class="inline-flex h-11 items-center rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-ink-deep cursor-pointer">File OK, siap cetak</button>
+                                                </form>
+                                                <button type="button" x-on:click="revisi = ! revisi" x-bind:aria-expanded="revisi" aria-controls="revisi-{{ $item->id }}" class="inline-flex h-11 items-center rounded-lg border border-ink bg-white px-4 text-sm font-bold text-ink hover:bg-ink hover:text-white cursor-pointer">Minta revisi</button>
+                                            </div>
+                                            <form id="revisi-{{ $item->id }}" x-show="revisi" x-cloak method="POST" action="{{ route('admin.orders.items.review', [$order, $item]) }}" class="space-y-2">
+                                                @csrf
+                                                <input type="hidden" name="keputusan" value="revisi">
+                                                <input type="hidden" name="item_id" value="{{ $item->id }}">
+                                                <label for="catatan-{{ $item->id }}" class="block text-xs font-bold text-stone-800">Apa yang perlu diperbaiki?</label>
+                                                <textarea id="catatan-{{ $item->id }}" name="catatan" rows="2" maxlength="500" required placeholder="Contoh: ukuran file 2 x 1 m, pesanan 3 x 1 m. Kirim ulang dengan ukuran yang benar." class="w-full rounded-lg border border-stone-500 bg-white px-3 py-2 text-sm">{{ old('item_id') == $item->id ? old('catatan') : '' }}</textarea>
+                                                @if (old('item_id') == $item->id)
+                                                    @error('catatan')
+                                                        <p class="text-xs font-semibold text-magenta-deep">{{ $message }}</p>
+                                                    @enderror
+                                                @endif
+                                                <button type="submit" class="inline-flex h-11 items-center rounded-lg bg-magenta-deep px-4 text-sm font-bold text-white hover:bg-ink cursor-pointer">Kirim catatan revisi</button>
+                                            </form>
+                                        </div>
+                                    @endunless
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -82,6 +127,9 @@
                                 <option value="{{ $key }}" @selected($order->status === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
+                        @unless ($order->isReadyToPrint())
+                            <p class="mt-1 text-xs font-semibold text-magenta-deep">Diproses dan Siap diambil baru bisa dipilih setelah semua file dicek.</p>
+                        @endunless
                     </div>
 
                     <button type="submit" class="w-full inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-4 text-xs font-bold text-white hover:bg-ink-deep cursor-pointer">

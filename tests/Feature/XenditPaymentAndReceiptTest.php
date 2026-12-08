@@ -101,7 +101,7 @@ class XenditPaymentAndReceiptTest extends TestCase
         Mail::assertNothingQueued();
     }
 
-    public function test_valid_paid_webhook_updates_order_to_paid_processing_and_queues_single_receipt(): void
+    public function test_valid_paid_webhook_updates_order_to_paid_and_queues_single_receipt(): void
     {
         Mail::fake();
 
@@ -127,7 +127,8 @@ class XenditPaymentAndReceiptTest extends TestCase
         $this->assertSame(Order::PAYMENT_PAID, $order->payment_status);
         $this->assertSame('qr_code:qris', $order->payment_type);
         $this->assertSame('QRIS', $order->paymentTypeLabel());
-        $this->assertSame(Order::STATUS_PROCESSING, $order->status);
+        // Lunas online: Dibayar. Admin memindahkan ke Diproses setelah file dicek.
+        $this->assertSame(Order::STATUS_PAID, $order->status);
         $this->assertNotNull($order->paid_at);
         $this->assertNotNull($order->receipt_sent_at);
 
@@ -222,7 +223,7 @@ class XenditPaymentAndReceiptTest extends TestCase
             'design_file' => $pdf,
         ])->assertRedirect(route('orders.show', $order));
 
-        $this->assertSame(Order::STATUS_PROCESSING, $order->fresh()->status);
+        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
     }
 
     public function test_expired_and_failed_webhooks_clear_payment_url_and_do_not_queue_receipt(): void

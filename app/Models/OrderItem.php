@@ -28,7 +28,15 @@ class OrderItem extends Model
         'design_file_name',
         'design_file_mime',
         'design_file_size',
+        'file_review_status',
+        'file_review_note',
+        'file_reviewed_at',
+        'file_reviewed_by',
     ];
+
+    public const FILE_APPROVED = 'approved';
+
+    public const FILE_REVISION = 'revision';
 
     protected function casts(): array
     {
@@ -42,6 +50,7 @@ class OrderItem extends Model
             'finishing_total' => 'integer',
             'subtotal' => 'integer',
             'design_file_size' => 'integer',
+            'file_reviewed_at' => 'datetime',
         ];
     }
 
@@ -58,6 +67,45 @@ class OrderItem extends Model
     public function hasDesignFile(): bool
     {
         return filled($this->design_file_path);
+    }
+
+    public function needsDesignFile(): bool
+    {
+        return (bool) ($this->product?->requires_design_file ?? true);
+    }
+
+    public function isFileApproved(): bool
+    {
+        return $this->file_review_status === self::FILE_APPROVED;
+    }
+
+    public function needsFileRevision(): bool
+    {
+        return $this->file_review_status === self::FILE_REVISION;
+    }
+
+    /**
+     * File sudah diunggah tapi belum dicek toko.
+     */
+    public function isFileAwaitingReview(): bool
+    {
+        return $this->needsDesignFile() && $this->hasDesignFile() && $this->file_review_status === null;
+    }
+
+    /**
+     * Siap dicetak: tidak butuh file, atau filenya sudah disetujui toko.
+     */
+    public function isReadyToPrint(): bool
+    {
+        return ! $this->needsDesignFile() || ($this->hasDesignFile() && $this->isFileApproved());
+    }
+
+    /**
+     * Pelanggan boleh mengunggah file untuk item ini: belum ada file, minta revisi, atau belum dicek.
+     */
+    public function acceptsUpload(): bool
+    {
+        return $this->needsDesignFile() && ! $this->isFileApproved();
     }
 
     /**

@@ -377,6 +377,16 @@ class Order extends Model
         };
     }
 
+    /**
+     * Semua file desain sudah dicek dan disetujui toko (barang tanpa file dianggap siap).
+     */
+    public function isReadyToPrint(): bool
+    {
+        $this->loadMissing('items.product:id,lead_time_days,requires_design_file');
+
+        return $this->items->every(fn (OrderItem $item): bool => $item->isReadyToPrint());
+    }
+
     public function recalculateTotalAmount(): int
     {
         $this->loadMissing('items');

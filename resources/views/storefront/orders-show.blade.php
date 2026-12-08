@@ -115,6 +115,26 @@
                                                 Unduh File Desain
                                             </a>
                                         </div>
+
+                                        @if ($item->isFileApproved())
+                                            <p class="mt-2 text-xs font-bold text-ink">Sudah dicek toko, siap dicetak.</p>
+                                        @elseif ($item->needsFileRevision())
+                                            <div role="status" class="mt-3 rounded-lg border border-magenta bg-magenta-tint p-3 text-sm text-magenta-deep">
+                                                <p class="font-bold">Toko minta revisi file ini</p>
+                                                @if ($item->file_review_note)
+                                                    <p class="mt-1 text-ink">{{ $item->file_review_note }}</p>
+                                                @endif
+                                                <p class="mt-1 text-xs text-stone-700">Kirim file yang sudah diperbaiki di bawah. Pesanan dikerjakan setelah file baru dicek.</p>
+                                            </div>
+                                            <div class="mt-3">
+                                                @include('storefront.partials.design-upload-form', ['label' => 'Kirim file revisi'])
+                                            </div>
+                                        @else
+                                            <p class="mt-2 text-xs text-stone-700">Menunggu dicek toko sebelum dicetak. Kalau salah file, ganti di bawah selama belum dicek.</p>
+                                            <div class="mt-2">
+                                                @include('storefront.partials.design-upload-form', ['label' => 'Ganti file'])
+                                            </div>
+                                        @endif
                                     @else
                                         <div class="mb-2 flex items-center justify-between">
                                             <span class="rounded border border-magenta bg-magenta-tint px-2 py-0.5 text-xs font-bold text-magenta-deep">
@@ -123,23 +143,7 @@
                                             <span class="text-xs text-stone-500">PDF, JPG, PNG, ZIP, RAR (maks. 50 MB)</span>
                                         </div>
 
-                                        @can('uploadFile', $order)
-                                            <form method="POST" action="{{ route('orders.items.upload', [$order, $item]) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                                                @csrf
-                                                <label for="upload-item-{{ $item->id }}" class="sr-only">Upload file desain untuk {{ $item->product_name }}</label>
-                                                <input
-                                                    id="upload-item-{{ $item->id }}"
-                                                    type="file"
-                                                    name="design_file"
-                                                    accept=".pdf,.jpg,.jpeg,.png,.zip,.rar"
-                                                    required
-                                                    class="flex-1 text-xs text-stone-700 file:mr-2 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
-                                                >
-                                                <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-magenta px-4 text-xs font-bold text-white hover:bg-magenta-deep cursor-pointer">
-                                                    Upload File Desain
-                                                </button>
-                                            </form>
-                                        @endcan
+                                        @include('storefront.partials.design-upload-form', ['label' => 'Upload file desain'])
                                     @endif
                                 </div>
                                 @endif
@@ -159,6 +163,13 @@
                             <dt class="text-stone-500">Tanggal Pemesanan</dt>
                             <dd class="font-bold text-stone-900">{{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
                         </div>
+                        @if ($queuePosition)
+                            <div>
+                                <dt class="text-stone-500">Nomor antrean</dt>
+                                <dd class="text-sm font-extrabold text-ink">Ke-{{ $queuePosition['position'] }} dari {{ $queuePosition['total'] }} pesanan</dd>
+                                <dd class="mt-0.5 text-stone-600">Urutan kerja toko, dihitung dari waktu pesanan masuk antrean. Bisa berubah kalau ada pesanan di depan yang selesai.</dd>
+                            </div>
+                        @endif
                         <div>
                             <dt class="text-stone-500">Perkiraan Selesai</dt>
                             <dd class="text-sm font-extrabold text-ink">{{ $order->estimatedCompletionLabel() }}</dd>

@@ -127,9 +127,15 @@
                                 <dd class="mt-0.5">
                                     @if ($entry['files_total'] === 0)
                                         <span class="font-bold text-ink">Tidak perlu file</span>
+                                    @elseif ($entry['files_revision'] > 0)
+                                        <span class="font-bold text-magenta-deep">Menunggu revisi</span>
+                                        <span class="block text-xs text-stone-600">{{ $entry['files_revision'] }} file perlu dikirim ulang pelanggan</span>
+                                    @elseif ($entry['files_missing'] === 0 && $entry['files_unchecked'] > 0)
+                                        <span class="font-bold text-magenta-deep">Belum dicek</span>
+                                        <span class="block text-xs text-stone-600">{{ $entry['files_unchecked'] }} file perlu dicek sebelum cetak</span>
                                     @elseif ($entry['files_missing'] === 0)
-                                        <span class="font-bold text-ink">Lengkap</span>
-                                        <span class="block text-xs text-stone-600">{{ $entry['files_total'] }} dari {{ $entry['files_total'] }} item</span>
+                                        <span class="font-bold text-ink">Sudah dicek</span>
+                                        <span class="block text-xs text-stone-600">{{ $entry['files_total'] }} dari {{ $entry['files_total'] }} item siap cetak</span>
                                     @else
                                         <span class="font-bold text-magenta-deep">Kurang {{ $entry['files_missing'] }} file</span>
                                         <span class="block text-xs text-stone-600">{{ $entry['files_total'] - $entry['files_missing'] }} dari {{ $entry['files_total'] }} item sudah ada</span>
@@ -139,6 +145,11 @@
                         </dl>
 
                         <div class="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                            @if (! $order->isReadyToPrint())
+                                <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-ink-deep">
+                                    Cek file dulu
+                                </a>
+                            @else
                             @if ($order->status !== Order::STATUS_PROCESSING)
                                 <form method="POST" action="{{ route('admin.orders.status', $order) }}" x-data="{ loading: false }" x-on:submit="loading = true" x-on:pageshow.window="loading = false">
                                     @csrf
@@ -161,6 +172,7 @@
                                     <span x-show="loading" x-cloak>Menyimpan...</span>
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </div>
                 </li>

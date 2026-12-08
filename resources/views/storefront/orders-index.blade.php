@@ -95,6 +95,9 @@
                                 </td>
                                 <td data-label="Perkiraan Selesai" class="px-4 py-3.5 text-xs font-bold text-ink">
                                     {{ $order->estimatedCompletionLabel() }}
+                                    @isset($queuePositions[$order->id])
+                                        <span class="block font-normal text-stone-700">Antrean ke-{{ $queuePositions[$order->id]['position'] }}</span>
+                                    @endisset
                                 </td>
                                 <td data-label="Aksi" class="px-4 py-3.5 text-right">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">

@@ -14,7 +14,8 @@ Project ini berangkat dari kajian kelompok soal masalah usaha percetakan: *belum
 | Salah hitung biaya | ✅ Harga dihitung sistem |
 | Status pesanan sulit dipantau | ✅ Status bisa dilihat pelanggan dan admin |
 | File pelanggan berantakan | ✅ File tersimpan per pesanan |
-| Antrean belum teratur | ✅ Antrean kerja urut dari yang bayar duluan, dengan perkiraan selesai |
+| Antrean belum teratur | ✅ Antrean kerja dengan perkiraan selesai, nomor antrean tampil ke pelanggan |
+| Salah hasil cetak | ✅ File dicek dan disetujui toko sebelum dicetak, atau diminta revisi |
 | Laporan penjualan | ✅ Laporan per periode, layanan terlaris, ekspor CSV |
 | Pengeluaran dan laba kotor | ✅ Catat pengeluaran, laba kotor per periode di laporan |
 | Stok bahan | ➖ Di luar cakupan (lihat `docs/masalah-mitra.md`) |
@@ -38,7 +39,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Keranjang dan checkout
 - Upload file desain per item pesanan
 - Checkout ambil di toko, pilih bayar tunai saat ambil atau online. Untuk demo, bayar online memakai mode simulasi (`PAYMENT_GATEWAY=simulasi`, hanya di lokal); integrasi Xendit siap dipakai kalau sudah punya kunci. Produk yang dikerjakan mitra wajib DP 50% sebelum dikerjakan
-- Riwayat pesanan (`/pesanan`) dengan perkiraan selesai, sisa tagihan, bayar DP atau pelunasan online, unduh receipt PDF
+- Riwayat pesanan (`/pesanan`) dengan nomor antrean, perkiraan selesai, sisa tagihan, catatan revisi file dari toko, bayar DP atau pelunasan online, unduh receipt PDF
 - Registrasi dan edit profil. Verifikasi email tidak wajib untuk pesan (toko menghubungi lewat nomor HP), tapi dibutuhkan untuk reset kata sandi dan receipt. Pengingat verifikasi tampil di `/pesanan`
 
 **Admin** (`/admin`)
@@ -47,7 +48,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Laporan penjualan (`/admin/laporan`): pilih periode, omzet per hari, layanan terlaris, pengeluaran, laba kotor, ekspor CSV. Omzet hanya dari pesanan lunas
 - Pengeluaran (`/admin/pengeluaran`): catat, ubah, dan hapus biaya toko per tanggal dan kategori
 - Kelola kategori, subkategori, produk, banner, dan cabang
-- Daftar pesanan, ubah status, unduh file desain pelanggan, terima pembayaran tunai (DP atau pelunasan)
+- Daftar pesanan, ubah status, unduh dan cek file desain sebelum cetak (File OK atau minta revisi), terima pembayaran tunai (DP atau pelunasan)
 - Pengaturan toko (nama, tagline, alamat, jam buka, WhatsApp)
 
 Jumlah "dipesan N kali" di produk bertambah otomatis saat pesanan lunas.
@@ -164,7 +165,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 107 test lulus.
+Status terakhir: 112 test lulus.
 
 ## Yang belum selesai
 

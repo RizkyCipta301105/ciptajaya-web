@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminOrderFilterRequest;
 use App\Http\Requests\Admin\ReceiveCashPaymentRequest;
+use App\Http\Requests\Admin\ReviewDesignFileRequest;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -106,6 +107,28 @@ class OrderController extends Controller
         return redirect()
             ->back(fallback: route('admin.orders.show', $order))
             ->with('success', 'Pembayaran tunai Rp '.number_format($amount, 0, ',', '.')." untuk {$order->order_number} diterima. {$label}.");
+    }
+
+    public function reviewFile(ReviewDesignFileRequest $request, Order $order, OrderItem $item): RedirectResponse
+    {
+        if ($item->order_id !== $order->id || ! $item->hasDesignFile()) {
+            abort(404);
+        }
+
+        $approved = $request->validated('keputusan') === ReviewDesignFileRequest::APPROVE;
+
+        $item->update([
+            'file_review_status' => $approved ? OrderItem::FILE_APPROVED : OrderItem::FILE_REVISION,
+            'file_review_note' => $approved ? null : $request->validated('catatan'),
+            'file_reviewed_at' => now(),
+            'file_reviewed_by' => $request->user()->id,
+        ]);
+
+        $message = $approved
+            ? "File {$item->product_name} ditandai siap cetak."
+            : "Revisi file {$item->product_name} dicatat. Pelanggan melihat catatannya di halaman pesanan; kabari juga lewat WhatsApp.";
+
+        return redirect()->route('admin.orders.show', $order)->with('success', $message);
     }
 
     public function downloadDesign(Order $order, OrderItem $item): StreamedResponse

@@ -15,7 +15,7 @@ Ringkasan kondisi web per 8 Desember 2026, untuk laporan praktikum Pemrograman W
 | Keranjang | `/cart` | Tambah, ubah jumlah, hapus item |
 | Checkout | `/checkout` | Wajib login (verifikasi email tidak wajib). Semua pesanan diambil di toko. Pilih bayar tunai di toko atau online. Produk yang dikerjakan mitra wajib DP 50% |
 | Riwayat pesanan | `/pesanan` | Filter per status, cara bayar, status bayar, perkiraan selesai, pengingat verifikasi email |
-| Detail pesanan | `/pesanan/{nomor}` | Status, upload dan unduh file desain per item, perkiraan selesai, total, DP, sisa tagihan, tombol bayar DP atau pelunasan online |
+| Detail pesanan | `/pesanan/{nomor}` | Status, nomor antrean, upload dan unduh file desain per item, status cek file dan catatan revisi dari toko, perkiraan selesai, total, DP, sisa tagihan, tombol bayar DP atau pelunasan online |
 | Bayar online | `/pesanan/{nomor}/pay` (POST) | Membuat tagihan DP atau sisa. Mode demo membuka `/simulasi-bayar/{nomor}` (hanya di lokal); integrasi Xendit siap kalau ada kunci |
 | Cek status bayar | `/pesanan/{nomor}/payment-status` | Dipakai halaman detail untuk memperbarui status otomatis |
 | Receipt PDF | `/pesanan/{nomor}/receipt` | Hanya untuk pesanan lunas |
@@ -33,7 +33,7 @@ Semua halaman admin butuh login sebagai admin.
 | --- | --- | --- |
 | Dashboard | `/admin` | Pesanan dan pendapatan hari ini, pendapatan bulan ini, jumlah pesanan per status, 5 pesanan terbaru |
 | Antrean kerja | `/admin/antrean` | Pesanan yang boleh dikerjakan (lunas, DP masuk, atau bayar tunai saat ambil) dan belum siap, urut dari yang paling dulu masuk antrean; keadaan bayar, status file, perkiraan selesai, tanda lewat estimasi, tombol cepat Mulai kerjakan atau Siap diambil |
-| Pesanan | `/admin/orders`, `/admin/orders/{nomor}` | Cari dan filter, detail, ubah status, unduh file desain, terima pembayaran tunai (DP atau pelunasan) dengan riwayat pembayaran |
+| Pesanan | `/admin/orders`, `/admin/orders/{nomor}` | Cari dan filter, detail, ubah status, unduh dan cek file desain (File OK atau minta revisi) sebelum cetak, terima pembayaran tunai (DP atau pelunasan) dengan riwayat pembayaran |
 | Laporan | `/admin/laporan`, `/admin/laporan/ekspor` | Periode hari ini, 7 hari, bulan ini, atau rentang tanggal; omzet, omzet per hari, layanan terlaris, pengeluaran, laba kotor; ekspor CSV |
 | Pengeluaran | `/admin/pengeluaran` | Catat, ubah, hapus pengeluaran (tanggal, kategori, jumlah, catatan) |
 | Produk | `/admin/products` | Tambah, ubah, hapus produk; tanda "Dikerjakan mitra" untuk produk yang wajib DP |
@@ -71,7 +71,7 @@ Dijalankan 8 Desember 2026 dengan `php artisan test` (database SQLite di memori)
 
 | Jumlah test | Lulus | Gagal | Assertion | Status |
 | --- | --- | --- | --- | --- |
-| 107 | 107 | 0 | 771 | Lulus semua |
+| 112 | 112 | 0 | 838 | Lulus semua |
 
 `npm run build` juga berhasil pada commit terakhir.
 
@@ -81,7 +81,7 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 
 **Rumusan masalah kajian:** kelima cakupan sistem yang disarankan (pencatatan pesanan, penghitungan biaya, pengelolaan antrean, pemantauan status, laporan transaksi) sudah ✅.
 
-**10 masalah klasik:** 8 selesai, 1 sebagian, 1 di luar cakupan.
+**10 masalah klasik:** 9 selesai, 1 di luar cakupan.
 
 | # | Masalah | Status |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 | 3 | Antrean belum teratur | ✅ |
 | 4 | Status pesanan sulit dipantau | ✅ |
 | 5 | Stok kertas, tinta, toner tidak tercatat | ➖ Di luar cakupan |
-| 6 | Salah hasil cetak | ⚠️ Belum ada langkah konfirmasi sebelum cetak |
+| 6 | Salah hasil cetak | ✅ File dicek dan disetujui toko sebelum dicetak |
 | 7 | Keuangan tidak terstruktur | ✅ |
 | 8 | Tergantung pegawai tertentu | ✅ |
 | 9 | File pelanggan berantakan | ✅ |
@@ -98,7 +98,7 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 
 **Masalah per aspek:**
 
-- Pelayanan pelanggan: 3 ✅, 1 ⚠️ (pelanggan belum melihat nomor antrean).
+- Pelayanan pelanggan: 4 ✅.
 - Operasional: 3 ✅, 1 ⚠️ (belum ada notifikasi untuk pesanan yang lewat estimasi).
 - Manajemen usaha: 1 ✅, 1 ⚠️ (tren pelanggan belum), 1 ❌ (layanan paling untung), 1 di luar cakupan (kebutuhan stok).
 

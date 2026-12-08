@@ -6,6 +6,7 @@ use App\Models\Order;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateOrderStatusRequest extends FormRequest
 {
@@ -28,6 +29,32 @@ class UpdateOrderStatusRequest extends FormRequest
             ],
             // Tombol cepat di halaman antrean mengirim kembali=antrean supaya admin tetap di antrean.
             'kembali' => ['nullable', Rule::in(['antrean'])],
+        ];
+    }
+
+    /**
+     * Konfirmasi sebelum cetak: pesanan baru boleh dikerjakan atau ditandai siap
+     * setelah semua file desainnya dicek dan disetujui.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                /** @var Order|null $order */
+                $order = $this->route('order');
+                $status = $this->input('status');
+
+                if (
+                    $order !== null
+                    && in_array($status, [Order::STATUS_PROCESSING, Order::STATUS_READY_OR_SHIPPED], true)
+                    && $order->status !== $status
+                    && ! $order->isReadyToPrint()
+                ) {
+                    $validator->errors()->add('status', 'Cek file desainnya dulu. Tandai setiap file "File OK" di detail pesanan sebelum pesanan dikerjakan.');
+                }
+            },
         ];
     }
 

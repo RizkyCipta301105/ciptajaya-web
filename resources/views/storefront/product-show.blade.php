@@ -380,7 +380,7 @@
                                     name="design_file"
                                     type="file"
                                     accept=".pdf,.jpg,.jpeg,.png,.zip,.rar"
-                                    class="mt-1.5 block w-full text-xs text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-ink-deep"
+                                    class="mt-1.5 block min-h-11 w-full text-xs text-stone-700 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-ink file:px-3.5 file:text-xs file:font-bold file:text-white file:cursor-pointer hover:file:bg-ink-deep"
                                 >
                                 <p class="mt-1 text-xs text-stone-500">Disimpan aman secara privat di server toko. Maksimal 50 MB.</p>
                             </div>

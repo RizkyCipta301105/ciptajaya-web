@@ -128,8 +128,8 @@ class OrderPaymentService
         }
 
         return match (true) {
-            // Perilaku lama: lunas online sekaligus langsung Diproses.
-            $isPaid && ! $order->isCashPayment() => Order::STATUS_PROCESSING,
+            // Lunas online: Dibayar. Admin memindahkan ke Diproses setelah file dicek.
+            $isPaid && ! $order->isCashPayment() => Order::STATUS_PAID,
             $order->canEnterQueue() => Order::STATUS_QUEUED,
             default => Order::STATUS_WAITING_PAYMENT,
         };

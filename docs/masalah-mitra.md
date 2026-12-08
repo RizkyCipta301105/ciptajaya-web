@@ -9,7 +9,7 @@ Sumber kajian (di luar repo):
 
 Slide adalah versi ringkas dari dokumen Word, isinya sama.
 
-Status dicek terhadap kode per 8 Desember 2026.
+Status dicek terhadap kode per 9 Desember 2026.
 
 ## Rumusan masalah
 
@@ -36,13 +36,13 @@ Cakupan sistem yang disarankan kajian: pencatatan pesanan, penghitungan biaya, p
 | 3 | Antrean belum teratur | ✅ | `/admin/antrean` mengurutkan pesanan yang belum siap dari waktu masuk antrean paling lama (`WorkQueueService`, kolom `orders.queued_at`). Masuk antrean = saat lunas online, saat DP masuk, atau saat pesan kalau bayar tunai tanpa DP. Perkiraan selesai = tanggal masuk antrean + `lead_time_days` terbesar di item pesanan. Belum ada prioritas manual (misalnya pesanan mendesak didahulukan) |
 | 4 | Status pesanan sulit dipantau | ✅ | Status Menunggu File, Menunggu Pembayaran, Dibayar, Diproses, Siap Diambil/Dikirim, Selesai, Dibatalkan (`Order::statusLabels()`). Pelanggan lihat di `/pesanan` |
 | 5 | Stok kertas, tinta, toner tidak tercatat | ➖ Di luar cakupan | Sengaja tidak dibuat (keputusan Cipta, 8 Des 2026). Lihat bagian "Di luar cakupan". Uang untuk beli bahan tetap tercatat di `/admin/pengeluaran` kategori Bahan |
-| 6 | Salah hasil cetak (ukuran, warna, jumlah) | ⚠️ | Pelanggan memilih varian dan jumlah sendiri, ada catatan per item (`order_items.notes`). Belum ada langkah cek atau konfirmasi sebelum cetak |
+| 6 | Salah hasil cetak (ukuran, warna, jumlah) | ✅ | Pelanggan memilih varian dan jumlah sendiri, ada catatan per item. Konfirmasi sebelum cetak: admin mengecek tiap file desain di detail pesanan lalu menandai "File OK, siap cetak" atau "Minta revisi" dengan catatan. Pelanggan melihat catatan revisi dan mengirim file baru, yang harus dicek ulang. Pesanan tidak bisa dipindah ke Diproses atau Siap diambil sebelum semua file disetujui (`order_items.file_review_status`) |
 | 7 | Keuangan tidak terstruktur | ✅ | Pemasukan tercatat di `payments`: otomatis untuk Xendit, dan lewat tombol "Terima pembayaran tunai" di detail pesanan admin untuk tunai (DP atau pelunasan, dengan nama admin penerima). Pengeluaran dicatat manual di `/admin/pengeluaran` (tanggal, kategori Bahan, Listrik, Perawatan mesin, Mitra spanduk, Lainnya, jumlah, catatan). Keduanya bisa dilihat per periode di `/admin/laporan`. Data pengeluaran masih kosong sampai toko mulai mencatat |
 | 8 | Tergantung pegawai tertentu | ✅ | Harga, pesanan, dan file tersimpan di sistem, bisa dibuka siapa pun yang punya akses admin |
 | 9 | File pelanggan berantakan | ✅ | Upload file per item, disimpan per nomor pesanan (`design-files/orders/{order_number}`), format dibatasi PDF, JPG, PNG, ZIP, RAR, maksimal 50 MB |
 | 10 | Keuntungan sulit dihitung | ✅ | `/admin/laporan` menampilkan laba kotor = omzet pesanan lunas dikurangi pengeluaran pada periode yang sama, plus pengeluaran per kategori. Angkanya baru berarti setelah pengeluaran rutin dicatat. Laba per layanan belum bisa dihitung |
 
-Ringkasan: 8 selesai, 1 sebagian, 1 di luar cakupan (stok bahan).
+Ringkasan: 9 selesai, 1 di luar cakupan (stok bahan).
 
 ## Masalah per aspek
 
@@ -53,7 +53,7 @@ Ringkasan: 8 selesai, 1 sebagian, 1 di luar cakupan (stok bahan).
 | Harus datang cuma untuk tanya harga | ✅ | Katalog `/katalog`, halaman kategori dan produk menampilkan harga |
 | Estimasi waktu pengerjaan tidak jelas | ✅ | `Product::leadTimeLabel()` tampil di halaman produk ("Bisa ditunggu" atau N hari kerja). Perkiraan selesai per pesanan dihitung di satu tempat, `Order::estimatedCompletionDate()` (tanggal masuk antrean WIB + `lead_time_days` terbesar di item), dan dipakai bersama oleh `/admin/antrean`, daftar pesanan `/pesanan`, dan detail pesanan pelanggan. Sebelum boleh dikerjakan tampil "Dihitung setelah pembayaran" atau "Dihitung setelah DP dibayar". Catatan: angka `lead_time_days` spanduk masih perkiraan, belum dikonfirmasi ke toko |
 | Belum ada pesanan online dan kirim file terpusat | ✅ | Keranjang, checkout, upload file. Bayar tunai saat ambil (seperti kebiasaan toko) atau online lewat Xendit. Produk mitra wajib DP 50% |
-| Antrean menumpuk saat musim ramai (skripsi, pendaftaran) | ⚠️ | Pesanan online mengurangi antrean di toko, dan admin punya urutan kerja di `/admin/antrean`. Pelanggan belum bisa melihat nomor antreannya |
+| Antrean menumpuk saat musim ramai (skripsi, pendaftaran) | ✅ | Pesanan online mengurangi antrean di toko, admin punya urutan kerja di `/admin/antrean`, dan pelanggan melihat nomor antreannya ("Ke-3 dari 7 pesanan") di halaman pesanan |
 
 ### Operasional
 
@@ -80,7 +80,7 @@ Ringkasan: 8 selesai, 1 sebagian, 1 di luar cakupan (stok bahan).
 | Smart Printing Management System (pesan, antrean, bayar, pantau) | ✅ Pesan, bayar, pantau, dan antrean kerja admin (`/admin/antrean`) sudah |
 | Web-Based Printing Order System (unggah dokumen, estimasi harga otomatis) | ✅ Ini inti project sekarang |
 | Inventory Prediction System (prediksi stok kertas dan tinta) | ➖ Di luar cakupan, sama dengan modul stok |
-| Digital Queue and Order Tracking (pantau status dari rumah) | ⚠️ Tracking sudah. Nomor antrean baru ada di admin, belum tampil ke pelanggan |
+| Digital Queue and Order Tracking (pantau status dari rumah) | ✅ Status, perkiraan selesai, dan nomor antrean tampil di halaman pesanan pelanggan |
 | Printing Business Analytics Dashboard (penjualan, untung, terlaris) | ✅ Penjualan, layanan terlaris, pengeluaran, dan laba kotor per periode ada di `/admin/laporan`. Laba per layanan belum |
 
 ## Langkah awal dari kajian
@@ -99,12 +99,11 @@ Yang belum: harga kartu nama, backdrop, roll banner, stiker meteran, ID card, br
 
 Urutan dari yang paling ringan:
 
-1. **Nomor antrean di halaman pesanan pelanggan.** Urutannya sudah ada di `WorkQueueService`, tinggal ditampilkan.
-2. **Mulai mencatat pengeluaran asli toko** di `/admin/pengeluaran` (nota bahan, tagihan listrik, servis mesin, bayar mitra spanduk), supaya laba kotor di laporan mencerminkan biaya sebenarnya. Ini pekerjaan data, bukan kode.
+1. **Mulai mencatat pengeluaran asli toko** di `/admin/pengeluaran` (nota bahan, tagihan listrik, servis mesin, bayar mitra spanduk), supaya laba kotor di laporan mencerminkan biaya sebenarnya. Ini pekerjaan data, bukan kode.
 
-Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Bayar tunai saat ambil dan DP 50% untuk produk mitra sudah selesai (8 Des 2026); omzet di laporan tetap dihitung saat pesanan lunas, DP yang belum lunas belum masuk omzet. Antrean kerja admin, perkiraan selesai di halaman pesanan pelanggan, dan pencatatan pengeluaran dengan laba kotor sudah selesai (8 Des 2026).
+Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Bayar tunai saat ambil dan DP 50% untuk produk mitra sudah selesai (8 Des 2026); omzet di laporan tetap dihitung saat pesanan lunas, DP yang belum lunas belum masuk omzet. Antrean kerja admin, perkiraan selesai di halaman pesanan pelanggan, dan pencatatan pengeluaran dengan laba kotor sudah selesai (8 Des 2026). Konfirmasi file sebelum cetak dan nomor antrean untuk pelanggan sudah selesai (9 Des 2026).
 
-Nomor 2 butuh data asli dari toko (biaya rutin), jadi tanyakan dulu ke Cipta. Seeder sengaja tidak berisi pengeluaran contoh.
+Nomor 1 butuh data asli dari toko (biaya rutin), jadi tanyakan dulu ke Cipta. Seeder sengaja tidak berisi pengeluaran contoh.
 
 ## Di luar cakupan
 

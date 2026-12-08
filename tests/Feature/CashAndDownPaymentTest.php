@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\OrderReceiptMail;
 use App\Models\Branch;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
@@ -181,7 +182,8 @@ class CashAndDownPaymentTest extends TestCase
             ->post(route('admin.orders.cash', $order), ['jenis' => 'dp'])
             ->assertSessionHasErrors('jenis');
 
-        // Pesanan selesai dan diambil 2 hari kemudian: pelunasan tunai.
+        // File dicek, pesanan selesai dan diambil 2 hari kemudian: pelunasan tunai.
+        $order->items()->update(['file_review_status' => OrderItem::FILE_APPROVED]);
         $this->actingAs($this->admin)->patch(route('admin.orders.status', $order), ['status' => Order::STATUS_READY_OR_SHIPPED]);
         $this->travelTo(Carbon::create(2026, 12, 12, 16, 0, 0, 'Asia/Jakarta'));
         $this->actingAs($this->admin)

@@ -400,6 +400,12 @@ class AdminPanelTest extends TestCase
         $this->actingAs($otherCustomer)->get(route('admin.orders.items.download', [$order, $item]))
             ->assertForbidden();
 
+        // Konfirmasi sebelum cetak: status tidak bisa maju sebelum file dicek.
+        $this->actingAs($admin)->patch(route('admin.orders.status', $order), ['status' => Order::STATUS_READY_OR_SHIPPED])
+            ->assertSessionHasErrors('status');
+        $this->actingAs($admin)->post(route('admin.orders.items.review', [$order, $item]), ['keputusan' => 'ok'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
         // Update status to Siap Diambil/Dikirim
         $this->actingAs($admin)->patch(route('admin.orders.status', $order), [
             'status' => Order::STATUS_READY_OR_SHIPPED,

@@ -60,7 +60,24 @@ class WorkQueueService
                     // Hanya item yang butuh file desain (barang ATK tidak).
                     'files_total' => $order->items->filter(fn (OrderItem $item): bool => (bool) ($item->product?->requires_design_file ?? true))->count(),
                     'files_missing' => $order->items->filter(fn (OrderItem $item): bool => $item->isMissingDesignFile())->count(),
+                    'files_unchecked' => $order->items->filter(fn (OrderItem $item): bool => $item->isFileAwaitingReview())->count(),
+                    'files_revision' => $order->items->filter(fn (OrderItem $item): bool => $item->needsDesignFile() && $item->needsFileRevision())->count(),
                 ];
             });
+    }
+
+    /**
+     * Posisi tiap pesanan di antrean, untuk ditampilkan ke pelanggan.
+     *
+     * @return array<int, array{position: int, total: int}> Kunci: id pesanan.
+     */
+    public function positions(): array
+    {
+        $entries = $this->entries();
+        $total = $entries->count();
+
+        return $entries
+            ->mapWithKeys(fn (array $entry): array => [$entry['order']->id => ['position' => $entry['position'], 'total' => $total]])
+            ->all();
     }
 }

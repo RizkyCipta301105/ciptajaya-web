@@ -6,6 +6,7 @@ use App\Http\Requests\OrderFilterRequest;
 use App\Http\Requests\UploadOrderDesignRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\WorkQueueService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
-    public function index(OrderFilterRequest $request): View
+    public function index(OrderFilterRequest $request, WorkQueueService $queue): View
     {
         $filters = $request->validated();
         $activeStatus = $filters['status'] ?? '';
@@ -35,10 +36,11 @@ class OrderController extends Controller
             'orders' => $orders,
             'activeStatus' => $activeStatus,
             'statusLabels' => Order::statusLabels(),
+            'queuePositions' => $queue->positions(),
         ]);
     }
 
-    public function show(Order $order): View
+    public function show(Order $order, WorkQueueService $queue): View
     {
         Gate::authorize('view', $order);
 
@@ -46,6 +48,7 @@ class OrderController extends Controller
 
         return view('storefront.orders-show', [
             'order' => $order,
+            'queuePosition' => $queue->positions()[$order->id] ?? null,
         ]);
     }
 
@@ -74,6 +77,12 @@ class OrderController extends Controller
             abort(404);
         }
 
+        if (! $item->acceptsUpload()) {
+            return redirect()
+                ->route('orders.show', $order)
+                ->with('error', "File {$item->product_name} sudah dicek dan disetujui toko, jadi tidak bisa diganti lagi. Hubungi toko lewat WhatsApp kalau perlu perubahan.");
+        }
+
         $file = $request->file('design_file');
         $oldPath = $item->design_file_path;
 
@@ -85,6 +94,10 @@ class OrderController extends Controller
             'design_file_name' => $safeOriginal,
             'design_file_mime' => $file->getClientMimeType(),
             'design_file_size' => (int) $file->getSize(),
+            // File baru harus dicek ulang oleh toko. Catatan revisi lama tetap disimpan sebagai riwayat sampai dicek.
+            'file_review_status' => null,
+            'file_reviewed_at' => null,
+            'file_reviewed_by' => null,
         ]);
 
         if ($oldPath && $oldPath !== $storedPath && Storage::disk('local')->exists($oldPath)) {
@@ -96,8 +109,8 @@ class OrderController extends Controller
             && ! $order->items()->with('product:id,requires_design_file')->get()->contains(fn (OrderItem $orderItem): bool => $orderItem->isMissingDesignFile())
         ) {
             $nextStatus = match (true) {
-                // Lunas online: langsung diproses seperti sebelumnya.
-                $order->isPaid() && ! $order->isCashPayment() && ! $order->requiresDownPayment() => Order::STATUS_PROCESSING,
+                // Lunas online: Dibayar, lalu admin mengecek file sebelum memproses.
+                $order->isPaid() && ! $order->isCashPayment() && ! $order->requiresDownPayment() => Order::STATUS_PAID,
                 // Sudah boleh dikerjakan (tunai, DP masuk, atau lunas): masuk antrean.
                 $order->canEnterQueue() => Order::STATUS_QUEUED,
                 default => Order::STATUS_WAITING_PAYMENT,
