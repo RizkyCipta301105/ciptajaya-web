@@ -15,10 +15,12 @@
                 <h1 class="text-xl font-extrabold text-stone-900 sm:text-2xl">Riwayat Transaksi</h1>
                 <p class="mt-0.5 text-sm text-stone-600">Pantau status pesanan cetak serta unggah atau unduh file desain Anda.</p>
             </div>
-            <a href="{{ route('catalog.index') }}" class="w-fit rounded-lg bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-ink-deep">
+            <a href="{{ route('catalog.index') }}" class="inline-flex h-11 w-fit items-center rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-ink-deep">
                 + Pesan Produk Baru
             </a>
         </div>
+
+        <x-verify-email-reminder />
 
         {{-- Filter Status --}}
         <div class="mb-5 flex flex-wrap gap-2">
@@ -40,7 +42,7 @@
                 <p class="mt-1 text-sm text-stone-600">
                     {{ $activeStatus !== '' ? 'Tidak ada pesanan dengan status tersebut.' : 'Anda belum pernah melakukan pemesanan cetak.' }}
                 </p>
-                <a href="{{ route('catalog.index') }}" class="mt-4 inline-flex rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white hover:bg-ink-deep">
+                <a href="{{ route('catalog.index') }}" class="mt-4 inline-flex h-11 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-ink-deep">
                     Mulai Belanja
                 </a>
             </div>

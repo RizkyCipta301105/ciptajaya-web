@@ -17,7 +17,7 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register_and_are_redirected_to_verification(): void
+    public function test_new_users_can_register_and_continue_without_verifying_first(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
@@ -30,7 +30,8 @@ class RegistrationTest extends TestCase
         $user = User::where('email', 'customer@example.com')->firstOrFail();
         $this->assertSame(User::ROLE_CUSTOMER, $user->role);
         $this->assertNull($user->email_verified_at);
-        $response->assertRedirect(route('verification.notice', absolute: false));
+        $response->assertRedirect(route('home', absolute: false));
+        $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'Link verifikasi sudah dikirim ke customer@example.com'));
     }
 
     public function test_registration_errors_are_shown_in_indonesian(): void

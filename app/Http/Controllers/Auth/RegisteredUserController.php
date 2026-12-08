@@ -46,6 +46,12 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('verification.notice', absolute: false));
+        // Verifikasi email tidak wajib untuk pesan, jadi pelanggan langsung lanjut belanja.
+        $target = $guestCart !== [] ? route('cart.index', absolute: false) : route('home', absolute: false);
+
+        return redirect()->intended($target)->with(
+            'success',
+            "Akun dibuat. Link verifikasi sudah dikirim ke {$user->email}. Verifikasi supaya bisa reset kata sandi dan menerima receipt.",
+        );
     }
 }

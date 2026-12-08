@@ -138,12 +138,13 @@ class CartAndCheckoutTest extends TestCase
         $this->assertSame(48000, $dbItem->subtotal);
     }
 
-    public function test_checkout_requires_verified_email_and_creates_order_with_waiting_file_or_waiting_payment_status(): void
+    public function test_checkout_does_not_require_verified_email_and_creates_order_with_waiting_file_or_waiting_payment_status(): void
     {
         Storage::fake('local');
 
         $unverified = User::factory()->unverified()->create(['role' => User::ROLE_CUSTOMER]);
-        $this->actingAs($unverified)->get('/checkout')->assertRedirect(route('verification.notice'));
+        // Verifikasi email tidak wajib untuk pesan: keranjang kosong diarahkan ke keranjang, bukan ke halaman verifikasi.
+        $this->actingAs($unverified)->get('/checkout')->assertRedirect(route('cart.index'));
 
         $verified = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
         $product = Product::where('slug', 'stiker-a3-bontak-vinyl-transparan')->firstOrFail();

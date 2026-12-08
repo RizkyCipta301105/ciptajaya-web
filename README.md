@@ -39,7 +39,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Upload file desain per item pesanan
 - Checkout ambil di toko, pilih bayar tunai saat ambil atau online (Xendit). Produk yang dikerjakan mitra wajib DP 50% sebelum dikerjakan
 - Riwayat pesanan (`/pesanan`) dengan perkiraan selesai, sisa tagihan, bayar DP atau pelunasan online, unduh receipt PDF
-- Registrasi dengan verifikasi email, edit profil
+- Registrasi dan edit profil. Verifikasi email tidak wajib untuk pesan (toko menghubungi lewat nomor HP), tapi dibutuhkan untuk reset kata sandi dan receipt. Pengingat verifikasi tampil di `/pesanan`
 
 **Admin** (`/admin`)
 - Dashboard
@@ -153,7 +153,7 @@ ngrok http 8000
 ```
 
 1. Di Xendit Dashboard (Test Mode), buka Settings, Webhooks. Isi URL untuk Invoice paid dan Invoice expired dengan `https://<url-publik>/xendit/webhook`.
-2. Login sebagai pelanggan yang sudah verifikasi email, masukkan produk ke keranjang, lalu checkout.
+2. Login sebagai pelanggan, masukkan produk ke keranjang, lalu checkout.
 3. Di halaman pesanan, klik **Bayar Sekarang**. Kamu diarahkan ke halaman pembayaran Xendit.
 4. Pilih metode bayar, lalu klik **Simulate Payment**.
 5. Setelah webhook masuk, status bayar jadi **Lunas** dan pesanan jadi **Diproses** (atau **Menunggu File** kalau masih ada item tanpa file desain). Email receipt dengan lampiran PDF dikirim lewat queue, dan tombol unduh receipt aktif.
@@ -164,7 +164,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 100 test lulus.
+Status terakhir: 101 test lulus.
 
 ## Yang belum selesai
 

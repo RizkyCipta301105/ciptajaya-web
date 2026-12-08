@@ -10,11 +10,13 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\WorkQueueService;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -323,6 +325,36 @@ class CashAndDownPaymentTest extends TestCase
             ->assertStatus(503)
             ->assertJson(['message' => 'Pembayaran online sedang tidak tersedia. Kamu tetap bisa bayar tunai di toko, atau tanyakan ke toko lewat WhatsApp.'])
             ->assertDontSee('XENDIT_SECRET_KEY');
+    }
+
+    public function test_unverified_customer_can_order_and_sees_verification_reminder(): void
+    {
+        Notification::fake();
+        $this->customer->forceFill(['email_verified_at' => null])->save();
+        $this->addToCart('print-warna', 3);
+
+        $this->actingAs($this->customer)
+            ->post(route('checkout.store'), $this->checkoutPayload())
+            ->assertRedirect();
+        $order = Order::sole();
+
+        $this->actingAs($this->customer)->get(route('orders.show', $order))->assertOk();
+        $this->actingAs($this->customer)
+            ->get(route('orders.index'))
+            ->assertOk()
+            ->assertSee('Email kamu belum diverifikasi')
+            ->assertSee('Kirim ulang link verifikasi');
+
+        $this->actingAs($this->customer)
+            ->from(route('orders.index'))
+            ->post(route('verification.send'))
+            ->assertRedirect(route('orders.index'));
+        Notification::assertSentTo($this->customer, VerifyEmail::class);
+
+        $this->customer->forceFill(['email_verified_at' => now()])->save();
+        $this->actingAs($this->customer)
+            ->get(route('orders.index'))
+            ->assertDontSee('Email kamu belum diverifikasi');
     }
 
     /**

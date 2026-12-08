@@ -42,6 +42,7 @@ Token ada di `resources/css/app.css` (`@theme`).
 - Spanduk dan banner dikerjakan bersama mitra percetakan, biasanya beberapa hari. Kalau file sudah final, kadang bisa lebih cepat.
 - Cara bayar (dari pemilik toko, 8 Des 2026): pelanggan biasa pesan lewat chat lalu bayar tunai saat mengambil. Web menyediakan dua pilihan: tunai di toko atau online (Xendit).
 - Toko tidak mengantar. Semua pesanan diambil di toko, tanpa ongkos kirim.
+- Verifikasi email tidak wajib untuk pesan (keputusan 8 Des 2026). Email dikirim lewat Gmail SMTP milik Cipta, pengaturannya di `.env` (`MAIL_*`). Receipt dikirim lewat antrean, jadi `php artisan queue:work` harus jalan.
 - Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama) wajib DP 50% dan baru dikerjakan setelah DP masuk. Sisanya dibayar saat ambil. ID card dan brosur belum dikonfirmasi, jadi belum ditandai. Tanda ini bisa diubah di Admin, Produk ("Dikerjakan mitra").
 
 Data ini ada di `database/seeders/SettingAndBranchSeeder.php` dan `CatalogSeeder.php`.

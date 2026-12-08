@@ -37,7 +37,7 @@ class AdminRoleAndAuthTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $response->assertRedirect(route('verification.notice', absolute: false));
+        $response->assertRedirect(route('home', absolute: false));
         $user = User::where('email', 'customer.baru@gmail.com')->firstOrFail();
         $this->assertSame(User::ROLE_CUSTOMER, $user->role);
         $this->assertFalse($user->isAdmin());

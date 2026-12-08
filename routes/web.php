@@ -35,7 +35,9 @@ Route::delete('/cart/{itemKey}', [CartController::class, 'destroy'])->name('cart
 
 Route::post('/xendit/webhook', [XenditWebhookController::class, 'handle'])->name('xendit.webhook');
 
-Route::middleware(['auth', 'verified'])->group(function (): void {
+// Verifikasi email tidak wajib untuk pesan: pelanggan toko dihubungi lewat nomor HP.
+// Email tetap diverifikasi untuk reset kata sandi dan receipt (pengingat di /pesanan dan profil).
+Route::middleware(['auth'])->group(function (): void {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
@@ -56,7 +58,7 @@ Route::get('/dashboard', function (Request $request) {
     return $request->user()?->isAdmin()
         ? redirect()->route('admin.dashboard')
         : redirect()->route('home');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

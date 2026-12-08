@@ -172,7 +172,7 @@
     <main id="konten" tabindex="-1">
         @if (session('success'))
             <div class="mx-auto mt-4 max-w-7xl px-4">
-                <div role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+                <div role="status" class="rounded-lg border border-ink bg-white px-4 py-3 text-sm font-semibold text-ink">
                     {{ session('success') }}
                 </div>
             </div>
@@ -180,7 +180,7 @@
 
         @if (session('error'))
             <div class="mx-auto mt-4 max-w-7xl px-4">
-                <div role="alert" class="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900">
+                <div role="alert" class="rounded-lg border border-magenta bg-magenta-tint px-4 py-3 text-sm font-semibold text-magenta-deep">
                     {{ session('error') }}
                 </div>
             </div>
