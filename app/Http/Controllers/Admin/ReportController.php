@@ -17,11 +17,15 @@ class ReportController extends Controller
     {
         $period = $request->period();
         $summary = $this->reports->summary($period);
+        $expenses = $this->reports->expenses($period);
 
         return view('admin.reports.index', [
             'period' => $period,
             'presets' => ReportPeriod::presetLabels(),
             'summary' => $summary,
+            'expenses' => $expenses,
+            // Laba kotor = omzet pesanan lunas dikurangi pengeluaran, periode yang sama.
+            'grossProfit' => $summary['revenue'] - $expenses['total'],
             'daily' => $this->reports->daily($period),
             'products' => $this->reports->topProducts($period),
             // Hanya dibutuhkan empty state, untuk membedakan "belum pernah ada" dan "periode ini kosong".

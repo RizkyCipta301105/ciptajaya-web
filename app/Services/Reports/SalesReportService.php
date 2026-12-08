@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Models\Expense;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Carbon\CarbonImmutable;
@@ -48,6 +49,36 @@ class SalesReportService
             'orders_count' => $count,
             'revenue' => $revenue,
             'average' => $count > 0 ? (int) round($revenue / $count) : 0,
+        ];
+    }
+
+    /**
+     * Pengeluaran yang dicatat pada tanggal (WIB) di dalam periode, total dan per kategori.
+     *
+     * @return array{count: int, total: int, by_category: Collection<int, array{category: string, label: string, total: int}>}
+     */
+    public function expenses(ReportPeriod $period): array
+    {
+        $rows = Expense::query()
+            ->spentBetween($period->start, $period->end)
+            ->selectRaw('category, COUNT(*) as expenses_count, SUM(amount) as total')
+            ->groupBy('category')
+            ->toBase()
+            ->get();
+
+        $labels = Expense::categoryLabels();
+
+        return [
+            'count' => (int) $rows->sum('expenses_count'),
+            'total' => (int) $rows->sum('total'),
+            'by_category' => $rows
+                ->map(fn (object $row): array => [
+                    'category' => (string) $row->category,
+                    'label' => $labels[$row->category] ?? (string) $row->category,
+                    'total' => (int) $row->total,
+                ])
+                ->sortByDesc('total')
+                ->values(),
         ];
     }
 

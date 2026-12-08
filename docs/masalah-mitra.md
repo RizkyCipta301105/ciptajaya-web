@@ -37,12 +37,12 @@ Cakupan sistem yang disarankan kajian: pencatatan pesanan, penghitungan biaya, p
 | 4 | Status pesanan sulit dipantau | ✅ | Status Menunggu File, Menunggu Pembayaran, Dibayar, Diproses, Siap Diambil/Dikirim, Selesai, Dibatalkan (`Order::statusLabels()`). Pelanggan lihat di `/pesanan` |
 | 5 | Stok kertas, tinta, toner tidak tercatat | ❌ | Belum ada modul stok bahan |
 | 6 | Salah hasil cetak (ukuran, warna, jumlah) | ⚠️ | Pelanggan memilih varian dan jumlah sendiri, ada catatan per item (`order_items.notes`). Belum ada langkah cek atau konfirmasi sebelum cetak |
-| 7 | Keuangan tidak terstruktur | ⚠️ | Pemasukan tercatat otomatis lewat Xendit (`payments`) dan bisa dilihat per periode di `/admin/laporan` atau diekspor ke CSV. Pengeluaran belum dicatat |
+| 7 | Keuangan tidak terstruktur | ✅ | Pemasukan tercatat otomatis lewat Xendit (`payments`). Pengeluaran dicatat manual di `/admin/pengeluaran` (tanggal, kategori Bahan, Listrik, Perawatan mesin, Mitra spanduk, Lainnya, jumlah, catatan). Keduanya bisa dilihat per periode di `/admin/laporan`. Data pengeluaran masih kosong sampai toko mulai mencatat |
 | 8 | Tergantung pegawai tertentu | ✅ | Harga, pesanan, dan file tersimpan di sistem, bisa dibuka siapa pun yang punya akses admin |
 | 9 | File pelanggan berantakan | ✅ | Upload file per item, disimpan per nomor pesanan (`design-files/orders/{order_number}`), format dibatasi PDF, JPG, PNG, ZIP, RAR, maksimal 50 MB |
-| 10 | Keuntungan sulit dihitung | ❌ | Belum ada data biaya, jadi laba belum bisa dihitung |
+| 10 | Keuntungan sulit dihitung | ✅ | `/admin/laporan` menampilkan laba kotor = omzet pesanan lunas dikurangi pengeluaran pada periode yang sama, plus pengeluaran per kategori. Angkanya baru berarti setelah pengeluaran rutin dicatat. Laba per layanan belum bisa dihitung |
 
-Ringkasan: 6 selesai, 2 sebagian, 2 belum.
+Ringkasan: 8 selesai, 1 sebagian, 1 belum.
 
 ## Masalah per aspek
 
@@ -68,7 +68,7 @@ Ringkasan: 6 selesai, 2 sebagian, 2 belum.
 
 | Masalah | Status | Bukti |
 | --- | --- | --- |
-| Layanan paling untung tidak diketahui | ❌ | Belum ada data biaya per layanan |
+| Layanan paling untung tidak diketahui | ❌ | Pengeluaran dicatat per kategori, belum per layanan, jadi laba per layanan belum bisa dihitung. Yang ada baru layanan dengan omzet terbesar |
 | Laporan harian dan bulanan belum otomatis | ✅ | `/admin/laporan` menghitung otomatis dari pesanan lunas: jumlah pesanan, omzet, rata-rata per pesanan, dan omzet per hari (WIB), untuk periode apa pun sampai 366 hari. Bisa diekspor ke CSV |
 | Kebutuhan stok sulit diperkirakan | ❌ | Belum ada modul stok |
 | Tren pelanggan dan layanan terlaris belum dianalisis | ⚠️ | Layanan terlaris per periode sudah ada di `/admin/laporan` (jumlah pesanan, jumlah lembar atau m², omzet). Tren pelanggan (pelanggan baru vs langganan) belum |
@@ -81,7 +81,7 @@ Ringkasan: 6 selesai, 2 sebagian, 2 belum.
 | Web-Based Printing Order System (unggah dokumen, estimasi harga otomatis) | ✅ Ini inti project sekarang |
 | Inventory Prediction System (prediksi stok kertas dan tinta) | ❌ Di luar cakupan sekarang |
 | Digital Queue and Order Tracking (pantau status dari rumah) | ⚠️ Tracking sudah. Nomor antrean baru ada di admin, belum tampil ke pelanggan |
-| Printing Business Analytics Dashboard (penjualan, untung, terlaris) | ⚠️ Penjualan dan layanan terlaris sudah (`/admin/laporan`). Untung belum, karena biaya belum dicatat |
+| Printing Business Analytics Dashboard (penjualan, untung, terlaris) | ✅ Penjualan, layanan terlaris, pengeluaran, dan laba kotor per periode ada di `/admin/laporan`. Laba per layanan belum |
 
 ## Langkah awal dari kajian
 
@@ -98,9 +98,9 @@ Yang belum: harga spanduk, stiker, kartu nama, dan daftar ATK masih perlu dikonf
 Urutan dari yang paling ringan:
 
 1. **Nomor antrean di halaman pesanan pelanggan.** Urutannya sudah ada di `WorkQueueService`, tinggal ditampilkan.
-2. **Pencatatan pengeluaran.** Tabel baru untuk biaya (bahan, listrik, perawatan), supaya laba bisa dihitung. Laporan penjualan sudah ada, jadi tinggal dikurangi biaya.
+2. **Mulai mencatat pengeluaran asli toko** di `/admin/pengeluaran` (nota bahan, tagihan listrik, servis mesin, bayar mitra spanduk), supaya laba kotor di laporan mencerminkan biaya sebenarnya. Ini pekerjaan data, bukan kode.
 3. **Stok bahan.** Tabel baru untuk kertas, tinta, toner, dengan batas minimum.
 
-Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Antrean kerja admin dan perkiraan selesai di halaman pesanan pelanggan sudah selesai (8 Des 2026).
+Laporan penjualan per periode dan layanan terlaris sudah selesai (7 Des 2026). Antrean kerja admin, perkiraan selesai di halaman pesanan pelanggan, dan pencatatan pengeluaran dengan laba kotor sudah selesai (8 Des 2026).
 
-Nomor 2 dan 3 butuh data asli dari toko (jenis bahan, biaya rutin), jadi tanyakan dulu ke Cipta sebelum dibuat.
+Nomor 2 dan 3 butuh data asli dari toko (biaya rutin, jenis bahan), jadi tanyakan dulu ke Cipta. Seeder sengaja tidak berisi pengeluaran contoh.

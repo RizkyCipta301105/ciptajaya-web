@@ -107,6 +107,8 @@
                 Buka daftar pesanan
             </a>
         </section>
+
+        @include('admin.reports.partials.profit')
     @else
         {{-- Ringkasan --}}
         <dl class="mt-4 grid gap-4 sm:grid-cols-3">
@@ -123,6 +125,8 @@
                 <dd class="tabular mt-2 text-3xl font-extrabold text-ink">{{ $rupiah($summary['average']) }}</dd>
             </div>
         </dl>
+
+        @include('admin.reports.partials.profit')
 
         <div class="mt-6 grid gap-6 xl:grid-cols-2">
             {{-- Omzet per hari --}}
