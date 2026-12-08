@@ -31,8 +31,9 @@ class SettingAndBranchSeeder extends Seeder
             ['key' => 'facebook_url', 'value' => null, 'group' => 'social'],
             ['key' => 'tiktok_url', 'value' => null, 'group' => 'social'],
             ['key' => 'footer_about', 'value' => 'Toko print, fotokopi, dan alat tulis di Pekarungan, Sukodono. Spanduk dan banner dikerjakan bersama mitra percetakan.', 'group' => 'footer'],
-            ['key' => 'payment_methods', 'value' => 'QRIS,Virtual Account,E-Wallet', 'group' => 'footer'],
-            ['key' => 'shipping_couriers', 'value' => 'Ambil di toko,Diantar (ongkir lewat WA)', 'group' => 'footer'],
+            ['key' => 'payment_methods', 'value' => 'Tunai saat ambil di toko,QRIS,Virtual Account,E-Wallet', 'group' => 'footer'],
+            // Toko tidak mengantar (keterangan Cipta, 8 Des 2026).
+            ['key' => 'shipping_couriers', 'value' => 'Semua pesanan diambil di toko', 'group' => 'footer'],
         ];
 
         foreach ($settings as $setting) {
@@ -77,7 +78,7 @@ class SettingAndBranchSeeder extends Seeder
             [
                 'position' => Banner::POSITION_HERO,
                 'title' => 'Spanduk dan banner untuk acara atau usaha',
-                'subtitle' => 'Dikerjakan bersama mitra percetakan, biasanya beberapa hari. Kalau file sudah final, kadang bisa lebih cepat.',
+                'subtitle' => 'Rp18.000 per m². Dikerjakan bersama mitra percetakan, biasanya beberapa hari, dengan DP 50% sebelum dikerjakan.',
                 'badge_text' => 'Lewat mitra',
                 'image_path' => 'https://images.unsplash.com/photo-1693031630369-bd429a57f115?w=1000&h=700&fit=crop&q=70&auto=format',
                 'cta_text' => 'Hitung harga spanduk',

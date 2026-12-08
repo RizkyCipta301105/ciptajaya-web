@@ -63,6 +63,12 @@ class CashAndDownPaymentTest extends TestCase
 
     public function test_checkout_requires_payment_method_and_is_always_pickup(): void
     {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Tunai saat ambil di toko')
+            ->assertSee('Semua pesanan diambil di toko')
+            ->assertDontSee('Diantar');
+
         $this->addToCart('print-warna', 10);
 
         $this->actingAs($this->customer)

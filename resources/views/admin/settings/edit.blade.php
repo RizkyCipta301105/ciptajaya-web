@@ -77,12 +77,12 @@
             </div>
 
             <div>
-                <label for="payment_methods" class="block text-xs font-bold text-stone-700">Daftar Metode Pembayaran (pisahkan koma) *</label>
+                <label for="payment_methods" class="block text-xs font-bold text-stone-700">Cara bayar di footer (pisahkan koma) *</label>
                 <input id="payment_methods" type="text" name="payment_methods" value="{{ old('payment_methods', $settings['payment_methods'] ?? '') }}" required class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm">
             </div>
 
             <div>
-                <label for="shipping_couriers" class="block text-xs font-bold text-stone-700">Daftar Kurir Pengiriman (pisahkan koma) *</label>
+                <label for="shipping_couriers" class="block text-xs font-bold text-stone-700">Keterangan pengambilan di footer (pisahkan koma) *</label>
                 <input id="shipping_couriers" type="text" name="shipping_couriers" value="{{ old('shipping_couriers', $settings['shipping_couriers'] ?? '') }}" required class="mt-1 w-full h-11 rounded-lg border border-stone-400 px-3 text-sm">
             </div>
         </div>
