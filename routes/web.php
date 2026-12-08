@@ -17,6 +17,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentSimulationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\XenditWebhookController;
@@ -45,6 +46,9 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/pesanan/{order}/pay', [PaymentController::class, 'pay'])->name('orders.pay');
     Route::get('/pesanan/{order}/payment-status', [PaymentController::class, 'status'])->name('orders.payment-status');
+    // Halaman bayar tiruan untuk demo; 404 kalau PAYMENT_GATEWAY bukan "simulasi" atau bukan APP_ENV local.
+    Route::get('/simulasi-bayar/{order}', [PaymentSimulationController::class, 'show'])->name('payment-simulation.show');
+    Route::post('/simulasi-bayar/{order}', [PaymentSimulationController::class, 'complete'])->name('payment-simulation.complete');
     Route::get('/pesanan/{order}/receipt', [PaymentController::class, 'downloadReceipt'])->name('orders.receipt');
     Route::get('/pesanan/{order}/items/{item}/file', [OrderController::class, 'downloadDesign'])->name('orders.items.download');
     Route::post('/pesanan/{order}/items/{item}/file', [OrderController::class, 'uploadDesign'])->name('orders.items.upload');

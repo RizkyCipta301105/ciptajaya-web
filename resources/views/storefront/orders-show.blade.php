@@ -62,7 +62,7 @@
                         class="mt-4 flex items-center gap-3 rounded-xl border border-stone-300 bg-paper px-4 py-3 text-xs font-semibold text-ink"
                     >
                         <progress aria-label="Memeriksa status pembayaran" class="loading-spinner"></progress>
-                        <span data-poll-message>Menunggu konfirmasi pembayaran dari Xendit... Halaman akan diperbarui otomatis.</span>
+                        <span data-poll-message>Menunggu konfirmasi pembayaran... Halaman akan diperbarui otomatis.</span>
                     </div>
 
                     <div class="mt-4 divide-y divide-stone-100">
@@ -293,7 +293,7 @@
                                     <progress aria-label="Membuat tagihan pembayaran" class="loading-spinner" hidden></progress>
                                     <span>{{ $payingDp ? 'Bayar DP online' : 'Bayar online' }} <span class="tabular">{{ $rupiah($nextAmount) }}</span></span>
                                 </button>
-                                <p class="text-center text-xs text-stone-600">Lewat Xendit: QRIS, virtual account, atau e-wallet.</p>
+                                <p class="text-center text-xs text-stone-600">{{ \App\Services\PaymentGateway::isSimulation() ? 'Mode demo: pembayaran disimulasikan, tidak ada uang yang ditarik.' : 'Lewat Xendit: QRIS, virtual account, atau e-wallet.' }}</p>
                             @endif
                         @endif
                     </div>

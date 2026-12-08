@@ -16,7 +16,7 @@ Ringkasan kondisi web per 8 Desember 2026, untuk laporan praktikum Pemrograman W
 | Checkout | `/checkout` | Wajib login (verifikasi email tidak wajib). Semua pesanan diambil di toko. Pilih bayar tunai di toko atau online. Produk yang dikerjakan mitra wajib DP 50% |
 | Riwayat pesanan | `/pesanan` | Filter per status, cara bayar, status bayar, perkiraan selesai, pengingat verifikasi email |
 | Detail pesanan | `/pesanan/{nomor}` | Status, upload dan unduh file desain per item, perkiraan selesai, total, DP, sisa tagihan, tombol bayar DP atau pelunasan online |
-| Bayar online | `/pesanan/{nomor}/pay` (POST) | Membuat invoice Xendit (test mode) untuk DP atau sisa tagihan |
+| Bayar online | `/pesanan/{nomor}/pay` (POST) | Membuat tagihan DP atau sisa. Mode demo membuka `/simulasi-bayar/{nomor}` (hanya di lokal); integrasi Xendit siap kalau ada kunci |
 | Cek status bayar | `/pesanan/{nomor}/payment-status` | Dipakai halaman detail untuk memperbarui status otomatis |
 | Receipt PDF | `/pesanan/{nomor}/receipt` | Hanya untuk pesanan lunas |
 | Profil | `/profile` | Ubah data, kata sandi, hapus akun |
@@ -71,7 +71,7 @@ Dijalankan 8 Desember 2026 dengan `php artisan test` (database SQLite di memori)
 
 | Jumlah test | Lulus | Gagal | Assertion | Status |
 | --- | --- | --- | --- | --- |
-| 102 | 102 | 0 | 725 | Lulus semua |
+| 107 | 107 | 0 | 771 | Lulus semua |
 
 `npm run build` juga berhasil pada commit terakhir.
 
@@ -114,6 +114,6 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 - Lama pengerjaan spanduk masih perkiraan dari "beberapa hari".
 - Pengeluaran belum ada isinya, jadi laba kotor di laporan baru berarti setelah toko mulai mencatat.
 - Foto depan toko asli sudah dipasang di beranda. Foto produk masih ilustrasi Unsplash.
-- Kunci Xendit test belum dipasang, jadi pembayaran online belum bisa dicoba. Bayar tunai sudah bisa.
+- Daftar Xendit atau Midtrans butuh data bisnis, jadi bayar online didemokan dengan mode simulasi. Integrasi Xendit sudah dibuat dan dites dengan data tiruan.
 
 **Di luar cakupan:** modul stok bahan sengaja tidak dibuat. Alasannya ada di bagian "Di luar cakupan" pada [`masalah-mitra.md`](masalah-mitra.md).

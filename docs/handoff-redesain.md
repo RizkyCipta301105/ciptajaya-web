@@ -46,6 +46,7 @@ Token ada di `resources/css/app.css` (`@theme`).
 - Spanduk dan banner dikerjakan bersama mitra percetakan, biasanya beberapa hari. Kalau file sudah final, kadang bisa lebih cepat.
 - Cara bayar (dari pemilik toko, 8 Des 2026): pelanggan biasa pesan lewat chat lalu bayar tunai saat mengambil. Web menyediakan dua pilihan: tunai di toko atau online (Xendit).
 - Toko tidak mengantar. Semua pesanan diambil di toko, tanpa ongkos kirim.
+- Bayar online memakai mode simulasi (`PAYMENT_GATEWAY=simulasi` di `.env`) karena daftar Xendit atau Midtrans butuh data bisnis. Halaman `/simulasi-bayar/{pesanan}` punya tombol berhasil, gagal, dan kedaluwarsa, dan hasilnya dicatat lewat `OrderPaymentService` seperti pembayaran asli. Mode ini hanya aktif di `APP_ENV=local`; di production otomatis mati. Kode Xendit tetap ada, ganti ke `PAYMENT_GATEWAY=xendit` kalau sudah punya kunci.
 - Verifikasi email tidak wajib untuk pesan (keputusan 8 Des 2026). Email dikirim lewat Gmail SMTP milik Cipta, pengaturannya di `.env` (`MAIL_*`). Receipt dikirim lewat antrean, jadi `php artisan queue:work` harus jalan.
 - Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama, ID card, brosur) wajib DP 50% dan baru dikerjakan setelah DP masuk. Sisanya dibayar saat ambil. ID card dan brosur juga dikerjakan mitra (dikonfirmasi 8 Des 2026). Tanda ini bisa diubah di Admin, Produk ("Dikerjakan mitra").
 

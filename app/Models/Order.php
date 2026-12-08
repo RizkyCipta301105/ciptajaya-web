@@ -195,6 +195,10 @@ class Order extends Model
             return 'Tunai';
         }
 
+        if ($normalized === 'simulasi') {
+            return 'Simulasi (demo)';
+        }
+
         if (in_array($normalized, ['qris', 'qr_code', 'qr_code:qris', 'qris:qris'], true)) {
             return 'QRIS';
         }

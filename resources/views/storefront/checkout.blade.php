@@ -108,7 +108,7 @@
                             <span>
                                 <span class="block font-bold text-stone-900">Online</span>
                                 <span class="mt-0.5 block text-stone-600">
-                                    QRIS, virtual account, atau e-wallet lewat Xendit.
+                                    {{ \App\Services\PaymentGateway::isSimulation() ? 'Mode demo: pembayaran disimulasikan, tidak ada uang yang ditarik.' : 'QRIS, virtual account, atau e-wallet lewat Xendit.' }}
                                     {{ $downPayment ? 'Bisa bayar DP dulu.' : 'Pesanan dikerjakan setelah lunas.' }}
                                 </span>
                             </span>

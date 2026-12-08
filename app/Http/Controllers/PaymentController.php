@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\PaymentGateway;
 use App\Services\PaymentGatewayUnavailableException;
 use App\Services\ReceiptService;
-use App\Services\XenditService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +15,7 @@ use Throwable;
 
 class PaymentController extends Controller
 {
-    public function pay(Order $order, XenditService $xenditService): JsonResponse
+    public function pay(Order $order, PaymentGateway $gateway): JsonResponse
     {
         Gate::authorize('pay', $order);
 
@@ -26,7 +26,7 @@ class PaymentController extends Controller
         }
 
         try {
-            $paymentUrl = $xenditService->getOrCreateInvoiceUrl($order);
+            $paymentUrl = $gateway->paymentUrl($order);
 
             return response()->json([
                 'payment_url' => $paymentUrl,
@@ -44,13 +44,13 @@ class PaymentController extends Controller
                 'message' => $exception->getMessage(),
             ], 502);
         } catch (Throwable $exception) {
-            Log::error('Gagal membuat invoice Xendit.', [
+            Log::error('Gagal membuat tagihan pembayaran online.', [
                 'order_number' => $order->order_number,
                 'exception' => $exception->getMessage(),
             ]);
 
             return response()->json([
-                'message' => 'Gagal menghubungi gateway pembayaran Xendit. Silakan coba lagi.',
+                'message' => 'Gagal menghubungi layanan pembayaran online. Coba lagi, atau bayar tunai di toko.',
             ], 502);
         }
     }

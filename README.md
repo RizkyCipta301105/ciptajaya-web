@@ -37,7 +37,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Varian, opsi finishing, dan harga bertingkat sesuai jumlah
 - Keranjang dan checkout
 - Upload file desain per item pesanan
-- Checkout ambil di toko, pilih bayar tunai saat ambil atau online (Xendit). Produk yang dikerjakan mitra wajib DP 50% sebelum dikerjakan
+- Checkout ambil di toko, pilih bayar tunai saat ambil atau online. Untuk demo, bayar online memakai mode simulasi (`PAYMENT_GATEWAY=simulasi`, hanya di lokal); integrasi Xendit siap dipakai kalau sudah punya kunci. Produk yang dikerjakan mitra wajib DP 50% sebelum dikerjakan
 - Riwayat pesanan (`/pesanan`) dengan perkiraan selesai, sisa tagihan, bayar DP atau pelunasan online, unduh receipt PDF
 - Registrasi dan edit profil. Verifikasi email tidak wajib untuk pesan (toko menghubungi lewat nomor HP), tapi dibutuhkan untuk reset kata sandi dan receipt. Pengingat verifikasi tampil di `/pesanan`
 
@@ -164,7 +164,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 102 test lulus.
+Status terakhir: 107 test lulus.
 
 ## Yang belum selesai
 
