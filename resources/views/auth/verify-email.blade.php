@@ -7,7 +7,7 @@
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
+        <div class="mb-4 rounded-lg border border-ink bg-white p-3 text-sm font-medium text-ink">
             Tautan verifikasi baru telah dikirim ke alamat email Anda.
         </div>
     @endif

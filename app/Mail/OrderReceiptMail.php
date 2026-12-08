@@ -23,7 +23,7 @@ class OrderReceiptMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $siteName = Setting::getValue('site_name', 'PrintShop');
+        $siteName = Setting::getValue('site_name', 'Cipta Jaya Printing');
 
         return new Envelope(
             subject: "Bukti Pembayaran {$this->order->order_number} - {$siteName}",

@@ -6,8 +6,8 @@
     <style>
         body {
             font-family: "DejaVu Sans", sans-serif;
-            font-size: 11px;
-            color: #1e293b;
+            font-size: 12px;
+            color: #1B1A22;
             line-height: 1.45;
             margin: 0;
             padding: 20px 24px;
@@ -22,44 +22,43 @@
         .brand-title {
             font-size: 18px;
             font-weight: bold;
-            color: #264A97;
+            color: #1B1A22;
             margin: 0;
         }
         .brand-tagline {
-            font-size: 10px;
-            color: #64748b;
+            font-size: 12px;
+            color: #6B655F;
             margin: 2px 0 0;
         }
         .badge-lunas {
             display: inline-block;
             padding: 3px 10px;
-            background: #ecfdf5;
-            color: #047857;
-            border: 1px solid #a7f3d0;
+            background: #F6F2EA;
+            color: #1B1A22;
+            border: 1px solid #D6D3D1;
             border-radius: 4px;
-            font-size: 10px;
+            font-size: 12px;
             font-weight: bold;
         }
         .section-box {
             margin-top: 14px;
             padding: 10px 12px;
-            border: 1px solid #e2e8f0;
-            background: #f8fafc;
+            border: 1px solid #D6D3D1;
+            background: #F6F2EA;
         }
         .items-table {
             margin-top: 16px;
         }
         .items-table th {
-            background: #264A97;
+            background: #1B1A22;
             color: #ffffff;
             padding: 7px 8px;
             text-align: left;
-            font-size: 10px;
-            text-transform: uppercase;
+            font-size: 12px;
         }
         .items-table td {
             padding: 8px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #D6D3D1;
             vertical-align: top;
         }
         .text-right {
@@ -74,18 +73,18 @@
             padding: 4px 6px;
         }
         .total-row td {
-            border-top: 2px solid #264A97;
+            border-top: 2px solid #1B1A22;
             padding-top: 7px;
             font-size: 13px;
             font-weight: bold;
-            color: #E41930;
+            color: #C0185A;
         }
         .footer {
             margin-top: 22px;
             padding-top: 10px;
-            border-top: 1px solid #cbd5e1;
-            font-size: 10px;
-            color: #475569;
+            border-top: 1px solid #D6D3D1;
+            font-size: 12px;
+            color: #57534D;
         }
     </style>
 </head>
@@ -96,7 +95,7 @@
                 @if ($logoDataUri)
                     <img src="{{ $logoDataUri }}" alt="{{ $siteName }}" style="height: 42px; width: auto; margin-bottom: 6px;">
                 @else
-                    <div style="display: inline-block; background: #264A97; color: #ffffff; padding: 6px 10px; border-radius: 5px; font-weight: bold; font-size: 13px; margin-bottom: 6px;">
+                    <div style="display: inline-block; background: #1B1A22; color: #ffffff; padding: 6px 10px; border-radius: 5px; font-weight: bold; font-size: 13px; margin-bottom: 6px;">
                         {{ strtoupper(substr($siteName, 0, 1)) }}
                     </div>
                 @endif
@@ -106,8 +105,8 @@
                 @endif
             </td>
             <td class="text-right" style="width: 40%;">
-                <div style="font-size: 14px; font-weight: bold; color: #0f172a;">BUKTI PEMBAYARAN</div>
-                <div style="margin-top: 3px; font-size: 12px; font-weight: bold; color: #264A97;">{{ $order->order_number }}</div>
+                <div style="font-size: 14px; font-weight: bold; color: #1B1A22;">BUKTI PEMBAYARAN</div>
+                <div style="margin-top: 3px; font-size: 12px; font-weight: bold; color: #1B1A22;">{{ $order->order_number }}</div>
                 <div style="margin-top: 5px;"><span class="badge-lunas">LUNAS</span></div>
             </td>
         </tr>
@@ -150,14 +149,14 @@
                 <tr>
                     <td>
                         <strong>{{ $item->product_name }}</strong>
-                        <div style="font-size: 9.5px; color: #475569;">
+                        <div style="font-size: 9.5px; color: #57534D;">
                             SKU: {{ $item->product_sku }}
                             @if ($item->variant_name)
                                 | Bahan: {{ $item->variant_name }}
                             @endif
                         </div>
                         @if (! empty($item->finishing_snapshot))
-                            <div style="font-size: 9.5px; color: #475569;">
+                            <div style="font-size: 9.5px; color: #57534D;">
                                 Finishing: {{ collect($item->finishing_snapshot)->map(fn ($f) => "{$f['group']}: {$f['name']}")->join(', ') }}
                             </div>
                         @endif

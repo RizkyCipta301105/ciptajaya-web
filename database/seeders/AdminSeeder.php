@@ -31,7 +31,7 @@ class AdminSeeder extends Seeder
 
         $admin = User::firstOrNew(['email' => $email]);
         $admin->forceFill([
-            'name' => 'Administrator PrintShop',
+            'name' => 'Admin Cipta Jaya Printing',
             'email' => $email,
             'role' => User::ROLE_ADMIN,
             'email_verified_at' => now(),

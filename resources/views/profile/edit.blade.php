@@ -20,7 +20,7 @@
                 </div>
             </section>
 
-            <section class="rounded-xl bg-white p-5 ring-1 ring-rose-200 sm:p-8">
+            <section class="rounded-xl bg-white p-5 ring-1 ring-magenta sm:p-8">
                 <div class="max-w-xl">
                     @include('profile.partials.delete-user-form')
                 </div>

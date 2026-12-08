@@ -114,7 +114,7 @@ class XenditService
             ];
         }
 
-        $siteName = Setting::getValue('site_name', 'PrintShop') ?? 'PrintShop';
+        $siteName = Setting::getValue('site_name', 'Cipta Jaya Printing') ?? 'Cipta Jaya Printing';
         $baseUrl = rtrim((string) config('xendit.base_url', 'https://api.xendit.co'), '/');
         $duration = max(60, (int) config('xendit.invoice_duration', 86400));
 

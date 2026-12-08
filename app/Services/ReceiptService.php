@@ -27,7 +27,7 @@ class ReceiptService
         return [
             'order' => $order,
             'settings' => $settings,
-            'siteName' => (string) ($settings['site_name'] ?? 'PrintShop'),
+            'siteName' => (string) ($settings['site_name'] ?? 'Cipta Jaya Printing'),
             'logoUrl' => $logoUrl,
             'logoDataUri' => $logoDataUri,
         ];

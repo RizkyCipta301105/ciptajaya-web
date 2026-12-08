@@ -30,7 +30,7 @@
         </div>
 
         @if ($errors->any())
-            <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+            <div role="alert" class="mb-5 rounded-xl border border-magenta bg-magenta-tint p-3.5 text-sm text-magenta-deep">
                 <ul class="list-disc pl-4">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -90,11 +90,11 @@
                                         </span>
 
                                         @if ($item['design_file_name'])
-                                            <span class="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                                            <span class="rounded border border-stone-400 bg-white px-2 py-0.5 font-semibold text-ink">
                                                 File: {{ $item['design_file_name'] }}
                                             </span>
                                         @else
-                                            <span class="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+                                            <span class="rounded border border-magenta bg-magenta-tint px-2 py-0.5 font-semibold text-magenta-deep">
                                                 Upload nanti / via WhatsApp
                                             </span>
                                         @endif
@@ -172,7 +172,7 @@
                                 <form method="POST" action="{{ route('cart.destroy', $item['key']) }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-bold text-magenta hover:bg-rose-50 cursor-pointer">
+                                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-magenta-deep hover:bg-magenta-tint cursor-pointer">
                                         Hapus
                                     </button>
                                 </form>
@@ -204,7 +204,7 @@
                         </dl>
 
                         @if ($cart['has_missing_files'])
-                            <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                            <p class="mt-3 rounded-xl border border-stone-400 bg-paper p-3 text-sm text-ink">
                                 Ada item tanpa file desain. Pesanan tetap dapat dibuat dengan status <strong>Menunggu File</strong>.
                             </p>
                         @endif

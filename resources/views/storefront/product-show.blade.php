@@ -138,7 +138,7 @@
                     </template>
 
                     @if ($errors->any())
-                        <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                        <div role="alert" class="mb-5 rounded-xl border border-magenta bg-magenta-tint p-3.5 text-sm text-magenta-deep">
                             <p class="font-bold">Periksa kembali isian formulir Anda:</p>
                             <ul class="mt-1 list-disc pl-4">
                                 @foreach ($errors->all() as $error)
@@ -165,7 +165,7 @@
                         <div class="mt-3 flex flex-wrap items-baseline gap-2">
                             <span class="tabular text-3xl font-black text-ink" x-text="formatRp(activeUnitPrice)"></span>
                             <span class="text-sm font-medium text-stone-500">/ {{ $product->unit_label }}</span>
-                            <span x-show="wholesaleSavings > 0" style="display: none;" class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                            <span x-show="wholesaleSavings > 0" style="display: none;" class="rounded-full border border-ink bg-white px-2.5 py-0.5 text-xs font-bold text-ink">
                                 Harga Grosir Aktif
                             </span>
                         </div>
@@ -413,7 +413,7 @@
                                     <dd class="font-semibold text-stone-900" x-text="formatRp(finishingTotal)"></dd>
                                 </div>
 
-                                <div x-show="wholesaleSavings > 0" style="display: none;" class="flex items-center justify-between text-emerald-700">
+                                <div x-show="wholesaleSavings > 0" style="display: none;" class="flex items-center justify-between text-magenta-deep">
                                     <dt>Hemat Diskon Grosir</dt>
                                     <dd class="font-bold" x-text="'- ' + formatRp(wholesaleSavings)"></dd>
                                 </div>
