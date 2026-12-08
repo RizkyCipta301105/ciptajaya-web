@@ -13,10 +13,10 @@ Ringkasan kondisi web per 8 Desember 2026, untuk laporan praktikum Pemrograman W
 | Halaman kategori | `/k/{kategori}` | Filter dan urutkan produk, empty state untuk filter kosong dan kategori tanpa produk |
 | Halaman produk | `/p/{produk}` | Pilih varian, finishing, ukuran (produk meteran), jumlah; harga dihitung otomatis; lama pengerjaan ("Bisa ditunggu" atau N hari kerja) |
 | Keranjang | `/cart` | Tambah, ubah jumlah, hapus item |
-| Checkout | `/checkout` | Wajib login dan email terverifikasi; pilih ambil di toko atau kirim |
-| Riwayat pesanan | `/pesanan` | Filter per status, status bayar, perkiraan selesai |
-| Detail pesanan | `/pesanan/{nomor}` | Status, upload dan unduh file desain per item, perkiraan selesai, tombol bayar |
-| Bayar | `/pesanan/{nomor}/pay` (POST) | Membuat invoice Xendit (test mode) |
+| Checkout | `/checkout` | Wajib login (verifikasi email tidak wajib). Semua pesanan diambil di toko. Pilih bayar tunai di toko atau online. Produk yang dikerjakan mitra wajib DP 50% |
+| Riwayat pesanan | `/pesanan` | Filter per status, cara bayar, status bayar, perkiraan selesai, pengingat verifikasi email |
+| Detail pesanan | `/pesanan/{nomor}` | Status, upload dan unduh file desain per item, perkiraan selesai, total, DP, sisa tagihan, tombol bayar DP atau pelunasan online |
+| Bayar online | `/pesanan/{nomor}/pay` (POST) | Membuat invoice Xendit (test mode) untuk DP atau sisa tagihan |
 | Cek status bayar | `/pesanan/{nomor}/payment-status` | Dipakai halaman detail untuk memperbarui status otomatis |
 | Receipt PDF | `/pesanan/{nomor}/receipt` | Hanya untuk pesanan lunas |
 | Profil | `/profile` | Ubah data, kata sandi, hapus akun |
@@ -32,11 +32,11 @@ Semua halaman admin butuh login sebagai admin.
 | Fitur | URL | Catatan |
 | --- | --- | --- |
 | Dashboard | `/admin` | Pesanan dan pendapatan hari ini, pendapatan bulan ini, jumlah pesanan per status, 5 pesanan terbaru |
-| Antrean kerja | `/admin/antrean` | Pesanan lunas yang belum siap, urut dari yang bayar paling dulu, status file, perkiraan selesai, tanda lewat estimasi, tombol cepat Diproses atau Siap diambil/dikirim |
-| Pesanan | `/admin/orders`, `/admin/orders/{nomor}` | Cari dan filter, detail, ubah status, unduh file desain |
+| Antrean kerja | `/admin/antrean` | Pesanan yang boleh dikerjakan (lunas, DP masuk, atau bayar tunai saat ambil) dan belum siap, urut dari yang paling dulu masuk antrean; keadaan bayar, status file, perkiraan selesai, tanda lewat estimasi, tombol cepat Mulai kerjakan atau Siap diambil |
+| Pesanan | `/admin/orders`, `/admin/orders/{nomor}` | Cari dan filter, detail, ubah status, unduh file desain, terima pembayaran tunai (DP atau pelunasan) dengan riwayat pembayaran |
 | Laporan | `/admin/laporan`, `/admin/laporan/ekspor` | Periode hari ini, 7 hari, bulan ini, atau rentang tanggal; omzet, omzet per hari, layanan terlaris, pengeluaran, laba kotor; ekspor CSV |
 | Pengeluaran | `/admin/pengeluaran` | Catat, ubah, hapus pengeluaran (tanggal, kategori, jumlah, catatan) |
-| Produk | `/admin/products` | Tambah, ubah, hapus produk |
+| Produk | `/admin/products` | Tambah, ubah, hapus produk; tanda "Dikerjakan mitra" untuk produk yang wajib DP |
 | Kategori dan subkategori | `/admin/categories` | Tambah, ubah, hapus kategori dan subkategori |
 | Banner | `/admin/banners` | Tambah, ubah, hapus banner beranda |
 | Pengaturan toko | `/admin/settings` | Nama situs dan pengaturan toko |
@@ -57,6 +57,11 @@ Semua halaman admin butuh login sebagai admin.
 | 8 Des | `55fae9d` | Antrean kerja admin | `app/Http/Controllers/Admin/QueueController.php`, `app/Services/WorkQueueService.php`, `app/Http/Controllers/Admin/OrderController.php`, `app/Http/Requests/Admin/UpdateOrderStatusRequest.php`, `resources/views/admin/queue/index.blade.php`, `tests/Feature/AdminQueueTest.php` |
 | 8 Des | `8aeec05` | Perkiraan selesai di halaman pesanan pelanggan, rumus dipindah ke `Order::estimatedCompletionDate()` | `app/Models/Order.php`, `app/Services/WorkQueueService.php`, `app/Http/Controllers/OrderController.php`, `resources/views/storefront/orders-{index,show}.blade.php`, `tests/Feature/OrderEstimateTest.php` |
 | 8 Des | `7b729b6` | Pencatatan pengeluaran dan laba kotor di laporan | `app/Models/Expense.php`, `app/Http/Controllers/Admin/ExpenseController.php`, `app/Http/Requests/Admin/SaveExpenseRequest.php`, `database/migrations/2026_12_08_000016_create_expenses_table.php`, `database/factories/ExpenseFactory.php`, `resources/views/admin/expenses/*`, `resources/views/admin/reports/partials/profit.blade.php`, `app/Services/Reports/SalesReportService.php`, `tests/Feature/AdminExpenseTest.php` |
+| 8 Des | `b3c00bc` | Dokumen ringkasan laporan ini | `docs/ringkasan-laporan.md` |
+| 8 Des | `46fb197` | Pesan validasi dan error akun berbahasa Indonesia (sebelumnya tampil kode seperti `validation.unique`) | `lang/id/{validation,auth,passwords,pagination}.php`, `tests/Feature/Auth/RegistrationTest.php` |
+| 8 Des | `2b0b1f8` | Bayar tunai saat ambil dan DP 50% untuk produk mitra; checkout hanya ambil di toko; admin terima pembayaran tunai; Xendit menagih DP atau sisa; ubah status tidak lagi menandai lunas | `app/Services/OrderPaymentService.php`, `app/Http/Requests/Admin/ReceiveCashPaymentRequest.php`, `database/migrations/2026_12_08_000017_add_cash_and_down_payment_to_orders.php`, `app/Models/Order.php`, `app/Services/{CheckoutService,XenditService,WorkQueueService}.php`, `resources/views/storefront/{checkout,orders-index,orders-show}.blade.php`, `resources/views/admin/orders/show.blade.php`, `database/seeders/CatalogSeeder.php`, `tests/Feature/CashAndDownPaymentTest.php` |
+| 8 Des | `6801568` | Verifikasi email tidak lagi wajib untuk pesan, diganti pengingat dengan tombol kirim ulang | `routes/web.php`, `app/Http/Controllers/Auth/RegisteredUserController.php`, `resources/views/components/verify-email-reminder.blade.php`, `resources/views/storefront/orders-index.blade.php` |
+| 8 Des | `1d29f1d` | Modul stok bahan ditandai di luar cakupan | `docs/masalah-mitra.md`, `docs/ringkasan-laporan.md`, `README.md` |
 
 Daftar lengkap file per commit bisa dilihat dengan `git show --name-status <commit>`.
 
@@ -66,7 +71,7 @@ Dijalankan 8 Desember 2026 dengan `php artisan test` (database SQLite di memori)
 
 | Jumlah test | Lulus | Gagal | Assertion | Status |
 | --- | --- | --- | --- | --- |
-| 89 | 89 | 0 | 577 | Lulus semua |
+| 101 | 101 | 0 | 707 | Lulus semua |
 
 `npm run build` juga berhasil pada commit terakhir.
 
@@ -97,11 +102,19 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 - Operasional: 3 ✅, 1 ⚠️ (belum ada notifikasi untuk pesanan yang lewat estimasi).
 - Manajemen usaha: 1 ✅, 1 ⚠️ (tren pelanggan belum), 1 ❌ (layanan paling untung), 1 di luar cakupan (kebutuhan stok).
 
+**Keputusan dari pemilik toko yang sudah diterapkan:**
+
+- Pelanggan boleh bayar tunai saat mengambil pesanan, sesuai kebiasaan toko. Bayar online lewat Xendit tetap tersedia.
+- Toko tidak mengantar, jadi semua pesanan diambil di toko tanpa ongkos kirim.
+- Produk yang dikerjakan mitra (spanduk, backdrop, roll banner, stiker, kartu nama) wajib DP 50% sebelum dikerjakan.
+
 **Yang masih bergantung pada data dari toko:**
 
 - Harga spanduk, stiker, kartu nama, dan daftar ATK belum dikonfirmasi pemilik toko.
 - Lama pengerjaan spanduk masih perkiraan dari "beberapa hari".
 - Pengeluaran belum ada isinya, jadi laba kotor di laporan baru berarti setelah toko mulai mencatat.
 - Foto produk masih ilustrasi Unsplash, belum foto asli toko.
+- ID card dan brosur belum dipastikan dikerjakan mitra atau tidak, jadi belum wajib DP.
+- Kunci Xendit test belum dipasang, jadi pembayaran online belum bisa dicoba. Bayar tunai sudah bisa.
 
 **Di luar cakupan:** modul stok bahan sengaja tidak dibuat. Alasannya ada di bagian "Di luar cakupan" pada [`masalah-mitra.md`](masalah-mitra.md).
