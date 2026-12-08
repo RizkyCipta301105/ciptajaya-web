@@ -32,4 +32,23 @@ class RegistrationTest extends TestCase
         $this->assertNull($user->email_verified_at);
         $response->assertRedirect(route('verification.notice', absolute: false));
     }
+
+    public function test_registration_errors_are_shown_in_indonesian(): void
+    {
+        User::factory()->create(['email' => 'sudah@example.com']);
+
+        $this->from('/register')
+            ->followingRedirects()
+            ->post('/register', [
+                'name' => '',
+                'email' => 'sudah@example.com',
+                'password' => 'abc',
+                'password_confirmation' => 'xyz',
+            ])
+            ->assertOk()
+            ->assertSee('Email ini sudah terdaftar.')
+            ->assertSee('Nama wajib diisi.')
+            ->assertSee('Konfirmasi kata sandi tidak sama.')
+            ->assertDontSee('validation.');
+    }
 }
