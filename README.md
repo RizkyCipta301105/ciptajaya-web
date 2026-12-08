@@ -17,7 +17,7 @@ Project ini berangkat dari kajian kelompok soal masalah usaha percetakan: *belum
 | Antrean belum teratur | ✅ Antrean kerja urut dari yang bayar duluan, dengan perkiraan selesai |
 | Laporan penjualan | ✅ Laporan per periode, layanan terlaris, ekspor CSV |
 | Pengeluaran dan laba kotor | ✅ Catat pengeluaran, laba kotor per periode di laporan |
-| Stok bahan | ❌ Belum ada |
+| Stok bahan | ➖ Di luar cakupan (lihat `docs/masalah-mitra.md`) |
 
 Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/masalah-mitra.md).
 

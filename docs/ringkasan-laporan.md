@@ -76,7 +76,7 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 
 **Rumusan masalah kajian:** kelima cakupan sistem yang disarankan (pencatatan pesanan, penghitungan biaya, pengelolaan antrean, pemantauan status, laporan transaksi) sudah ✅.
 
-**10 masalah klasik:** 8 selesai, 1 sebagian, 1 belum.
+**10 masalah klasik:** 8 selesai, 1 sebagian, 1 di luar cakupan.
 
 | # | Masalah | Status |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 | 2 | Salah hitung biaya | ✅ |
 | 3 | Antrean belum teratur | ✅ |
 | 4 | Status pesanan sulit dipantau | ✅ |
-| 5 | Stok kertas, tinta, toner tidak tercatat | ❌ |
+| 5 | Stok kertas, tinta, toner tidak tercatat | ➖ Di luar cakupan |
 | 6 | Salah hasil cetak | ⚠️ Belum ada langkah konfirmasi sebelum cetak |
 | 7 | Keuangan tidak terstruktur | ✅ |
 | 8 | Tergantung pegawai tertentu | ✅ |
@@ -95,7 +95,7 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 
 - Pelayanan pelanggan: 3 ✅, 1 ⚠️ (pelanggan belum melihat nomor antrean).
 - Operasional: 3 ✅, 1 ⚠️ (belum ada notifikasi untuk pesanan yang lewat estimasi).
-- Manajemen usaha: 1 ✅, 1 ⚠️ (tren pelanggan belum), 2 ❌ (layanan paling untung, kebutuhan stok).
+- Manajemen usaha: 1 ✅, 1 ⚠️ (tren pelanggan belum), 1 ❌ (layanan paling untung), 1 di luar cakupan (kebutuhan stok).
 
 **Yang masih bergantung pada data dari toko:**
 
@@ -103,3 +103,5 @@ Diringkas dari [`masalah-mitra.md`](masalah-mitra.md) (dicek terhadap kode per 8
 - Lama pengerjaan spanduk masih perkiraan dari "beberapa hari".
 - Pengeluaran belum ada isinya, jadi laba kotor di laporan baru berarti setelah toko mulai mencatat.
 - Foto produk masih ilustrasi Unsplash, belum foto asli toko.
+
+**Di luar cakupan:** modul stok bahan sengaja tidak dibuat. Alasannya ada di bagian "Di luar cakupan" pada [`masalah-mitra.md`](masalah-mitra.md).
