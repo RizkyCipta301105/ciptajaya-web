@@ -65,6 +65,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{order}/tunai', [AdminOrderController::class, 'receiveCash'])->name('orders.cash');
     Route::get('/orders/{order}/items/{item}/file', [AdminOrderController::class, 'downloadDesign'])->name('orders.items.download');
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/ekspor', [ReportController::class, 'export'])->name('reports.export');

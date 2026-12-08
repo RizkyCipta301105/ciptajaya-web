@@ -164,6 +164,7 @@ class ProductController extends Controller
             'file_guidelines' => $data['file_guidelines'] ?? null,
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'is_featured' => $request->boolean('is_featured'),
+            'is_partner_made' => $request->boolean('is_partner_made'),
             'is_active' => $request->boolean('is_active'),
         ])->save();
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckoutRequest;
 use App\Models\Branch;
+use App\Models\Order;
 use App\Services\CartService;
 use App\Services\CheckoutService;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function create(Request $request, CartService $cartService): View|RedirectResponse
+    public function create(Request $request, CartService $cartService, CheckoutService $checkoutService): View|RedirectResponse
     {
         $cart = $cartService->getDetailedCart($request->user());
 
@@ -23,10 +24,14 @@ class CheckoutController extends Controller
         }
 
         $branches = Branch::active()->get();
+        $downPayment = $checkoutService->requiresDownPayment($cart['items'])
+            ? Order::downPaymentFor((int) $cart['subtotal'])
+            : null;
 
         return view('storefront.checkout', [
             'cart' => $cart,
             'branches' => $branches,
+            'downPayment' => $downPayment,
             'user' => $request->user(),
         ]);
     }

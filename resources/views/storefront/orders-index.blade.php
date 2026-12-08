@@ -23,12 +23,12 @@
         {{-- Filter Status --}}
         <div class="mb-5 flex flex-wrap gap-2">
             <a href="{{ route('orders.index') }}"
-               class="rounded-full px-3.5 py-1.5 text-xs font-bold transition {{ $activeStatus === '' ? 'bg-ink text-white' : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50' }}">
+               class="inline-flex min-h-11 items-center rounded-full px-3.5 text-xs font-bold transition {{ $activeStatus === '' ? 'bg-ink text-white' : 'border border-stone-400 bg-white text-stone-700 hover:bg-stone-50' }}">
                 Semua Status
             </a>
             @foreach ($statusLabels as $statusKey => $statusLabel)
                 <a href="{{ route('orders.index', ['status' => $statusKey]) }}"
-                   class="rounded-full px-3.5 py-1.5 text-xs font-bold transition {{ $activeStatus === $statusKey ? 'bg-magenta text-white' : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50' }}">
+                   class="inline-flex min-h-11 items-center rounded-full px-3.5 text-xs font-bold transition {{ $activeStatus === $statusKey ? 'bg-magenta text-white' : 'border border-stone-400 bg-white text-stone-700 hover:bg-stone-50' }}">
                     {{ $statusLabel }}
                 </a>
             @endforeach
@@ -45,7 +45,7 @@
                 </a>
             </div>
         @else
-            <p role="alert" data-pay-error hidden class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800"></p>
+            <p role="alert" data-pay-error hidden class="mb-4 rounded-xl border border-magenta bg-magenta-tint px-4 py-3 text-sm font-semibold text-magenta-deep"></p>
 
             <div tabindex="0" role="region" aria-labelledby="orders-caption" class="table-wrapper rounded-2xl border border-stone-200 bg-white shadow-xs">
                 <table class="responsive-orders-table w-full border-collapse text-left text-sm">
@@ -54,7 +54,7 @@
                         <tr>
                             <th scope="col" class="px-4 py-3.5">No. Pesanan</th>
                             <th scope="col" class="px-4 py-3.5">Tanggal</th>
-                            <th scope="col" class="px-4 py-3.5">Pengiriman</th>
+                            <th scope="col" class="px-4 py-3.5">Cara Bayar</th>
                             <th scope="col" class="px-4 py-3.5">Total</th>
                             <th scope="col" class="px-4 py-3.5">Pembayaran</th>
                             <th scope="col" class="px-4 py-3.5">Status Pesanan</th>
@@ -72,8 +72,8 @@
                                 <td data-label="Tanggal" class="px-4 py-3.5 text-xs text-stone-600">
                                     {{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
                                 </td>
-                                <td data-label="Pengiriman" class="px-4 py-3.5 text-xs text-stone-700">
-                                    {{ $order->isPickup() ? 'Ambil di Cabang' : 'Kirim ke Alamat' }}
+                                <td data-label="Cara Bayar" class="px-4 py-3.5 text-xs text-stone-700">
+                                    {{ $order->paymentMethodLabel() }}
                                 </td>
                                 <td data-label="Total" class="px-4 py-3.5 whitespace-nowrap font-extrabold text-ink">
                                     Rp {{ number_format($order->total_amount, 0, ',', '.') }}
@@ -96,21 +96,21 @@
                                 </td>
                                 <td data-label="Aksi" class="px-4 py-3.5 text-right">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                        @if ($order->canBePaid())
+                                        @if ($order->canBePaid() && ! $order->isCashPayment())
                                             <button
                                                 type="button"
                                                 data-pay-order="{{ route('orders.pay', $order) }}"
-                                                class="inline-flex items-center gap-1.5 rounded-lg bg-magenta px-3 py-1.5 text-xs font-bold text-white transition hover:bg-magenta-deep disabled:opacity-60 cursor-pointer"
+                                                class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-magenta px-3 text-xs font-bold text-white transition hover:bg-magenta-deep disabled:opacity-60 cursor-pointer"
                                             >
                                                 <progress aria-label="Memuat pembayaran" class="loading-spinner" hidden></progress>
                                                 <span>Bayar</span>
                                             </button>
                                         @elseif ($order->payment_status === \App\Models\Order::PAYMENT_PAID)
-                                            <a href="{{ route('orders.receipt', $order) }}" class="inline-flex rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-600 hover:text-white">
+                                            <a href="{{ route('orders.receipt', $order) }}" class="inline-flex min-h-11 items-center rounded-lg border border-ink bg-white px-3 text-xs font-bold text-ink transition hover:bg-ink hover:text-white">
                                                 Unduh Receipt
                                             </a>
                                         @endif
-                                        <a href="{{ route('orders.show', $order) }}" class="inline-flex rounded-lg border border-ink px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-ink hover:text-white">
+                                        <a href="{{ route('orders.show', $order) }}" class="inline-flex min-h-11 items-center rounded-lg border border-ink px-3 text-xs font-bold text-ink transition hover:bg-ink hover:text-white">
                                             Detail
                                         </a>
                                     </div>

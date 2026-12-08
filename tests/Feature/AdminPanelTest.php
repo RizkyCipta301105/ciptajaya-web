@@ -407,8 +407,9 @@ class AdminPanelTest extends TestCase
 
         $order->refresh();
         $this->assertSame(Order::STATUS_READY_OR_SHIPPED, $order->status);
-        $this->assertSame('paid', $order->payment_status);
-        $this->assertNotNull($order->paid_at);
+        // Ubah status tidak lagi menandai lunas: uang masuk dicatat lewat Xendit atau tombol terima tunai.
+        $this->assertSame(Order::PAYMENT_UNPAID, $order->payment_status);
+        $this->assertNull($order->paid_at);
 
         // Status immediately reflected in customer transaction history & detail
         $this->actingAs($customer)->get(route('orders.index'))

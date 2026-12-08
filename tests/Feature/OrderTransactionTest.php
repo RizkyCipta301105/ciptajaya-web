@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Branch;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -39,10 +40,10 @@ class OrderTransactionTest extends TestCase
         ]);
 
         $this->actingAs($customer)->post('/checkout', [
-            'delivery_method' => Order::DELIVERY_SHIPPING,
+            'branch_id' => Branch::firstOrFail()->id,
+            'payment_method' => Order::PAYMENT_METHOD_ONLINE,
             'recipient_name' => 'Ani Wijaya',
             'recipient_phone' => '081299988877',
-            'shipping_address' => 'Jl. Basuki Rahmat No. 10, Surabaya',
         ]);
 
         $order = Order::where('user_id', $customer->id)->firstOrFail();
@@ -95,10 +96,10 @@ class OrderTransactionTest extends TestCase
         ]);
 
         $this->actingAs($owner)->post('/checkout', [
-            'delivery_method' => Order::DELIVERY_SHIPPING,
+            'branch_id' => Branch::firstOrFail()->id,
+            'payment_method' => Order::PAYMENT_METHOD_ONLINE,
             'recipient_name' => 'Pemilik Sah',
             'recipient_phone' => '081111222333',
-            'shipping_address' => 'Jl. Pemuda No. 5, Surabaya',
         ]);
 
         $order = Order::where('user_id', $owner->id)->firstOrFail();

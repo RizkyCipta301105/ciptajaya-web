@@ -40,6 +40,8 @@ class XenditPaymentAndReceiptTest extends TestCase
         config()->set('xendit.base_url', 'https://api.xendit.co');
 
         $this->seed(DatabaseSeeder::class);
+        // Test ini untuk pembayaran penuh sekali bayar. DP untuk produk mitra diuji di CashAndDownPaymentTest.
+        Product::query()->update(['is_partner_made' => false]);
     }
 
     public function test_webhook_rejects_missing_or_invalid_callback_token_with_403(): void
@@ -296,7 +298,7 @@ class XenditPaymentAndReceiptTest extends TestCase
         ]);
 
         $this->actingAs($owner)->post('/checkout', [
-            'delivery_method' => Order::DELIVERY_PICKUP,
+            'payment_method' => Order::PAYMENT_METHOD_ONLINE,
             'branch_id' => Branch::firstOrFail()->id,
             'recipient_name' => 'Pemesan Meteran',
             'recipient_phone' => '081234567890',
@@ -354,8 +356,8 @@ class XenditPaymentAndReceiptTest extends TestCase
             ->get(route('orders.show', ['order' => $order, 'payment' => 'finish']))
             ->assertOk()
             ->assertSee('Belum Dibayar')
-            ->assertSee('Bayar Sekarang')
-            ->assertDontSee('Unduh Receipt (PDF)');
+            ->assertSee('Bayar online')
+            ->assertDontSee('Unduh receipt (PDF)');
 
         $this->assertSame(Order::PAYMENT_UNPAID, $order->fresh()->payment_status);
 
@@ -394,8 +396,8 @@ class XenditPaymentAndReceiptTest extends TestCase
             ->get(route('orders.show', $order))
             ->assertOk()
             ->assertSee('Pembayaran: Lunas')
-            ->assertSee('Unduh Receipt (PDF)')
-            ->assertDontSee('Bayar Sekarang');
+            ->assertSee('Unduh receipt (PDF)')
+            ->assertDontSee('Bayar online');
     }
 
     public function test_admin_can_filter_orders_by_payment_status_and_view_xendit_payment_details(): void
@@ -452,10 +454,10 @@ class XenditPaymentAndReceiptTest extends TestCase
         ]);
 
         $this->actingAs($customer)->post('/checkout', [
-            'delivery_method' => Order::DELIVERY_SHIPPING,
+            'branch_id' => Branch::firstOrFail()->id,
+            'payment_method' => Order::PAYMENT_METHOD_ONLINE,
             'recipient_name' => 'Pembeli Test',
             'recipient_phone' => '081234567890',
-            'shipping_address' => 'Jl. Diponegoro No. 12, Surabaya',
         ]);
 
         return Order::where('user_id', $customer->id)->latest('id')->firstOrFail();

@@ -9,6 +9,9 @@ class Payment extends Model
 {
     protected $fillable = [
         'order_id',
+        'method',
+        'purpose',
+        'received_by',
         'provider_transaction_id',
         'payment_type',
         'gross_amount',
@@ -29,6 +32,20 @@ class Payment extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'received_by');
+    }
+
+    public function purposeLabel(): string
+    {
+        return match ($this->purpose) {
+            'dp' => 'DP',
+            'remaining' => 'Pelunasan',
+            default => 'Lunas',
+        };
     }
 
     public function statusLabel(): string

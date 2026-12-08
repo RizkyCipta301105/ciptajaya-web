@@ -118,18 +118,82 @@
                     @endif
                 </dl>
 
+                @php
+                    $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');
+                    $canTakeDp = ! $order->isDownPaymentSettled();
+                @endphp
+
+                <dl class="mt-4 space-y-2 border-t border-stone-100 pt-3 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-stone-600">Cara bayar dipilih</dt>
+                        <dd class="font-bold text-ink">{{ $order->paymentMethodLabel() }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-stone-600">Total</dt>
+                        <dd class="tabular font-bold text-ink">{{ $rupiah((int) $order->total_amount) }}</dd>
+                    </div>
+                    @if ($order->requiresDownPayment())
+                        <div class="flex items-center justify-between gap-2">
+                            <dt class="text-stone-600">DP {{ \App\Models\Order::DOWN_PAYMENT_PERCENT }}% (produk mitra)</dt>
+                            <dd class="tabular font-bold text-ink">{{ $rupiah((int) $order->down_payment_amount) }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-stone-600">Sudah dibayar</dt>
+                        <dd class="tabular font-bold text-ink">{{ $rupiah((int) $order->amount_paid) }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-stone-600">Sisa</dt>
+                        <dd class="tabular font-extrabold {{ $order->remainingAmount() > 0 ? 'text-magenta-deep' : 'text-ink' }}">{{ $rupiah($order->remainingAmount()) }}</dd>
+                    </div>
+                </dl>
+
+                @if ($order->remainingAmount() > 0 && $order->status !== \App\Models\Order::STATUS_CANCELLED)
+                    <div class="mt-4 space-y-2 border-t border-stone-100 pt-3">
+                        <p class="text-sm font-bold text-stone-900">Terima pembayaran tunai</p>
+                        <p class="text-xs text-stone-600">Tekan setelah uangnya diterima di toko. Nama kamu tercatat sebagai penerima.</p>
+                        @error('jenis')
+                            <p class="text-sm font-semibold text-magenta-deep">{{ $message }}</p>
+                        @enderror
+                        @if ($canTakeDp)
+                            <form method="POST" action="{{ route('admin.orders.cash', $order) }}" onsubmit="return confirm('Terima DP tunai {{ $rupiah($order->nextPaymentAmount()) }} untuk {{ $order->order_number }}?')">
+                                @csrf
+                                <input type="hidden" name="jenis" value="dp">
+                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-lg bg-ink px-4 text-sm font-bold text-white hover:bg-ink-deep cursor-pointer">
+                                    Terima DP <span class="tabular ml-1">{{ $rupiah($order->nextPaymentAmount()) }}</span>
+                                </button>
+                            </form>
+                        @endif
+                        <form method="POST" action="{{ route('admin.orders.cash', $order) }}" onsubmit="return confirm('Terima pembayaran tunai {{ $rupiah($order->remainingAmount()) }} sampai lunas untuk {{ $order->order_number }}?')">
+                            @csrf
+                            <input type="hidden" name="jenis" value="lunas">
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center rounded-lg px-4 text-sm font-bold cursor-pointer {{ $canTakeDp ? 'border border-ink bg-white text-ink hover:bg-ink hover:text-white' : 'bg-ink text-white hover:bg-ink-deep' }}">
+                                Terima {{ (int) $order->amount_paid > 0 ? 'pelunasan' : 'lunas' }} <span class="tabular ml-1">{{ $rupiah($order->remainingAmount()) }}</span>
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
                 @if ($order->payments->isNotEmpty())
                     <div class="mt-4 border-t border-stone-100 pt-3">
-                        <p class="text-xs font-bold text-stone-600">Riwayat Log Xendit</p>
+                        <p class="text-xs font-bold text-stone-600">Riwayat pembayaran</p>
                         <ul class="mt-2 space-y-1.5 text-xs">
                             @foreach ($order->payments as $payment)
                                 <li class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-2">
-                                    <div class="flex items-center justify-between font-bold text-stone-800">
-                                        <span>{{ $payment->paymentTypeLabel() }}</span>
-                                        <span>{{ $payment->statusLabel() }}</span>
+                                    <div class="flex items-center justify-between gap-2 font-bold text-stone-800">
+                                        <span>{{ $payment->purposeLabel() }}, {{ $payment->paymentTypeLabel() }}</span>
+                                        <span class="tabular">Rp {{ number_format($payment->gross_amount, 0, ',', '.') }}</span>
                                     </div>
-                                    <p class="mt-0.5 text-stone-500">
-                                        ID: {{ $payment->provider_transaction_id ?: '-' }} &bull; Rp {{ number_format($payment->gross_amount, 0, ',', '.') }}
+                                    <p class="mt-0.5 text-stone-600">
+                                        {{ $payment->status === \App\Models\Order::PAYMENT_PAID ? 'Diterima' : $payment->statusLabel() }}
+                                        @if ($payment->paid_at)
+                                            &bull; {{ $payment->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                        @endif
+                                        @if ($payment->receiver)
+                                            &bull; diterima {{ $payment->receiver->name }}
+                                        @elseif ($payment->method !== 'cash')
+                                            &bull; ID {{ $payment->provider_transaction_id ?: '-' }}
+                                        @endif
                                     </p>
                                 </li>
                             @endforeach

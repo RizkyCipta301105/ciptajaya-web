@@ -8,7 +8,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Antrean kerja: pesanan lunas yang belum siap, urut dari yang bayar paling dulu.
+ * Antrean kerja: pesanan yang boleh dikerjakan (lunas, DP masuk, atau bayar tunai saat ambil) dan belum siap,
+ * urut dari yang paling dulu masuk antrean.
  */
 class WorkQueueService
 {
@@ -17,6 +18,7 @@ class WorkQueueService
     /** @var array<int, string> */
     public const QUEUE_STATUSES = [
         Order::STATUS_PAID,
+        Order::STATUS_QUEUED,
         Order::STATUS_WAITING_FILE,
         Order::STATUS_PROCESSING,
     ];
@@ -38,10 +40,11 @@ class WorkQueueService
         $now = ($now ?? CarbonImmutable::now())->setTimezone(self::TIMEZONE);
 
         return Order::query()
-            ->where('payment_status', Order::PAYMENT_PAID)
+            // Masuk antrean: punya queued_at (tunai, DP masuk, atau lunas), atau pesanan lunas lama.
+            ->where(fn ($query) => $query->whereNotNull('queued_at')->orWhere('payment_status', Order::PAYMENT_PAID))
             ->whereIn('status', self::QUEUE_STATUSES)
             ->with(['items.product:id,lead_time_days'])
-            ->orderByRaw('COALESCE(paid_at, created_at)')
+            ->orderByRaw('COALESCE(queued_at, paid_at, created_at)')
             ->orderBy('id')
             ->get()
             ->values()
@@ -50,7 +53,7 @@ class WorkQueueService
                 return [
                     'position' => $index + 1,
                     'order' => $order,
-                    'paid_at' => $order->paidAtLocal(),
+                    'queued_at' => $order->queuedAtLocal(),
                     'lead_days' => $order->leadTimeDays(),
                     'due_date' => $order->estimatedCompletionDate(),
                     'is_overdue' => $order->isPastEstimate($now),

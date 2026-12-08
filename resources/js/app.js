@@ -452,7 +452,7 @@ function initXenditCheckout() {
         const initialPaymentStatus = pollContainer.getAttribute('data-payment-status') || 'unpaid';
         const pollMessageEl = pollContainer.querySelector('[data-poll-message]');
 
-        if (initialPaymentStatus === 'unpaid' && pollUrl) {
+        if (['unpaid', 'partial'].includes(initialPaymentStatus) && pollUrl) {
             pollContainer.hidden = false;
             let attempts = 0;
 
@@ -464,7 +464,7 @@ function initXenditCheckout() {
                         return;
                     }
                     const statusData = await res.json();
-                    if (statusData.payment_status && statusData.payment_status !== 'unpaid') {
+                    if (statusData.payment_status && statusData.payment_status !== initialPaymentStatus) {
                         window.location.replace(cleanUrl);
                         return;
                     }

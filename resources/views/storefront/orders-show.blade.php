@@ -13,7 +13,7 @@
         </nav>
 
         @if (session('order_created'))
-            <div role="status" class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
+            <div role="status" class="mb-5 rounded-2xl border border-ink bg-white p-5 text-ink">
                 <h1 class="text-lg font-extrabold">Pesanan Berhasil Dibuat!</h1>
                 <p class="mt-1 text-sm">
                     Nomor pesanan Anda adalah <strong>{{ $order->order_number }}</strong> dengan status
@@ -25,7 +25,7 @@
         <x-order-stepper :current="$order->stepperNumber()" />
 
         @if ($errors->any())
-            <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+            <div role="alert" class="mb-5 rounded-xl border border-magenta bg-magenta-tint p-4 text-sm text-magenta-deep">
                 <ul class="list-disc pl-4">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -104,17 +104,17 @@
                                     @if ($item->hasDesignFile())
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <div>
-                                                <p class="text-xs font-bold text-emerald-700">File Desain Tersimpan</p>
+                                                <p class="text-xs font-bold text-ink">File desain tersimpan</p>
                                                 <p class="text-xs text-stone-700">{{ $item->design_file_name }}</p>
                                             </div>
                                             <a href="{{ route('orders.items.download', [$order, $item]) }}"
-                                               class="rounded-lg border border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
+                                               class="inline-flex min-h-11 items-center rounded-lg border border-ink bg-white px-3 text-xs font-bold text-ink hover:bg-ink hover:text-white">
                                                 Unduh File Desain
                                             </a>
                                         </div>
                                     @else
                                         <div class="mb-2 flex items-center justify-between">
-                                            <span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                                            <span class="rounded border border-magenta bg-magenta-tint px-2 py-0.5 text-xs font-bold text-magenta-deep">
                                                 Menunggu File Desain
                                             </span>
                                             <span class="text-xs text-stone-500">PDF, JPG, PNG, ZIP, RAR (maks. 50 MB)</span>
@@ -132,7 +132,7 @@
                                                     required
                                                     class="flex-1 text-xs text-stone-700 file:mr-2 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
                                                 >
-                                                <button type="submit" class="rounded-lg bg-magenta px-4 py-2 text-xs font-bold text-white hover:bg-magenta-deep cursor-pointer">
+                                                <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-magenta px-4 text-xs font-bold text-white hover:bg-magenta-deep cursor-pointer">
                                                     Upload File Desain
                                                 </button>
                                             </form>
@@ -186,9 +186,9 @@
                             <dd class="font-bold text-stone-900">{{ $order->recipient_name }} ({{ $order->recipient_phone }})</dd>
                         </div>
                         <div>
-                            <dt class="text-stone-500">Metode Pengiriman</dt>
+                            <dt class="text-stone-500">Pengambilan</dt>
                             <dd class="font-bold text-stone-900">
-                                {{ $order->isPickup() ? 'Ambil di Cabang' : 'Kirim ke Alamat' }}
+                                {{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke alamat' }}
                             </dd>
                             <dd class="mt-0.5 text-stone-600">
                                 {{ $order->isPickup() ? $order->branch_snapshot : $order->shipping_address }}
@@ -209,59 +209,88 @@
                         @if ($order->paid_at)
                             <div>
                                 <dt class="text-stone-500">Tanggal Pembayaran</dt>
-                                <dd class="font-bold text-emerald-700">{{ $order->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                                <dd class="font-bold text-ink">{{ $order->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
                             </div>
                         @endif
                     </dl>
 
+                    @php
+                        $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');
+                        $nextAmount = $order->nextPaymentAmount();
+                        $payingDp = ! $order->isDownPaymentSettled();
+                    @endphp
+
                     <dl class="mt-4 space-y-2 border-t border-stone-200 pt-3 text-sm">
-                        <div class="flex items-center justify-between text-stone-600">
-                            <dt>Subtotal Cetak</dt>
-                            <dd class="font-semibold text-stone-900">Rp {{ number_format($order->subtotal_amount, 0, ',', '.') }}</dd>
-                        </div>
-                        <div class="flex items-center justify-between text-stone-600">
-                            <dt>Ongkos Kirim</dt>
-                            <dd class="text-xs font-bold text-ink">
-                                {{ $order->isPickup() ? 'Gratis' : ($order->shipping_cost !== null ? 'Rp ' . number_format($order->shipping_cost, 0, ',', '.') : 'ongkir dikonfirmasi via WhatsApp') }}
-                            </dd>
+                        <div class="flex items-center justify-between text-stone-700">
+                            <dt>Cara bayar</dt>
+                            <dd class="font-bold text-ink">{{ $order->paymentMethodLabel() }}</dd>
                         </div>
                         <div class="flex items-center justify-between border-t border-stone-100 pt-2.5">
-                            <dt class="font-extrabold text-stone-900">Total Tagihan</dt>
-                            <dd class="text-xl font-extrabold text-ink">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</dd>
+                            <dt class="font-extrabold text-stone-900">Total</dt>
+                            <dd class="tabular text-xl font-extrabold text-ink">{{ $rupiah((int) $order->total_amount) }}</dd>
                         </div>
+                        @if ($order->requiresDownPayment())
+                            <div class="flex items-center justify-between text-stone-700">
+                                <dt>DP {{ \App\Models\Order::DOWN_PAYMENT_PERCENT }}%</dt>
+                                <dd class="tabular font-bold text-ink">{{ $rupiah((int) $order->down_payment_amount) }}</dd>
+                            </div>
+                        @endif
+                        @if ((int) $order->amount_paid > 0 && ! $order->isPaid())
+                            <div class="flex items-center justify-between text-stone-700">
+                                <dt>Sudah dibayar</dt>
+                                <dd class="tabular font-bold text-ink">{{ $rupiah((int) $order->amount_paid) }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between text-stone-700">
+                                <dt>Sisa</dt>
+                                <dd class="tabular font-bold text-ink">{{ $rupiah($order->remainingAmount()) }}</dd>
+                            </div>
+                        @endif
                     </dl>
 
                     <div class="mt-5 space-y-2.5" data-payment-actions>
-                        <p role="alert" data-pay-error hidden class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"></p>
+                        <p role="alert" data-pay-error hidden class="rounded-lg border border-magenta bg-magenta-tint px-3 py-2 text-sm font-semibold text-magenta-deep"></p>
 
-                        @if ($order->canBePaid() && auth()->user()->can('pay', $order))
-                            <button
-                                type="button"
-                                data-pay-order="{{ route('orders.pay', $order) }}"
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-magenta px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-magenta-deep disabled:opacity-60 cursor-pointer"
-                            >
-                                <progress aria-label="Membuat invoice pembayaran Xendit" class="loading-spinner" hidden></progress>
-                                <span>{{ $order->payment_status === \App\Models\Order::PAYMENT_FAILED ? 'Bayar Ulang Sekarang' : 'Bayar Sekarang' }}</span>
-                            </button>
-                            <p class="text-center text-xs text-stone-500">
-                                {{ $order->payment_status === \App\Models\Order::PAYMENT_FAILED
-                                    ? 'Pembayaran sebelumnya belum berhasil. Klik tombol di atas untuk membuat invoice baru.'
-                                    : 'Pembayaran diproses aman via Xendit (QRIS, Virtual Account, E-Wallet, Kartu).' }}
+                        @if ($order->isPaid())
+                            <p class="rounded-xl border border-ink bg-paper px-4 py-3 text-center text-sm font-bold text-ink">
+                                Lunas{{ $order->payment_type ? ' ('.$order->paymentTypeLabel().')' : '' }}
                             </p>
-                        @elseif (auth()->user()->can('downloadReceipt', $order))
-                            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-xs font-bold text-emerald-800">
-                                Pembayaran Lunas ({{ $order->paymentTypeLabel() }})
-                            </div>
-                            <a
-                                href="{{ route('orders.receipt', $order) }}"
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-ink bg-white px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-ink hover:text-white"
-                            >
-                                Unduh Receipt (PDF)
-                            </a>
-                        @elseif ($order->payment_status === \App\Models\Order::PAYMENT_EXPIRED)
-                            <div class="rounded-xl border border-stone-300 bg-stone-100 px-4 py-3 text-center text-xs font-bold text-stone-700">
-                                Batas waktu pembayaran telah kedaluwarsa. Silakan buat pesanan baru atau hubungi admin.
-                            </div>
+                            @can('downloadReceipt', $order)
+                                <a href="{{ route('orders.receipt', $order) }}" class="inline-flex h-11 w-full items-center justify-center rounded-xl border border-ink bg-white px-4 text-sm font-bold text-ink hover:bg-ink hover:text-white">
+                                    Unduh receipt (PDF)
+                                </a>
+                            @endcan
+                        @elseif ($order->status === \App\Models\Order::STATUS_CANCELLED)
+                            <p class="rounded-xl border border-stone-300 bg-stone-100 px-4 py-3 text-center text-sm font-bold text-stone-700">Pesanan dibatalkan, tidak perlu dibayar.</p>
+                        @else
+                            <p class="rounded-xl border border-stone-400 bg-paper px-4 py-3 text-sm text-ink">
+                                @if ($payingDp)
+                                    Pesanan mulai dikerjakan setelah DP <strong class="tabular">{{ $rupiah($nextAmount) }}</strong> masuk.
+                                    Bayar DP tunai di toko atau online di bawah. Sisanya dibayar saat mengambil.
+                                @elseif ($order->isCashPayment() || (int) $order->amount_paid > 0)
+                                    Bayar <strong class="tabular">{{ $rupiah($order->remainingAmount()) }}</strong> tunai saat mengambil pesanan di toko.
+                                    Kalau mau, bisa juga dibayar online sekarang.
+                                @else
+                                    Pesanan dikerjakan setelah pembayaran online <strong class="tabular">{{ $rupiah($nextAmount) }}</strong> lunas.
+                                @endif
+                            </p>
+
+                            @if ($order->payment_status === \App\Models\Order::PAYMENT_EXPIRED)
+                                <p class="text-sm text-stone-700">Batas waktu bayar online sudah lewat. Kamu masih bisa bayar tunai di toko, atau tanyakan ke toko lewat WhatsApp.</p>
+                            @elseif ($order->payment_status === \App\Models\Order::PAYMENT_FAILED)
+                                <p class="text-sm text-stone-700">Pembayaran online sebelumnya belum berhasil. Tombol di bawah membuat tagihan baru.</p>
+                            @endif
+
+                            @if ($order->canBePaid() && auth()->user()->can('pay', $order))
+                                <button
+                                    type="button"
+                                    data-pay-order="{{ route('orders.pay', $order) }}"
+                                    class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold disabled:opacity-60 cursor-pointer {{ $order->isCashPayment() && ! $payingDp ? 'border border-ink bg-white text-ink hover:bg-ink hover:text-white' : 'bg-magenta text-white hover:bg-magenta-deep' }}"
+                                >
+                                    <progress aria-label="Membuat tagihan pembayaran" class="loading-spinner" hidden></progress>
+                                    <span>{{ $payingDp ? 'Bayar DP online' : 'Bayar online' }} <span class="tabular">{{ $rupiah($nextAmount) }}</span></span>
+                                </button>
+                                <p class="text-center text-xs text-stone-600">Lewat Xendit: QRIS, virtual account, atau e-wallet.</p>
+                            @endif
                         @endif
                     </div>
                 </div>

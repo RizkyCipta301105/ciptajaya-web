@@ -15,7 +15,7 @@
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
             <p class="text-xs font-bold text-stone-500">Pendapatan Hari Ini</p>
             <p class="mt-2 text-3xl font-extrabold text-ink">Rp {{ number_format($revenueToday, 0, ',', '.') }}</p>
-            <p class="mt-1 text-xs text-stone-500">Hanya pesanan berstatus Dibayar ke atas</p>
+            <p class="mt-1 text-xs text-stone-500">Pesanan yang lunas hari ini (WIB)</p>
         </div>
 
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">

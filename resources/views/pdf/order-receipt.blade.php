@@ -119,13 +119,16 @@
                 <strong>Informasi Pelanggan</strong><br>
                 Akun: {{ $order->user?->name ?? '-' }} ({{ $order->user?->email ?? '-' }})<br>
                 Penerima: {{ $order->recipient_name }} ({{ $order->recipient_phone }})<br>
-                Pengiriman: {{ $order->isPickup() ? 'Ambil di Cabang' : 'Kirim ke Alamat' }}<br>
+                Pengambilan: {{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke alamat' }}<br>
                 {{ $order->isPickup() ? ($order->branch_snapshot ?? '-') : ($order->shipping_address ?? '-') }}
             </td>
             <td style="width: 48%; vertical-align: top;">
                 <strong>Detail Pembayaran</strong><br>
                 Status Pembayaran: {{ $order->paymentStatusLabel() }}<br>
                 Metode Pembayaran: {{ $order->paymentTypeLabel() }}<br>
+                @foreach ($order->payments()->where('status', \App\Models\Order::PAYMENT_PAID)->orderBy('id')->get() as $receiptPayment)
+                    {{ $receiptPayment->purposeLabel() }} ({{ $receiptPayment->paymentTypeLabel() }}): Rp {{ number_format($receiptPayment->gross_amount, 0, ',', '.') }}<br>
+                @endforeach
                 Tanggal Bayar: {{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB<br>
                 Status Pesanan: {{ $order->statusLabel() }}
             </td>

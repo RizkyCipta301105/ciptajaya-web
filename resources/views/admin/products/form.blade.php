@@ -191,6 +191,10 @@
                         <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))>
                         Tampilkan di Produk Terlaris/Unggulan
                     </label>
+                    <label class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                        <input type="checkbox" name="is_partner_made" value="1" @checked(old('is_partner_made', $product->is_partner_made))>
+                        Dikerjakan mitra (pesanan wajib DP {{ \App\Models\Order::DOWN_PAYMENT_PERCENT }}%)
+                    </label>
                 </div>
             </div>
         </section>

@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminOrderFilterRequest;
+use App\Http\Requests\Admin\ReceiveCashPaymentRequest;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\OrderPaymentService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -57,13 +60,13 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'branch', 'items', 'payments']);
+        $order->load(['user', 'branch', 'items.product:id,lead_time_days', 'payments.receiver']);
 
         $digits = preg_replace('/\D+/', '', (string) $order->recipient_phone);
         if (str_starts_with($digits, '0')) {
             $digits = '62'.substr($digits, 1);
         }
-        $waMessage = rawurlencode("Halo {$order->recipient_name}, kami dari PrintShop ingin mengonfirmasi pesanan {$order->order_number} (Status: {$order->statusLabel()}).");
+        $waMessage = rawurlencode("Halo {$order->recipient_name}, kami dari Cipta Jaya Printing ingin mengonfirmasi pesanan {$order->order_number} (Status: {$order->statusLabel()}).");
         $whatsappUrl = $digits !== '' ? "https://wa.me/{$digits}?text={$waMessage}" : null;
 
         return view('admin.orders.show', [
@@ -75,15 +78,8 @@ class OrderController extends Controller
 
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
     {
-        $newStatus = (string) $request->validated()['status'];
-        $updates = ['status' => $newStatus];
-
-        if (in_array($newStatus, Order::PAID_AND_ABOVE_STATUSES, true) && $order->paid_at === null) {
-            $updates['payment_status'] = 'paid';
-            $updates['paid_at'] = now();
-        }
-
-        $order->update($updates);
+        // Ubah status hanya mengubah tahap kerja. Uang masuk dicatat lewat Xendit atau tombol terima tunai.
+        $order->update(['status' => (string) $request->validated()['status']]);
 
         $backTo = $request->validated('kembali') === 'antrean'
             ? route('admin.queue.index')
@@ -91,6 +87,25 @@ class OrderController extends Controller
 
         return redirect($backTo)
             ->with('success', "Status pesanan {$order->order_number} diperbarui menjadi {$order->statusLabel()}.");
+    }
+
+    public function receiveCash(ReceiveCashPaymentRequest $request, Order $order, OrderPaymentService $payments): RedirectResponse
+    {
+        $amount = DB::transaction(function () use ($request, $order, $payments): int {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $amount = $request->amount($locked);
+
+            $payments->record($locked, $amount, OrderPaymentService::METHOD_CASH, receivedBy: $request->user());
+
+            return $amount;
+        });
+
+        $order->refresh();
+        $label = $order->isPaid() ? 'Pesanan lunas' : 'DP tercatat, sisa Rp '.number_format($order->remainingAmount(), 0, ',', '.');
+
+        return redirect()
+            ->back(fallback: route('admin.orders.show', $order))
+            ->with('success', 'Pembayaran tunai Rp '.number_format($amount, 0, ',', '.')." untuk {$order->order_number} diterima. {$label}.");
     }
 
     public function downloadDesign(Order $order, OrderItem $item): StreamedResponse

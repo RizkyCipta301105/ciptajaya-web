@@ -95,9 +95,13 @@ class OrderController extends Controller
             $order->status === Order::STATUS_WAITING_FILE
             && $order->items()->whereNull('design_file_path')->doesntExist()
         ) {
-            $nextStatus = $order->payment_status === Order::PAYMENT_PAID
-                ? Order::STATUS_PROCESSING
-                : Order::STATUS_WAITING_PAYMENT;
+            $nextStatus = match (true) {
+                // Lunas online: langsung diproses seperti sebelumnya.
+                $order->isPaid() && ! $order->isCashPayment() && ! $order->requiresDownPayment() => Order::STATUS_PROCESSING,
+                // Sudah boleh dikerjakan (tunai, DP masuk, atau lunas): masuk antrean.
+                $order->canEnterQueue() => Order::STATUS_QUEUED,
+                default => Order::STATUS_WAITING_PAYMENT,
+            };
             $order->update(['status' => $nextStatus]);
         }
 

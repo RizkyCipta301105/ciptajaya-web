@@ -44,6 +44,11 @@ class ProductFactory extends Factory
         ];
     }
 
+    public function partnerMade(): static
+    {
+        return $this->state(fn (): array => ['is_partner_made' => true]);
+    }
+
     public function meteran(): static
     {
         return $this->state(fn (array $attributes): array => [

@@ -2,20 +2,19 @@
 
 namespace App\Services;
 
-use App\Mail\OrderReceiptMail;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
-use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 class XenditService
 {
+    public function __construct(private readonly OrderPaymentService $payments) {}
+
     public function verifyWebhookToken(?string $incomingToken): bool
     {
         $expected = trim((string) config('xendit.webhook_token'));
@@ -44,23 +43,34 @@ class XenditService
 
         $subtotal = (int) $order->items->sum('subtotal');
         $shipping = max(0, (int) ($order->shipping_cost ?? 0));
-        $amount = $subtotal + $shipping;
-        $amountChanged = $order->total_amount !== $amount;
+        $total = $subtotal + $shipping;
 
-        if ($order->subtotal_amount !== $subtotal || $amountChanged) {
+        if ($order->subtotal_amount !== $subtotal || $order->total_amount !== $total) {
             $order->update([
                 'subtotal_amount' => $subtotal,
-                'total_amount' => $amount,
+                'total_amount' => $total,
             ]);
         }
 
-        if ($order->payment_status === Order::PAYMENT_UNPAID && filled($order->payment_url) && ! $amountChanged) {
+        // Yang ditagih: DP kalau pesanan wajib DP dan DP belum masuk, selain itu sisa tagihan.
+        $amount = $order->nextPaymentAmount();
+        if ($amount <= 0) {
+            throw new RuntimeException('Pesanan ini sudah lunas.');
+        }
+
+        $isDownPayment = ! $order->isDownPaymentSettled();
+
+        if (
+            in_array($order->payment_status, [Order::PAYMENT_UNPAID, Order::PAYMENT_PARTIAL], true)
+            && filled($order->payment_url)
+            && (int) $order->payment_due_amount === $amount
+        ) {
             return (string) $order->payment_url;
         }
 
         $secretKey = trim((string) config('xendit.secret_key'));
         if ($secretKey === '') {
-            throw new RuntimeException('Kunci Xendit (XENDIT_SECRET_KEY) belum dikonfigurasi pada file .env.');
+            throw new PaymentGatewayUnavailableException('Kunci Xendit (XENDIT_SECRET_KEY) belum dikonfigurasi pada file .env.');
         }
 
         $hasPriorAttempts = $order->payments()->exists() || $order->payment_status === Order::PAYMENT_FAILED;
@@ -68,29 +78,35 @@ class XenditService
             ? "{$order->order_number}-R".($order->payments()->count() + 1)
             : $order->order_number;
 
-        $items = $order->items->map(function (OrderItem $item): array {
-            $lineSubtotal = (int) $item->subtotal;
-            $qty = max(1, (int) $item->qty);
+        $items = $amount !== $total
+            ? [[
+                'name' => Str::limit(($isDownPayment ? 'DP '.Order::DOWN_PAYMENT_PERCENT.'% pesanan ' : 'Pelunasan pesanan ').$order->order_number, 100, ''),
+                'price' => $amount,
+                'quantity' => 1,
+            ]]
+            : $order->items->map(function (OrderItem $item): array {
+                $lineSubtotal = (int) $item->subtotal;
+                $qty = max(1, (int) $item->qty);
 
-            if ($lineSubtotal % $qty === 0) {
-                $unit = intdiv($lineSubtotal, $qty);
-                $label = $item->product_name.($item->variant_name ? " ({$item->variant_name})" : '');
+                if ($lineSubtotal % $qty === 0) {
+                    $unit = intdiv($lineSubtotal, $qty);
+                    $label = $item->product_name.($item->variant_name ? " ({$item->variant_name})" : '');
+
+                    return [
+                        'name' => Str::limit($label, 100, ''),
+                        'price' => $unit,
+                        'quantity' => $qty,
+                    ];
+                }
 
                 return [
-                    'name' => Str::limit($label, 100, ''),
-                    'price' => $unit,
-                    'quantity' => $qty,
+                    'name' => Str::limit("{$qty}x {$item->product_name}", 100, ''),
+                    'price' => $lineSubtotal,
+                    'quantity' => 1,
                 ];
-            }
+            })->values()->all();
 
-            return [
-                'name' => Str::limit("{$qty}x {$item->product_name}", 100, ''),
-                'price' => $lineSubtotal,
-                'quantity' => 1,
-            ];
-        })->values()->all();
-
-        if ($shipping > 0) {
+        if ($shipping > 0 && $amount === $total) {
             $items[] = [
                 'name' => 'Ongkos Kirim',
                 'price' => $shipping,
@@ -110,7 +126,7 @@ class XenditService
                 'external_id' => $externalId,
                 'amount' => $amount,
                 'payer_email' => (string) ($order->user?->email ?? ''),
-                'description' => "Pembayaran pesanan {$order->order_number} - {$siteName}",
+                'description' => ($isDownPayment ? 'DP ' : 'Pembayaran ')."pesanan {$order->order_number} - {$siteName}",
                 'invoice_duration' => $duration,
                 'currency' => 'IDR',
                 'success_redirect_url' => route('orders.show', ['order' => $order, 'payment' => 'finish']),
@@ -139,7 +155,8 @@ class XenditService
             'payment_url' => $invoiceUrl,
             'xendit_invoice_id' => $invoiceId !== '' ? $invoiceId : null,
             'xendit_external_id' => $externalId,
-            'payment_status' => Order::PAYMENT_UNPAID,
+            'payment_due_amount' => $amount,
+            'payment_status' => (int) $order->amount_paid > 0 ? Order::PAYMENT_PARTIAL : Order::PAYMENT_UNPAID,
         ]);
 
         return $invoiceUrl;
@@ -174,7 +191,27 @@ class XenditService
             }
 
             $order->load(['items', 'user', 'branch']);
-            $expectedTotal = $order->recalculateTotalAmount();
+
+            // Webhook ulang untuk invoice yang sudah tercatat: abaikan sebelum cek nominal.
+            $paymentType = $this->buildPaymentType($payload, $order->payment_type);
+            $txKey = $invoiceId !== '' ? $invoiceId : $externalId;
+            $now = now();
+
+            $alreadyRecorded = Payment::query()
+                ->where('order_id', $order->id)
+                ->where('provider_transaction_id', $txKey)
+                ->where('status', Order::PAYMENT_PAID)
+                ->exists();
+
+            if ($order->payment_status === Order::PAYMENT_PAID || $alreadyRecorded) {
+                return [
+                    'outcome' => 'already_paid',
+                    'order' => $order,
+                ];
+            }
+
+            // Invoice bisa untuk DP, sisa, atau total. Pesanan lama tanpa payment_due_amount memakai sisa tagihan.
+            $expectedTotal = (int) ($order->payment_due_amount ?: $order->recalculateTotalAmount() - (int) $order->amount_paid);
 
             $rawAmount = $payload['amount'] ?? null;
             if (! $this->amountsMatch($rawAmount, $expectedTotal)) {
@@ -188,16 +225,21 @@ class XenditService
                 }
             }
 
-            if ($order->payment_status === Order::PAYMENT_PAID) {
+            if ($mappedStatus === Order::PAYMENT_PAID) {
+                $result = $this->payments->record(
+                    $order,
+                    $expectedTotal,
+                    OrderPaymentService::METHOD_XENDIT,
+                    providerTransactionId: $txKey,
+                    paymentType: $paymentType,
+                    rawPayload: $payload,
+                );
+
                 return [
-                    'outcome' => 'already_paid',
+                    'outcome' => $result['became_paid'] ? 'paid' : 'dp_paid',
                     'order' => $order,
                 ];
             }
-
-            $paymentType = $this->buildPaymentType($payload, $order->payment_type);
-            $txKey = $invoiceId !== '' ? $invoiceId : $externalId;
-            $now = now();
 
             Payment::updateOrCreate(
                 [
@@ -206,54 +248,22 @@ class XenditService
                 ],
                 [
                     'payment_type' => $paymentType,
+                    'method' => OrderPaymentService::METHOD_XENDIT,
                     'gross_amount' => $expectedTotal,
                     'status' => $mappedStatus,
                     'raw_payload' => $payload,
-                    'paid_at' => $mappedStatus === Order::PAYMENT_PAID ? $now : null,
+                    'paid_at' => null,
                 ],
             );
-
-            if ($mappedStatus === Order::PAYMENT_PAID) {
-                $hasMissingFiles = $order->items->contains(fn (OrderItem $item): bool => ! $item->hasDesignFile());
-
-                $nextOrderStatus = match (true) {
-                    $hasMissingFiles => Order::STATUS_WAITING_FILE,
-                    in_array($order->status, [Order::STATUS_WAITING_PAYMENT, Order::STATUS_WAITING_FILE], true) => Order::STATUS_PROCESSING,
-                    default => $order->status,
-                };
-
-                $shouldSendReceipt = $order->receipt_sent_at === null && filled($order->user?->email);
-
-                $order->update([
-                    'payment_status' => Order::PAYMENT_PAID,
-                    'payment_type' => $paymentType,
-                    'paid_at' => $order->paid_at ?? $now,
-                    'status' => $nextOrderStatus,
-                    'receipt_sent_at' => $shouldSendReceipt ? $now : $order->receipt_sent_at,
-                ]);
-
-                // Hitung pesanan lunas per produk, dipakai untuk urutan "Paling sering dipesan".
-                $order->items->pluck('product_id')->filter()->unique()
-                    ->each(fn (int $productId) => Product::whereKey($productId)->increment('sold_count'));
-
-                if ($shouldSendReceipt) {
-                    Mail::to($order->user->email)->queue(
-                        new OrderReceiptMail($order->fresh(['user', 'items', 'branch']))
-                    );
-                }
-
-                return [
-                    'outcome' => 'paid',
-                    'order' => $order,
-                ];
-            }
 
             $clearUrl = in_array($mappedStatus, [Order::PAYMENT_FAILED, Order::PAYMENT_EXPIRED], true);
 
             $order->update([
-                'payment_status' => $mappedStatus,
+                // DP yang sudah masuk tidak hilang kalau invoice pelunasan kedaluwarsa atau gagal.
+                'payment_status' => (int) $order->amount_paid > 0 ? Order::PAYMENT_PARTIAL : $mappedStatus,
                 'payment_type' => $paymentType,
                 'payment_url' => $clearUrl ? null : $order->payment_url,
+                'payment_due_amount' => $clearUrl ? null : $order->payment_due_amount,
             ]);
 
             return [

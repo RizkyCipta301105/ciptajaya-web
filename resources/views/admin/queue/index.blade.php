@@ -18,9 +18,9 @@
             </p>
         @endif
         <p class="max-w-3xl text-sm text-stone-600">
-            Pesanan lunas berstatus Dibayar, Menunggu File, atau Diproses, urut dari yang bayar paling dulu.
-            Perkiraan selesai dihitung dari tanggal bayar ditambah lama pengerjaan terpanjang di pesanan itu.
-            Begitu ditandai siap diambil atau dikirim, pesanan keluar dari antrean.
+            Pesanan yang boleh dikerjakan: sudah lunas, DP-nya sudah masuk, atau dibayar tunai saat ambil. Urut dari yang paling dulu masuk antrean.
+            Perkiraan selesai dihitung dari tanggal masuk antrean ditambah lama pengerjaan terpanjang di pesanan itu.
+            Begitu ditandai siap diambil, pesanan keluar dari antrean.
         </p>
     </div>
 
@@ -28,7 +28,7 @@
         <section class="mt-6 rounded-2xl border border-stone-200 bg-white px-5 py-10 text-center">
             <h2 class="text-base font-extrabold text-stone-900">Antrean kosong.</h2>
             <p class="mx-auto mt-2 max-w-md text-sm text-stone-600">
-                Semua pesanan lunas sudah siap diambil atau dikirim. Pesanan baru masuk ke sini otomatis begitu pembayarannya lunas.
+                Semua pesanan sudah siap diambil. Pesanan baru masuk ke sini otomatis: bayar tunai saat ambil langsung masuk, pesanan online setelah lunas, dan pesanan ber-DP setelah DP masuk.
             </p>
             <a href="{{ route('admin.orders.index') }}" class="mt-4 inline-flex h-11 items-center rounded-lg border border-ink px-4 text-sm font-bold text-ink hover:bg-ink hover:text-white">
                 Lihat semua pesanan
@@ -61,8 +61,16 @@
                             </div>
                             <p class="text-sm font-semibold text-stone-900">{{ $order->recipient_name }}</p>
                             <p class="text-xs text-stone-600">
-                                {{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke alamat' }},
-                                dibayar {{ $entry['paid_at']->translatedFormat('j M Y, H.i') }} WIB
+                                Masuk antrean {{ $entry['queued_at']->translatedFormat('j M Y, H.i') }} WIB
+                            </p>
+                            <p class="text-xs font-semibold {{ $order->isPaid() ? 'text-stone-700' : 'text-magenta-deep' }}">
+                                @if ($order->isPaid())
+                                    Lunas{{ $order->payment_type ? ' ('.$order->paymentTypeLabel().')' : '' }}
+                                @elseif ((int) $order->amount_paid > 0)
+                                    DP Rp {{ number_format($order->amount_paid, 0, ',', '.') }} masuk, sisa Rp {{ number_format($order->remainingAmount(), 0, ',', '.') }} saat ambil
+                                @else
+                                    Bayar tunai Rp {{ number_format($order->remainingAmount(), 0, ',', '.') }} saat ambil
+                                @endif
                             </p>
 
                             <ul class="mt-3 space-y-1 text-sm text-stone-800">

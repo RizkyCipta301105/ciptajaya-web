@@ -37,7 +37,8 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Varian, opsi finishing, dan harga bertingkat sesuai jumlah
 - Keranjang dan checkout
 - Upload file desain per item pesanan
-- Riwayat pesanan (`/pesanan`) dengan perkiraan selesai, bayar lewat Xendit, cek status bayar, unduh receipt PDF
+- Checkout ambil di toko, pilih bayar tunai saat ambil atau online (Xendit). Produk yang dikerjakan mitra wajib DP 50% sebelum dikerjakan
+- Riwayat pesanan (`/pesanan`) dengan perkiraan selesai, sisa tagihan, bayar DP atau pelunasan online, unduh receipt PDF
 - Registrasi dengan verifikasi email, edit profil
 
 **Admin** (`/admin`)
@@ -46,7 +47,7 @@ Rincian per masalah dan buktinya di kode ada di [`docs/masalah-mitra.md`](docs/m
 - Laporan penjualan (`/admin/laporan`): pilih periode, omzet per hari, layanan terlaris, pengeluaran, laba kotor, ekspor CSV. Omzet hanya dari pesanan lunas
 - Pengeluaran (`/admin/pengeluaran`): catat, ubah, dan hapus biaya toko per tanggal dan kategori
 - Kelola kategori, subkategori, produk, banner, dan cabang
-- Daftar pesanan, ubah status, unduh file desain pelanggan
+- Daftar pesanan, ubah status, unduh file desain pelanggan, terima pembayaran tunai (DP atau pelunasan)
 - Pengaturan toko (nama, tagline, alamat, jam buka, WhatsApp)
 
 Jumlah "dipesan N kali" di produk bertambah otomatis saat pesanan lunas.
@@ -163,7 +164,7 @@ ngrok http 8000
 php artisan test
 ```
 
-Status terakhir: 90 test lulus.
+Status terakhir: 100 test lulus.
 
 ## Yang belum selesai
 

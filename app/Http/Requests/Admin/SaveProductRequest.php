@@ -44,6 +44,7 @@ class SaveProductRequest extends FormRequest
             'file_guidelines' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_featured' => ['nullable', 'boolean'],
+            'is_partner_made' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
 
             'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:4096'],

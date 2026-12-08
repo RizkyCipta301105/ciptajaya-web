@@ -550,5 +550,18 @@ class CatalogSeeder extends Seeder
         // Kategori dan produk contoh versi lama (dokumen A3+, merchandise) belum dikonfirmasi toko, jadi dinonaktifkan.
         Category::whereNotIn('slug', array_column($categories, 'slug'))->update(['is_active' => false]);
         Product::whereNotIn('slug', array_column($products, 'slug'))->update(['is_active' => false]);
+
+        // Dikerjakan bersama mitra percetakan (keterangan pemilik toko, 8 Des 2026): pesanan wajib DP 50%.
+        // ID card dan brosur belum dikonfirmasi, jadi tidak ditandai.
+        $partnerMade = [
+            'spanduk-flexi-china-280gr',
+            'backdrop-panggung-flexi-korea-440gr',
+            'roll-up-banner-60x160cm-albatros',
+            'stiker-a3-bontak-vinyl-transparan',
+            'stiker-vinyl-outdoor-meteran',
+            'stiker-one-way-vision-kaca',
+            'kartu-nama-art-carton-260gr',
+        ];
+        Product::whereIn('slug', $partnerMade)->update(['is_partner_made' => true]);
     }
 }

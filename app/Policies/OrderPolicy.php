@@ -20,7 +20,7 @@ class OrderPolicy
     public function uploadFile(User $user, Order $order): bool
     {
         return $order->user_id === $user->id
-            && in_array($order->status, [Order::STATUS_WAITING_FILE, Order::STATUS_WAITING_PAYMENT], true);
+            && in_array($order->status, [Order::STATUS_WAITING_FILE, Order::STATUS_WAITING_PAYMENT, Order::STATUS_QUEUED], true);
     }
 
     public function pay(User $user, Order $order): bool

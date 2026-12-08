@@ -17,6 +17,9 @@ class Order extends Model
 
     public const STATUS_PAID = 'dibayar';
 
+    /** Masuk antrean tanpa lunas: bayar tunai saat ambil, atau DP sudah masuk. */
+    public const STATUS_QUEUED = 'menunggu_dikerjakan';
+
     public const STATUS_PROCESSING = 'diproses';
 
     public const STATUS_READY_OR_SHIPPED = 'siap_diambil_dikirim';
@@ -48,6 +51,16 @@ class Order extends Model
 
     public const PAYMENT_EXPIRED = 'expired';
 
+    /** DP sudah dibayar, sisa belum. */
+    public const PAYMENT_PARTIAL = 'partial';
+
+    public const PAYMENT_METHOD_ONLINE = 'online';
+
+    public const PAYMENT_METHOD_CASH = 'cash';
+
+    /** DP untuk pesanan berisi produk yang dikerjakan mitra, dalam persen dari total. */
+    public const DOWN_PAYMENT_PERCENT = 50;
+
     protected $fillable = [
         'user_id',
         'order_number',
@@ -63,6 +76,11 @@ class Order extends Model
         'shipping_cost',
         'total_amount',
         'payment_status',
+        'payment_method',
+        'down_payment_amount',
+        'amount_paid',
+        'payment_due_amount',
+        'queued_at',
         'payment_type',
         'payment_url',
         'xendit_invoice_id',
@@ -77,7 +95,11 @@ class Order extends Model
             'subtotal_amount' => 'integer',
             'shipping_cost' => 'integer',
             'total_amount' => 'integer',
+            'down_payment_amount' => 'integer',
+            'amount_paid' => 'integer',
+            'payment_due_amount' => 'integer',
             'paid_at' => 'datetime',
+            'queued_at' => 'datetime',
             'receipt_sent_at' => 'datetime',
         ];
     }
@@ -96,6 +118,7 @@ class Order extends Model
             self::STATUS_WAITING_FILE => 'Menunggu File',
             self::STATUS_WAITING_PAYMENT => 'Menunggu Pembayaran',
             self::STATUS_PAID => 'Dibayar',
+            self::STATUS_QUEUED => 'Menunggu Dikerjakan',
             self::STATUS_PROCESSING => 'Diproses',
             self::STATUS_READY_OR_SHIPPED => 'Siap Diambil/Dikirim',
             self::STATUS_COMPLETED => 'Selesai',
@@ -114,7 +137,7 @@ class Order extends Model
         return match ($this->status) {
             self::STATUS_WAITING_FILE => 'bg-magenta-tint text-magenta-deep border-magenta',
             self::STATUS_WAITING_PAYMENT => 'bg-paper text-ink border-stone-400',
-            self::STATUS_PAID, self::STATUS_PROCESSING => 'bg-white text-ink border-ink',
+            self::STATUS_PAID, self::STATUS_QUEUED, self::STATUS_PROCESSING => 'bg-white text-ink border-ink',
             self::STATUS_READY_OR_SHIPPED => 'bg-ink text-white border-ink',
             self::STATUS_COMPLETED => 'bg-stone-100 text-stone-700 border-stone-300',
             self::STATUS_CANCELLED => 'bg-white text-stone-600 border-stone-300',
@@ -125,7 +148,7 @@ class Order extends Model
     public function stepperNumber(): int
     {
         return match ($this->status) {
-            self::STATUS_PROCESSING, self::STATUS_READY_OR_SHIPPED => 4,
+            self::STATUS_QUEUED, self::STATUS_PROCESSING, self::STATUS_READY_OR_SHIPPED => 4,
             self::STATUS_COMPLETED => 5,
             default => 3,
         };
@@ -138,6 +161,7 @@ class Order extends Model
     {
         return [
             self::PAYMENT_UNPAID => 'Belum Dibayar',
+            self::PAYMENT_PARTIAL => 'DP Dibayar',
             self::PAYMENT_PAID => 'Lunas',
             self::PAYMENT_FAILED => 'Gagal',
             self::PAYMENT_EXPIRED => 'Kedaluwarsa',
@@ -153,6 +177,7 @@ class Order extends Model
     {
         return match ($this->payment_status) {
             self::PAYMENT_PAID => 'bg-ink text-white border-ink',
+            self::PAYMENT_PARTIAL => 'bg-white text-ink border-ink',
             self::PAYMENT_FAILED => 'bg-magenta-tint text-magenta-deep border-magenta',
             self::PAYMENT_EXPIRED => 'bg-stone-100 text-stone-700 border-stone-300',
             default => 'bg-paper text-ink border-stone-400',
@@ -166,6 +191,10 @@ class Order extends Model
         }
 
         $normalized = strtolower(trim($paymentType));
+        if ($normalized === 'cash') {
+            return 'Tunai';
+        }
+
         if (in_array($normalized, ['qris', 'qr_code', 'qr_code:qris', 'qris:qris'], true)) {
             return 'QRIS';
         }
@@ -204,8 +233,71 @@ class Order extends Model
 
     public function canBePaid(): bool
     {
-        return in_array($this->payment_status, [self::PAYMENT_UNPAID, self::PAYMENT_FAILED], true)
-            && ! in_array($this->status, [self::STATUS_CANCELLED, self::STATUS_COMPLETED], true);
+        return in_array($this->payment_status, [self::PAYMENT_UNPAID, self::PAYMENT_FAILED, self::PAYMENT_PARTIAL], true)
+            && ! in_array($this->status, [self::STATUS_CANCELLED, self::STATUS_COMPLETED], true)
+            && $this->remainingAmount() > 0;
+    }
+
+    public static function downPaymentFor(int $total): int
+    {
+        return (int) ceil($total * self::DOWN_PAYMENT_PERCENT / 100);
+    }
+
+    public function isCashPayment(): bool
+    {
+        return $this->payment_method === self::PAYMENT_METHOD_CASH;
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return $this->isCashPayment() ? 'Tunai di toko' : 'Online (Xendit)';
+    }
+
+    public function requiresDownPayment(): bool
+    {
+        return (int) $this->down_payment_amount > 0;
+    }
+
+    public function isDownPaymentSettled(): bool
+    {
+        return ! $this->requiresDownPayment() || (int) $this->amount_paid >= (int) $this->down_payment_amount;
+    }
+
+    public function remainingAmount(): int
+    {
+        return max(0, (int) $this->total_amount - (int) $this->amount_paid);
+    }
+
+    /**
+     * Nominal yang ditagih pada pembayaran berikutnya: DP dulu kalau wajib DP, lalu sisanya.
+     */
+    public function nextPaymentAmount(): int
+    {
+        return $this->isDownPaymentSettled()
+            ? $this->remainingAmount()
+            : (int) $this->down_payment_amount - (int) $this->amount_paid;
+    }
+
+    /**
+     * Pesanan boleh mulai dikerjakan: lunas, atau DP sudah masuk, atau bayar tunai saat ambil tanpa DP.
+     */
+    public function canEnterQueue(): bool
+    {
+        if ($this->requiresDownPayment()) {
+            return $this->isDownPaymentSettled();
+        }
+
+        return $this->isCashPayment() || $this->isPaid();
+    }
+
+    /**
+     * Waktu masuk antrean kerja (WIB). Pesanan lunas lama tanpa queued_at memakai waktu bayar.
+     */
+    public function queuedAtLocal(): ?CarbonImmutable
+    {
+        $queuedAt = $this->queued_at ?? ($this->isPaid() ? ($this->paid_at ?? $this->created_at) : null);
+
+        return $queuedAt === null ? null : CarbonImmutable::instance($queuedAt)->setTimezone(self::TIMEZONE);
     }
 
     public function isPaid(): bool
@@ -241,15 +333,16 @@ class Order extends Model
     }
 
     /**
-     * Perkiraan selesai = tanggal bayar (WIB) + lama pengerjaan terpanjang.
+     * Perkiraan selesai = tanggal masuk antrean (WIB) + lama pengerjaan terpanjang.
+     * Masuk antrean = saat lunas, saat DP masuk, atau saat pesan untuk bayar tunai tanpa DP.
      * Dipakai bersama oleh antrean admin dan halaman pesanan pelanggan.
      */
     public function estimatedCompletionDate(): ?CarbonImmutable
     {
-        $paidAt = $this->paidAtLocal();
-        $leadDays = $paidAt ? $this->leadTimeDays() : null;
+        $queuedAt = $this->queuedAtLocal();
+        $leadDays = $queuedAt ? $this->leadTimeDays() : null;
 
-        return $leadDays === null ? null : $paidAt->startOfDay()->addDays($leadDays);
+        return $leadDays === null ? null : $queuedAt->startOfDay()->addDays($leadDays);
     }
 
     /**
@@ -272,7 +365,8 @@ class Order extends Model
             $this->status === self::STATUS_CANCELLED => 'Pesanan dibatalkan',
             $this->status === self::STATUS_COMPLETED => 'Pesanan sudah selesai',
             $this->status === self::STATUS_READY_OR_SHIPPED => $this->isPickup() ? 'Sudah siap diambil' : 'Sudah siap dikirim',
-            ! $this->isPaid() => 'Dihitung setelah pembayaran',
+            $this->queuedAtLocal() === null && $this->requiresDownPayment() => 'Dihitung setelah DP dibayar',
+            $this->queuedAtLocal() === null => 'Dihitung setelah pembayaran',
             $this->estimatedCompletionDate() === null => 'Tanyakan ke toko lewat WhatsApp',
             $this->leadTimeDays() === 0 => 'Bisa ditunggu',
             default => $this->estimatedCompletionDate()->translatedFormat('l, j F Y'),

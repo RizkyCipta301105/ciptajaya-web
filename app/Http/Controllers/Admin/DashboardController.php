@@ -18,12 +18,13 @@ class DashboardController extends Controller
 
         $ordersTodayCount = Order::whereBetween('created_at', [$todayStartUtc, $todayEndUtc])->count();
 
-        $revenueToday = (int) Order::whereIn('status', Order::PAID_AND_ABOVE_STATUSES)
-            ->whereBetween('created_at', [$todayStartUtc, $todayEndUtc])
+        // Pendapatan = pesanan lunas menurut waktu lunas, sama dengan laporan.
+        $revenueToday = (int) Order::where('payment_status', Order::PAYMENT_PAID)
+            ->whereRaw('COALESCE(paid_at, created_at) BETWEEN ? AND ?', [$todayStartUtc, $todayEndUtc])
             ->sum('total_amount');
 
-        $revenueMonth = (int) Order::whereIn('status', Order::PAID_AND_ABOVE_STATUSES)
-            ->whereBetween('created_at', [$monthStartUtc, $monthEndUtc])
+        $revenueMonth = (int) Order::where('payment_status', Order::PAYMENT_PAID)
+            ->whereRaw('COALESCE(paid_at, created_at) BETWEEN ? AND ?', [$monthStartUtc, $monthEndUtc])
             ->sum('total_amount');
 
         $rawCounts = Order::query()

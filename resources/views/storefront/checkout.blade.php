@@ -18,9 +18,9 @@
         <h1 class="mb-5 text-xl font-extrabold text-stone-900 sm:text-2xl">Checkout Pesanan</h1>
 
         @if ($errors->any())
-            <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
-                <p class="font-bold">Periksa kembali data checkout Anda:</p>
-                <ul class="mt-1 list-disc pl-4">
+            <div role="alert" class="mb-5 rounded-xl border border-magenta bg-magenta-tint p-4 text-sm text-magenta-deep">
+                <p class="font-bold">Pesanan belum dibuat. Periksa lagi:</p>
+                <ul class="mt-1 list-disc pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -28,131 +28,130 @@
             </div>
         @endif
 
+        @php
+            $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');
+            $selectedPayment = old('payment_method');
+            $singleBranch = $branches->count() === 1 ? $branches->first() : null;
+        @endphp
+
         <form
             method="POST"
             action="{{ route('checkout.store') }}"
-            x-data="{ deliveryMethod: @js(old('delivery_method', 'pickup')) }"
+            x-data="{ paymentMethod: @js($selectedPayment), loading: false }"
+            x-on:submit="loading = true"
+            x-on:pageshow.window="loading = false"
             class="grid gap-6 lg:grid-cols-12"
         >
             @csrf
 
             <div class="space-y-6 lg:col-span-7">
-                {{-- 1. Metode Pengambilan / Pengiriman --}}
-                <fieldset class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-                    <legend class="px-1 text-base font-extrabold text-stone-900">1. Metode Pengambilan / Pengiriman</legend>
+                {{-- 1. Tempat pengambilan --}}
+                <section aria-labelledby="pickup-heading" class="rounded-2xl border border-stone-200 bg-white p-5">
+                    <h2 id="pickup-heading" class="text-base font-extrabold text-stone-900">1. Ambil di toko</h2>
+                    <p class="mt-1 text-sm text-stone-600">Toko tidak melayani antar. Pesanan diambil langsung di toko, tanpa ongkos kirim.</p>
+
+                    @if ($singleBranch)
+                        <input type="hidden" name="branch_id" value="{{ $singleBranch->id }}">
+                        <div class="mt-3 rounded-xl border border-stone-300 bg-paper p-3.5 text-sm">
+                            <p class="font-bold text-stone-900">{{ $singleBranch->name }}</p>
+                            <p class="mt-0.5 text-stone-700">{{ $singleBranch->address }}</p>
+                            @if ($singleBranch->operational_hours)
+                                <p class="mt-0.5 text-xs text-stone-600">{{ $singleBranch->operational_hours }}</p>
+                            @endif
+                        </div>
+                    @else
+                        <fieldset class="mt-3 space-y-2.5">
+                            <legend class="sr-only">Pilih tempat pengambilan</legend>
+                            @foreach ($branches as $branch)
+                                <label for="branch-{{ $branch->id }}" class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-stone-400 p-3.5 text-sm hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-paper">
+                                    <input id="branch-{{ $branch->id }}" type="radio" name="branch_id" value="{{ $branch->id }}" @checked((int) old('branch_id', $branches->first()?->id) === $branch->id) class="mt-1 h-4 w-4 accent-ink">
+                                    <span>
+                                        <span class="block font-bold text-stone-900">{{ $branch->name }}</span>
+                                        <span class="mt-0.5 block text-stone-700">{{ $branch->address }}</span>
+                                        <span class="mt-0.5 block text-xs text-stone-600">{{ $branch->operational_hours }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </fieldset>
+                    @endif
+                </section>
+
+                {{-- 2. Cara bayar --}}
+                <fieldset class="rounded-2xl border border-stone-200 bg-white p-5" @error('payment_method') aria-describedby="payment_method-error" @enderror>
+                    <legend class="px-1 text-base font-extrabold text-stone-900">2. Cara bayar</legend>
+
+                    @if ($downPayment)
+                        <p class="mt-2 rounded-xl border border-ink bg-paper p-3.5 text-sm text-ink">
+                            Pesanan ini berisi produk yang dikerjakan bersama mitra percetakan, jadi perlu
+                            <strong>DP {{ \App\Models\Order::DOWN_PAYMENT_PERCENT }}% sebesar <span class="tabular">{{ $rupiah($downPayment) }}</span></strong>.
+                            Pesanan mulai dikerjakan setelah DP masuk. Sisanya, <span class="tabular">{{ $rupiah((int) $cart['subtotal'] - $downPayment) }}</span>, dibayar saat mengambil.
+                        </p>
+                    @endif
 
                     <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                        <label
-                            for="delivery-pickup"
-                            :class="deliveryMethod === 'pickup' ? 'border-ink bg-paper ring-1 ring-ink' : 'border-stone-200 bg-white'"
-                            class="flex items-start gap-2.5 rounded-xl border p-3.5 text-xs cursor-pointer"
-                        >
-                            <input id="delivery-pickup" type="radio" name="delivery_method" value="pickup" x-model="deliveryMethod" class="mt-0.5">
-                            <div>
-                                <span class="block text-sm font-bold text-stone-900">Ambil di toko</span>
-                                <span class="mt-0.5 block text-stone-600">Gratis ongkir. Ambil langsung di toko.</span>
-                            </div>
+                        <label for="pay-cash" class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm" :class="paymentMethod === 'cash' ? 'border-ink bg-paper ring-1 ring-ink' : 'border-stone-400 bg-white'">
+                            <input id="pay-cash" type="radio" name="payment_method" value="cash" x-model="paymentMethod" required class="mt-1 h-4 w-4 accent-ink">
+                            <span>
+                                <span class="block font-bold text-stone-900">Tunai di toko</span>
+                                <span class="mt-0.5 block text-stone-600">
+                                    @if ($downPayment)
+                                        Bayar DP tunai di toko dulu, sisanya saat mengambil.
+                                    @else
+                                        Pesanan langsung masuk antrean. Bayar saat mengambil.
+                                    @endif
+                                </span>
+                            </span>
                         </label>
 
-                        <label
-                            for="delivery-shipping"
-                            :class="deliveryMethod === 'delivery' ? 'border-ink bg-paper ring-1 ring-ink' : 'border-stone-200 bg-white'"
-                            class="flex items-start gap-2.5 rounded-xl border p-3.5 text-xs cursor-pointer"
-                        >
-                            <input id="delivery-shipping" type="radio" name="delivery_method" value="delivery" x-model="deliveryMethod" class="mt-0.5">
-                            <div>
-                                <span class="block text-sm font-bold text-stone-900">Kirim ke Alamat</span>
-                                <span class="mt-0.5 block text-stone-600">Kurir lokal/ekspedisi. Ongkir dikonfirmasi via WhatsApp.</span>
-                            </div>
+                        <label for="pay-online" class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm" :class="paymentMethod === 'online' ? 'border-ink bg-paper ring-1 ring-ink' : 'border-stone-400 bg-white'">
+                            <input id="pay-online" type="radio" name="payment_method" value="online" x-model="paymentMethod" required class="mt-1 h-4 w-4 accent-ink">
+                            <span>
+                                <span class="block font-bold text-stone-900">Online</span>
+                                <span class="mt-0.5 block text-stone-600">
+                                    QRIS, virtual account, atau e-wallet lewat Xendit.
+                                    {{ $downPayment ? 'Bisa bayar DP dulu.' : 'Pesanan dikerjakan setelah lunas.' }}
+                                </span>
+                            </span>
                         </label>
                     </div>
 
-                    {{-- Pilihan Cabang saat Pickup --}}
-                    <div x-show="deliveryMethod === 'pickup'" class="mt-4 space-y-2.5 border-t border-stone-100 pt-4">
-                        <p class="text-xs font-bold text-stone-700">Tempat pengambilan</p>
-                        @foreach ($branches as $index => $branch)
-                            <label
-                                for="branch-{{ $branch->id }}"
-                                class="flex items-start gap-2.5 rounded-xl border border-stone-200 p-3 text-xs hover:border-ink cursor-pointer"
-                            >
-                                <input
-                                    id="branch-{{ $branch->id }}"
-                                    type="radio"
-                                    name="branch_id"
-                                    value="{{ $branch->id }}"
-                                    @checked((int) old('branch_id', $branches->first()?->id) === $branch->id)
-                                    class="mt-0.5"
-                                >
-                                <div>
-                                    <span class="block text-sm font-bold text-stone-900">{{ $branch->name }}</span>
-                                    <span class="mt-0.5 block text-stone-600">{{ $branch->address }}</span>
-                                    <span class="mt-0.5 block text-xs text-stone-500">{{ $branch->operational_hours }}</span>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-
-                    {{-- Info Ongkir saat Delivery --}}
-                    <div x-show="deliveryMethod === 'delivery'" style="display: none;" class="mt-4 rounded-xl border border-stone-300 bg-paper p-3.5 text-xs text-ink">
-                        <strong>Catatan Ongkos Kirim:</strong> Ongkir belum dihitung otomatis. <strong>Ongkir dikonfirmasi via WhatsApp</strong> oleh toko setelah melihat ukuran dan berat pesanan.
-                    </div>
+                    @error('payment_method')
+                        <p id="payment_method-error" class="mt-2 text-sm font-semibold text-magenta-deep">{{ $message }}</p>
+                    @enderror
                 </fieldset>
 
-                {{-- 2. Data Penerima & Alamat --}}
-                <fieldset class="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-                    <legend class="px-1 text-base font-extrabold text-stone-900">2. Data Penerima</legend>
+                {{-- 3. Data pemesan --}}
+                <fieldset class="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
+                    <legend class="px-1 text-base font-extrabold text-stone-900">3. Data pemesan</legend>
 
                     <div>
-                        <label for="recipient_name" class="block text-xs font-bold text-stone-700">Nama Penerima <span aria-hidden="true" class="text-magenta">*</span></label>
+                        <label for="recipient_name" class="block text-sm font-bold text-stone-800">Nama <span aria-hidden="true" class="text-magenta-deep">*</span></label>
                         <input
-                            id="recipient_name"
-                            type="text"
-                            name="recipient_name"
+                            id="recipient_name" type="text" name="recipient_name" required autocomplete="name" enterkeyhint="next"
                             value="{{ old('recipient_name', $user->name) }}"
-                            autocomplete="name"
-                            enterkeyhint="next"
-                            required
-                            class="mt-1 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-ink"
+                            @error('recipient_name') aria-invalid="true" @enderror
+                            class="mt-1 h-11 w-full rounded-lg border border-stone-500 px-3.5 text-sm text-stone-900 focus:border-ink"
                         >
                     </div>
 
                     <div>
-                        <label for="recipient_phone" class="block text-xs font-bold text-stone-700">Nomor HP / WhatsApp <span aria-hidden="true" class="text-magenta">*</span></label>
+                        <label for="recipient_phone" class="block text-sm font-bold text-stone-800">Nomor HP / WhatsApp <span aria-hidden="true" class="text-magenta-deep">*</span></label>
                         <input
-                            id="recipient_phone"
-                            type="tel"
-                            name="recipient_phone"
-                            value="{{ old('recipient_phone') }}"
-                            autocomplete="tel"
-                            inputmode="tel"
-                            enterkeyhint="next"
-                            required
-                            placeholder="081234567890"
-                            class="mt-1 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-ink"
+                            id="recipient_phone" type="tel" name="recipient_phone" required autocomplete="tel" inputmode="tel" enterkeyhint="next"
+                            value="{{ old('recipient_phone') }}" placeholder="081234567890"
+                            aria-describedby="recipient_phone-hint"
+                            @error('recipient_phone') aria-invalid="true" @enderror
+                            class="mt-1 h-11 w-full rounded-lg border border-stone-500 px-3.5 text-sm text-stone-900 focus:border-ink"
                         >
-                    </div>
-
-                    <div x-show="deliveryMethod === 'delivery'" style="display: none;">
-                        <label for="shipping_address" class="block text-xs font-bold text-stone-700">Alamat Pengiriman Lengkap <span aria-hidden="true" class="text-magenta">*</span></label>
-                        <textarea
-                            id="shipping_address"
-                            name="shipping_address"
-                            rows="3"
-                            autocomplete="street-address"
-                            :required="deliveryMethod === 'delivery'"
-                            placeholder="Jalan, nomor rumah/gedung, RT/RW, kelurahan, kecamatan, kota, dan kode pos..."
-                            class="mt-1 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-ink"
-                        >{{ old('shipping_address') }}</textarea>
+                        <p id="recipient_phone-hint" class="mt-1 text-xs text-stone-600">Toko menghubungi nomor ini kalau pesanan sudah siap diambil.</p>
                     </div>
 
                     <div>
-                        <label for="customer_notes" class="block text-xs font-bold text-stone-700">Catatan Tambahan Pesanan (Opsional)</label>
+                        <label for="customer_notes" class="block text-sm font-bold text-stone-800">Catatan (opsional)</label>
                         <textarea
-                            id="customer_notes"
-                            name="customer_notes"
-                            rows="2"
-                            placeholder="Contoh: jam pengambilan sore, atau patokan alamat pengiriman..."
-                            class="mt-1 w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-ink"
+                            id="customer_notes" name="customer_notes" rows="2" maxlength="500"
+                            placeholder="Contoh: diambil sore setelah jam kerja"
+                            class="mt-1 w-full rounded-lg border border-stone-500 px-3.5 py-2.5 text-sm text-stone-900 focus:border-ink"
                         >{{ old('customer_notes') }}</textarea>
                     </div>
                 </fieldset>
@@ -160,7 +159,7 @@
 
             {{-- Right Column: Ringkasan Pesanan --}}
             <aside class="lg:col-span-5">
-                <div class="sticky top-20 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+                <div class="sticky top-20 rounded-2xl border border-stone-200 bg-white p-5">
                     <h2 class="text-base font-extrabold text-stone-900">Ringkasan Pesanan ({{ $cart['item_count'] }} Item)</h2>
 
                     <ul class="mt-4 divide-y divide-stone-100">
@@ -173,7 +172,7 @@
                                             {{ $item['variant_name'] }}
                                             &bull; {{ $item['qty'] }} {{ $item['pricing_type'] === 'meteran' ? 'pcs (' . number_format($item['area'], 2) . ' m²/pcs)' : $item['unit_label'] }}
                                         </p>
-                                        <p class="mt-0.5 {{ $item['design_file_name'] ? 'text-emerald-700' : 'text-amber-700' }}">
+                                        <p class="mt-0.5 {{ $item['design_file_name'] ? 'text-stone-700' : 'font-semibold text-magenta-deep' }}">
                                             {{ $item['design_file_name'] ? 'File: ' . $item['design_file_name'] : 'File menyusul (Menunggu File)' }}
                                         </p>
                                     </div>
@@ -184,30 +183,31 @@
                     </ul>
 
                     <dl class="mt-3 space-y-2 border-t border-stone-200 pt-3 text-sm">
-                        <div class="flex items-center justify-between text-stone-600">
-                            <dt>Subtotal Cetak</dt>
-                            <dd class="font-semibold text-stone-900">Rp {{ number_format($cart['subtotal'], 0, ',', '.') }}</dd>
-                        </div>
-                        <div class="flex items-center justify-between text-stone-600">
-                            <dt>Ongkos Kirim</dt>
-                            <dd class="text-xs font-bold text-ink" x-text="deliveryMethod === 'pickup' ? 'Gratis (ambil di toko)' : 'Ongkir dikonfirmasi via WhatsApp'"></dd>
-                        </div>
                         <div class="flex items-center justify-between border-t border-stone-100 pt-3">
-                            <dt class="font-extrabold text-stone-900">Total Tagihan Awal</dt>
-                            <dd class="text-xl font-extrabold text-ink">
-                                Rp {{ number_format($cart['subtotal'], 0, ',', '.') }}
-                            </dd>
+                            <dt class="font-extrabold text-stone-900">Total</dt>
+                            <dd class="tabular text-xl font-extrabold text-ink">{{ $rupiah((int) $cart['subtotal']) }}</dd>
                         </div>
+                        @if ($downPayment)
+                            <div class="flex items-center justify-between text-stone-700">
+                                <dt>DP {{ \App\Models\Order::DOWN_PAYMENT_PERCENT }}% sebelum dikerjakan</dt>
+                                <dd class="tabular font-bold text-ink">{{ $rupiah($downPayment) }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between text-stone-700">
+                                <dt>Sisa saat mengambil</dt>
+                                <dd class="tabular font-bold text-ink">{{ $rupiah((int) $cart['subtotal'] - $downPayment) }}</dd>
+                            </div>
+                        @endif
                     </dl>
 
                     @if ($cart['has_missing_files'])
-                        <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                            Status pesanan akan menjadi <strong>Menunggu File</strong> karena ada item yang belum mengunggah file desain.
+                        <p class="mt-3 rounded-xl border border-stone-400 bg-paper p-3 text-sm text-ink">
+                            Ada item yang belum punya file desain. Pesanan berstatus <strong>Menunggu File</strong> sampai filenya diunggah di halaman pesanan.
                         </p>
                     @endif
 
-                    <button type="submit" class="mt-5 w-full rounded-xl bg-magenta px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-magenta-deep cursor-pointer">
-                        Buat Pesanan Sekarang
+                    <button type="submit" x-bind:disabled="loading" x-bind:aria-busy="loading" class="mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl bg-magenta px-4 text-sm font-bold text-white hover:bg-magenta-deep disabled:opacity-70 cursor-pointer">
+                        <span x-show="! loading">Buat pesanan</span>
+                        <span x-show="loading" x-cloak>Membuat pesanan...</span>
                     </button>
                 </div>
             </aside>

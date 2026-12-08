@@ -149,7 +149,7 @@ class CartAndCheckoutTest extends TestCase
         $product = Product::where('slug', 'stiker-a3-bontak-vinyl-transparan')->firstOrFail();
         $branch = Branch::firstOrFail();
 
-        // Scenario A: item without design file -> status becomes menunggu_file (delivery)
+        // Scenario A: item without design file -> status becomes menunggu_file
         $this->actingAs($verified)->post('/cart', [
             'product_id' => $product->id,
             'qty' => 10,
@@ -157,10 +157,10 @@ class CartAndCheckoutTest extends TestCase
         ]);
 
         $deliveryOrderRes = $this->actingAs($verified)->post('/checkout', [
-            'delivery_method' => Order::DELIVERY_SHIPPING,
+            'branch_id' => Branch::firstOrFail()->id,
+            'payment_method' => Order::PAYMENT_METHOD_ONLINE,
             'recipient_name' => 'Budi Santoso',
             'recipient_phone' => '081234567890',
-            'shipping_address' => 'Jl. Raya Darmo No. 123, Surabaya',
             'customer_notes' => 'Kirim sore hari',
         ]);
 
@@ -168,17 +168,20 @@ class CartAndCheckoutTest extends TestCase
         $deliveryOrderRes->assertRedirect(route('orders.show', $waitingFileOrder));
         $this->assertStringStartsWith('PS-', $waitingFileOrder->order_number);
         $this->assertSame(Order::STATUS_WAITING_FILE, $waitingFileOrder->status);
-        $this->assertNull($waitingFileOrder->shipping_cost);
+        $this->assertSame(0, $waitingFileOrder->shipping_cost);
+        $this->assertSame(Order::DELIVERY_PICKUP, $waitingFileOrder->delivery_method);
         $this->assertSame(48000, $waitingFileOrder->total_amount);
+        // Stiker dikerjakan mitra: wajib DP 50%.
+        $this->assertSame(24000, $waitingFileOrder->down_payment_amount);
         $this->assertSame(0, CartItem::whereHas('cart', fn ($q) => $q->where('user_id', $verified->id))->count());
 
         $this->actingAs($verified)->get(route('orders.show', $waitingFileOrder))
             ->assertOk()
-            ->assertSee('ongkir dikonfirmasi via WhatsApp')
-            ->assertSee('Bayar Sekarang')
+            ->assertSee('Bayar DP online')
+            ->assertSee('Rp 24.000')
             ->assertSee('Belum Dibayar');
 
-        // Scenario B: item with design file -> status becomes menunggu_pembayaran (pickup)
+        // Scenario B: item with design file, bayar online -> status menunggu_pembayaran
         $pdf = UploadedFile::fake()->create('siap-cetak.pdf', 300, 'application/pdf');
         $this->actingAs($verified)->post('/cart', [
             'product_id' => $product->id,
@@ -188,7 +191,7 @@ class CartAndCheckoutTest extends TestCase
         ]);
 
         $this->actingAs($verified)->post('/checkout', [
-            'delivery_method' => Order::DELIVERY_PICKUP,
+            'payment_method' => Order::PAYMENT_METHOD_ONLINE,
             'branch_id' => $branch->id,
             'recipient_name' => 'Budi Santoso',
             'recipient_phone' => '081234567890',

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Branch;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -29,39 +30,46 @@ class CheckoutService
                 ]);
             }
 
-            $deliveryMethod = (string) $data['delivery_method'];
-            $branch = null;
-            $branchSnapshot = null;
+            // Toko tidak mengantar: semua pesanan diambil di toko.
+            $branch = Branch::active()->findOrFail((int) $data['branch_id']);
+            $branchSnapshot = "{$branch->name} ({$branch->address})";
 
-            if ($deliveryMethod === Order::DELIVERY_PICKUP) {
-                $branch = Branch::active()->findOrFail((int) $data['branch_id']);
-                $branchSnapshot = "{$branch->name} ({$branch->address})";
-            }
+            $paymentMethod = (string) $data['payment_method'];
+            $downPayment = $this->requiresDownPayment($cart['items'])
+                ? Order::downPaymentFor((int) $cart['subtotal'])
+                : null;
+
+            // Bayar tunai tanpa DP langsung masuk antrean; selain itu menunggu DP atau pelunasan.
+            $queuedNow = $paymentMethod === Order::PAYMENT_METHOD_CASH && $downPayment === null;
 
             $orderNumber = $this->generateUniqueOrderNumber();
-            $status = $cart['has_missing_files']
-                ? Order::STATUS_WAITING_FILE
-                : Order::STATUS_WAITING_PAYMENT;
+            $status = match (true) {
+                $cart['has_missing_files'] => Order::STATUS_WAITING_FILE,
+                $queuedNow => Order::STATUS_QUEUED,
+                default => Order::STATUS_WAITING_PAYMENT,
+            };
 
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_number' => $orderNumber,
                 'status' => $status,
-                'delivery_method' => $deliveryMethod,
-                'branch_id' => $branch?->id,
+                'delivery_method' => Order::DELIVERY_PICKUP,
+                'branch_id' => $branch->id,
                 'branch_snapshot' => $branchSnapshot,
                 'recipient_name' => trim((string) $data['recipient_name']),
                 'recipient_phone' => trim((string) $data['recipient_phone']),
-                'shipping_address' => $deliveryMethod === Order::DELIVERY_SHIPPING
-                    ? trim((string) $data['shipping_address'])
-                    : null,
+                'shipping_address' => null,
                 'customer_notes' => isset($data['customer_notes']) && trim((string) $data['customer_notes']) !== ''
                     ? trim((string) $data['customer_notes'])
                     : null,
                 'subtotal_amount' => $cart['subtotal'],
-                'shipping_cost' => $deliveryMethod === Order::DELIVERY_PICKUP ? 0 : null,
+                'shipping_cost' => 0,
                 'total_amount' => $cart['subtotal'],
-                'payment_status' => 'unpaid',
+                'down_payment_amount' => $downPayment,
+                'amount_paid' => 0,
+                'payment_status' => Order::PAYMENT_UNPAID,
+                'payment_method' => $paymentMethod,
+                'queued_at' => $queuedNow ? now() : null,
             ]);
 
             foreach ($cart['items'] as $item) {
@@ -94,6 +102,16 @@ class CheckoutService
 
             return $order;
         });
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    public function requiresDownPayment(array $items): bool
+    {
+        $productIds = array_values(array_filter(array_map(fn (array $item) => $item['product_id'] ?? null, $items)));
+
+        return $productIds !== [] && Product::query()->whereKey($productIds)->where('is_partner_made', true)->exists();
     }
 
     private function generateUniqueOrderNumber(): string

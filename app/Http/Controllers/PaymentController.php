@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\PaymentGatewayUnavailableException;
 use App\Services\ReceiptService;
 use App\Services\XenditService;
 use Illuminate\Http\JsonResponse;
@@ -31,10 +32,17 @@ class PaymentController extends Controller
                 'payment_url' => $paymentUrl,
                 'order_number' => $order->order_number,
             ]);
+        } catch (PaymentGatewayUnavailableException $exception) {
+            // Pesan teknisnya untuk log, pelanggan cukup tahu pilihan lainnya.
+            Log::warning($exception->getMessage(), ['order_number' => $order->order_number]);
+
+            return response()->json([
+                'message' => 'Pembayaran online sedang tidak tersedia. Kamu tetap bisa bayar tunai di toko, atau tanyakan ke toko lewat WhatsApp.',
+            ], 503);
         } catch (RuntimeException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
-            ], str_contains($exception->getMessage(), 'belum dikonfigurasi') ? 503 : 502);
+            ], 502);
         } catch (Throwable $exception) {
             Log::error('Gagal membuat invoice Xendit.', [
                 'order_number' => $order->order_number,
@@ -58,6 +66,8 @@ class PaymentController extends Controller
             'payment_status' => $order->payment_status,
             'payment_status_label' => $order->paymentStatusLabel(),
             'is_paid' => $order->payment_status === Order::PAYMENT_PAID,
+            'amount_paid' => (int) $order->amount_paid,
+            'remaining_amount' => $order->remainingAmount(),
         ]);
     }
 
