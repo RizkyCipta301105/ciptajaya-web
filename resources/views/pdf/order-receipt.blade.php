@@ -128,7 +128,7 @@
                 @foreach ($order->payments()->where('status', \App\Models\Order::PAYMENT_PAID)->orderBy('id')->get() as $receiptPayment)
                     {{ $receiptPayment->purposeLabel() }} ({{ $receiptPayment->paymentTypeLabel() }}): Rp {{ number_format($receiptPayment->gross_amount, 0, ',', '.') }}<br>
                 @endforeach
-                Tanggal Bayar: {{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB<br>
+                Tanggal Bayar: {{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB<br>
                 Status Pesanan: {{ $order->statusLabel() }}
             </td>
         </tr>

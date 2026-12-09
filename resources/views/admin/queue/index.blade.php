@@ -77,7 +77,7 @@
                                 @foreach ($order->items as $item)
                                     @php
                                         $detail = $item->pricing_type === Product::PRICING_METERAN
-                                            ? $item->qty.' lembar '.$formatSize($item->length).' × '.$formatSize($item->width).' m'
+                                            ? $item->qty.' pcs, '.$formatSize($item->length).' × '.$formatSize($item->width).' m'
                                             : $item->qty.' '.$item->unit_label;
                                     @endphp
                                     <li>
@@ -111,7 +111,7 @@
                                             @if ($entry['lead_days'] === 0)
                                                 Target selesai {{ $dueDate->isSameDay($today) ? 'hari ini' : $dueDate->translatedFormat('j M Y') }}
                                             @else
-                                                {{ $entry['lead_days'] }} hari setelah bayar
+                                                {{ $entry['lead_days'] }} hari sejak masuk antrean
                                             @endif
                                         </span>
                                         @if ($entry['is_overdue'])

@@ -72,7 +72,7 @@
                                     <span class="block text-xs font-normal text-stone-500">{{ $order->items_count }} item</span>
                                 </th>
                                 <td data-label="Tanggal" class="px-4 py-3.5 text-xs text-stone-600">
-                                    {{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                    {{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                 </td>
                                 <td data-label="Cara Bayar" class="px-4 py-3.5 text-xs text-stone-700">
                                     {{ $order->paymentMethodLabel() }}

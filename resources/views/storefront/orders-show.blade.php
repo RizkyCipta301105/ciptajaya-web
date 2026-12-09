@@ -161,7 +161,7 @@
                     <dl class="mt-4 space-y-2.5 text-xs">
                         <div>
                             <dt class="text-stone-500">Tanggal Pemesanan</dt>
-                            <dd class="font-bold text-stone-900">{{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                            <dd class="font-bold text-stone-900">{{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</dd>
                         </div>
                         @if ($queuePosition)
                             <div>
@@ -225,7 +225,7 @@
                         @if ($order->paid_at)
                             <div>
                                 <dt class="text-stone-500">Tanggal Pembayaran</dt>
-                                <dd class="font-bold text-ink">{{ $order->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                                <dd class="font-bold text-ink">{{ $order->paid_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</dd>
                             </div>
                         @endif
                     </dl>

@@ -83,7 +83,7 @@
                             <span class="block text-stone-500">{{ $order->items_count }} item</span>
                         </td>
                         <td class="px-4 py-3 text-xs text-stone-600">
-                            {{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                            {{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                         </td>
                         <td class="px-4 py-3 whitespace-nowrap font-bold text-ink">
                             Rp {{ number_format($order->total_amount, 0, ',', '.') }}

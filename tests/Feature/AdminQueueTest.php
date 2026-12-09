@@ -136,7 +136,7 @@ class AdminQueueTest extends TestCase
 
         $this->get(route('admin.queue.index'))
             ->assertOk()
-            ->assertSee('Status pesanan PS-A diperbarui menjadi Siap Diambil/Dikirim.')
+            ->assertSee('Status pesanan PS-A diperbarui menjadi Siap Diambil.')
             ->assertSee('Antrean kosong.')
             ->assertViewHas('entries', fn (Collection $entries): bool => $entries->isEmpty());
 

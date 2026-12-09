@@ -66,7 +66,7 @@
                                 <div class="mt-2 rounded-xl border px-3.5 py-3 text-sm {{ $item->isFileApproved() ? 'border-stone-300 bg-white' : 'border-magenta bg-magenta-tint' }}">
                                     @if ($item->isFileApproved())
                                         <p class="font-bold text-ink">File sudah dicek, siap cetak</p>
-                                        <p class="mt-0.5 text-xs text-stone-600">Dicek {{ $item->file_reviewed_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
+                                        <p class="mt-0.5 text-xs text-stone-600">Dicek {{ $item->file_reviewed_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</p>
                                     @else
                                         <p class="font-bold text-magenta-deep">
                                             {{ $item->needsFileRevision() ? 'Menunggu revisi dari pelanggan' : 'File belum dicek' }}
@@ -157,13 +157,13 @@
                     @if ($order->paid_at)
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-stone-500">Waktu Bayar</dt>
-                            <dd class="font-semibold text-stone-800">{{ $order->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                            <dd class="font-semibold text-stone-800">{{ $order->paid_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</dd>
                         </div>
                     @endif
                     @if ($order->receipt_sent_at)
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-stone-500">Receipt Terkirim</dt>
-                            <dd class="font-semibold text-ink">{{ $order->receipt_sent_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</dd>
+                            <dd class="font-semibold text-ink">{{ $order->receipt_sent_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</dd>
                         </div>
                     @endif
                 </dl>
@@ -237,7 +237,7 @@
                                     <p class="mt-0.5 text-stone-600">
                                         {{ $payment->status === \App\Models\Order::PAYMENT_PAID ? 'Diterima' : $payment->statusLabel() }}
                                         @if ($payment->paid_at)
-                                            &bull; {{ $payment->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                            &bull; {{ $payment->paid_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                         @endif
                                         @if ($payment->receiver)
                                             &bull; diterima {{ $payment->receiver->name }}

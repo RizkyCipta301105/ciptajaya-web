@@ -406,7 +406,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)->post(route('admin.orders.items.review', [$order, $item]), ['keputusan' => 'ok'])
             ->assertRedirect(route('admin.orders.show', $order));
 
-        // Update status to Siap Diambil/Dikirim
+        // Update status to Siap Diambil
         $this->actingAs($admin)->patch(route('admin.orders.status', $order), [
             'status' => Order::STATUS_READY_OR_SHIPPED,
         ])->assertRedirect(route('admin.orders.show', $order));
@@ -420,10 +420,10 @@ class AdminPanelTest extends TestCase
         // Status immediately reflected in customer transaction history & detail
         $this->actingAs($customer)->get(route('orders.index'))
             ->assertOk()
-            ->assertSee('Siap Diambil/Dikirim');
+            ->assertSee('Siap Diambil');
         $this->actingAs($customer)->get(route('orders.show', $order))
             ->assertOk()
-            ->assertSee('Siap Diambil/Dikirim');
+            ->assertSee('Siap Diambil');
     }
 
     private function createOrderWithTimestamp(

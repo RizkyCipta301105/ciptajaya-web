@@ -28,7 +28,7 @@
                     </tr>
                     <tr>
                         <td style="color:#6B655F;">Tanggal Bayar</td>
-                        <td>{{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</td>
+                        <td>{{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</td>
                     </tr>
                     <tr>
                         <td style="color:#6B655F;">Metode Pembayaran</td>

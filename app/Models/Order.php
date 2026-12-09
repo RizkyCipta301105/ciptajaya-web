@@ -121,7 +121,7 @@ class Order extends Model
             self::STATUS_PAID => 'Dibayar',
             self::STATUS_QUEUED => 'Menunggu Dikerjakan',
             self::STATUS_PROCESSING => 'Diproses',
-            self::STATUS_READY_OR_SHIPPED => 'Siap Diambil/Dikirim',
+            self::STATUS_READY_OR_SHIPPED => 'Siap Diambil',
             self::STATUS_COMPLETED => 'Selesai',
             self::STATUS_CANCELLED => 'Dibatalkan',
         ];
