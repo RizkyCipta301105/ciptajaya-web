@@ -253,7 +253,7 @@
             </div>
 
             <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
-                <h2 class="text-sm font-extrabold text-stone-900">Data Customer &amp; Pengiriman</h2>
+                <h2 class="text-sm font-extrabold text-stone-900">Data pelanggan dan pengambilan</h2>
 
                 <dl class="mt-3 space-y-2.5 text-xs">
                     <div>
@@ -265,7 +265,7 @@
                         <dd class="font-bold text-stone-900">{{ $order->recipient_name }} &bull; {{ $order->recipient_phone }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">Metode Pengiriman</dt>
+                        <dt class="text-stone-500">Pengambilan</dt>
                         <dd class="font-bold text-stone-900">{{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke Alamat' }}</dd>
                         <dd class="mt-0.5 text-stone-600">{{ $order->isPickup() ? $order->branch_snapshot : $order->shipping_address }}</dd>
                     </div>
@@ -286,9 +286,9 @@
                         href="{{ $whatsappUrl }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="mt-4 flex w-full items-center justify-center rounded-xl bg-whatsapp min-h-11 px-4 text-xs font-bold text-white shadow-xs hover:brightness-95"
+                        class="mt-4 flex w-full items-center justify-center rounded-xl border border-ink bg-white min-h-11 px-4 text-sm font-bold text-ink hover:bg-ink hover:text-white"
                     >
-                        Hubungi via WhatsApp
+                        Hubungi pelanggan lewat WhatsApp
                     </a>
                 @endif
             </div>

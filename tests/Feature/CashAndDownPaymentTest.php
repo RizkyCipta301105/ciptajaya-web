@@ -310,7 +310,10 @@ class CashAndDownPaymentTest extends TestCase
             ->assertOk()
             ->assertSee('Terima pembayaran tunai')
             ->assertSee('Terima DP')
-            ->assertSee('Terima lunas');
+            ->assertSee('Terima lunas')
+            ->assertSee('Data pelanggan dan pengambilan')
+            ->assertDontSee('bg-whatsapp', false)
+            ->assertDontSee('Pengiriman');
 
         $this->actingAs($this->admin)->post(route('admin.orders.cash', $order), ['jenis' => 'dp']);
 

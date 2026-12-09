@@ -202,7 +202,7 @@
                     </table>
                 </div>
 
-                <p class="mt-3 text-xs text-stone-600">Diurutkan dari omzet terbesar. Omzet layanan belum termasuk ongkos kirim.</p>
+                <p class="mt-3 text-xs text-stone-600">Diurutkan dari omzet terbesar.</p>
             </section>
         </div>
     @endif

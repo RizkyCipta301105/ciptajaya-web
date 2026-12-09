@@ -97,7 +97,7 @@ class OrderEstimateTest extends TestCase
         $this->get(route('orders.show', $paid))
             ->assertOk()
             ->assertSee('Jumat, 11 Desember 2026')
-            ->assertSee('3 hari setelah pembayaran.')
+            ->assertSee('3 hari pengerjaan sejak pesanan masuk antrean, 8 Desember 2026.')
             ->assertDontSee('Pesanan belum siap sesuai perkiraan.');
 
         $this->get(route('orders.show', $late))

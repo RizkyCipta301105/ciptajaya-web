@@ -179,14 +179,15 @@
                             @endphp
                             @if ($isOpen)
                                 <dd class="mt-0.5 text-stone-600">
-                                    @if (! $order->isPaid())
-                                        Perkiraan dihitung dari tanggal bayar ditambah lama pengerjaan produk.
+                                    @php $queuedAt = $order->queuedAtLocal(); @endphp
+                                    @if ($queuedAt === null)
+                                        Perkiraan dihitung dari tanggal {{ $order->requiresDownPayment() ? 'DP masuk' : 'bayar' }} ditambah lama pengerjaan produk.
                                     @elseif ($dueDate === null)
                                         Produk di pesanan ini sudah tidak ada di katalog, jadi lama pengerjaannya belum bisa dihitung.
                                     @elseif ($order->leadTimeDays() === 0)
-                                        Dikerjakan di hari pembayaran, {{ $dueDate->translatedFormat('j F Y') }}.
+                                        Dikerjakan di hari pesanan masuk antrean, {{ $queuedAt->translatedFormat('j F Y') }}.
                                     @else
-                                        {{ $order->leadTimeDays() }} hari setelah pembayaran.
+                                        {{ $order->leadTimeDays() }} hari pengerjaan sejak pesanan masuk antrean, {{ $queuedAt->translatedFormat('j F Y') }}.
                                     @endif
                                 </dd>
                                 @if ($order->status === \App\Models\Order::STATUS_WAITING_FILE)

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PaymentGateway;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -254,7 +255,11 @@ class Order extends Model
 
     public function paymentMethodLabel(): string
     {
-        return $this->isCashPayment() ? 'Tunai di toko' : 'Online (Xendit)';
+        if ($this->isCashPayment()) {
+            return 'Tunai di toko';
+        }
+
+        return PaymentGateway::isSimulation() ? 'Online (simulasi demo)' : 'Online';
     }
 
     public function requiresDownPayment(): bool

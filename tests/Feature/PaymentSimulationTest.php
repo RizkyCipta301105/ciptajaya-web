@@ -152,7 +152,10 @@ class PaymentSimulationTest extends TestCase
             ->get(route('orders.show', $order))
             ->assertOk()
             ->assertSee('Mode demo: pembayaran disimulasikan, tidak ada uang yang ditarik.')
-            ->assertDontSee('Lewat Xendit');
+            ->assertSee('Online (simulasi demo)')
+            ->assertDontSee('Lewat Xendit')
+            ->assertDontSee('Online (Xendit)')
+            ->assertSee('Perkiraan dihitung dari tanggal DP masuk ditambah lama pengerjaan produk.');
     }
 
     /**

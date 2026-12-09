@@ -60,7 +60,7 @@
                 <tr>
                     <th class="px-4 py-3">No. Order</th>
                     <th class="px-4 py-3">Pelanggan</th>
-                    <th class="px-4 py-3">Pengiriman</th>
+                    <th class="px-4 py-3">Cara bayar</th>
                     <th class="px-4 py-3">Tanggal</th>
                     <th class="px-4 py-3">Total</th>
                     <th class="px-4 py-3">Pembayaran</th>
@@ -79,7 +79,7 @@
                             <p class="text-stone-500">{{ $order->recipient_phone }} &bull; {{ $order->user?->email }}</p>
                         </td>
                         <td class="px-4 py-3 text-xs text-stone-700">
-                            {{ $order->isPickup() ? 'Ambil di toko' : 'Kirim ke alamat' }}
+                            {{ $order->paymentMethodLabel() }}
                             <span class="block text-stone-500">{{ $order->items_count }} item</span>
                         </td>
                         <td class="px-4 py-3 text-xs text-stone-600">
