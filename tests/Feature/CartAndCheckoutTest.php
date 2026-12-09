@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -136,6 +137,36 @@ class CartAndCheckoutTest extends TestCase
         $this->assertSame(10, $dbItem->qty);
         $this->assertSame(5000, $dbItem->unit_price);
         $this->assertSame(50000, $dbItem->subtotal);
+    }
+
+    public function test_order_number_uses_wib_date_and_checkout_stepper_marks_checkout_step(): void
+    {
+        // 23.30 UTC tanggal 8 = 06.30 WIB tanggal 9.
+        $this->travelTo(Carbon::parse('2026-12-08 23:30:00', 'UTC'));
+
+        $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
+        $product = Product::where('slug', 'fotokopi')->firstOrFail();
+
+        $this->actingAs($customer)->post('/cart', [
+            'product_id' => $product->id,
+            'qty' => 5,
+            'upload_mode' => 'later',
+        ]);
+
+        $this->actingAs($customer)->get('/checkout')
+            ->assertOk()
+            ->assertSee('Checkout')
+            ->assertDontSee('>Login<', false);
+
+        $this->actingAs($customer)->post('/checkout', [
+            'branch_id' => Branch::firstOrFail()->id,
+            'payment_method' => Order::PAYMENT_METHOD_CASH,
+            'recipient_name' => 'Budi Santoso',
+            'recipient_phone' => '081234567890',
+        ])->assertRedirect();
+
+        $order = Order::where('user_id', $customer->id)->latest('id')->firstOrFail();
+        $this->assertStringStartsWith('PS-20261209-', $order->order_number);
     }
 
     public function test_checkout_does_not_require_verified_email_and_creates_order_with_waiting_file_or_waiting_payment_status(): void

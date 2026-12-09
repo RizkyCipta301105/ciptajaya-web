@@ -116,7 +116,8 @@ class CheckoutService
 
     private function generateUniqueOrderNumber(): string
     {
-        $prefix = 'PS-'.now()->format('Ymd').'-';
+        // Tanggal di nomor pesanan mengikuti WIB, sama dengan tanggal yang tampil ke pelanggan.
+        $prefix = 'PS-'.now(Order::TIMEZONE)->format('Ymd').'-';
 
         do {
             $candidate = $prefix.Str::upper(Str::random(4));

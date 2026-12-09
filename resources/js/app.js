@@ -430,7 +430,9 @@ function initXenditCheckout() {
                     return;
                 }
 
-                if (parsedUrl.protocol !== 'https:') {
+                // Mode simulasi mengarah ke halaman di web ini sendiri, jadi boleh http selama satu origin.
+                const isSameOrigin = parsedUrl.origin === window.location.origin;
+                if (parsedUrl.protocol !== 'https:' && !isSameOrigin) {
                     showError('URL pembayaran Xendit wajib menggunakan HTTPS.');
                     resetButton();
                     return;

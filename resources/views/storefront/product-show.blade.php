@@ -156,7 +156,7 @@
                                 {{ $product->isMeteran() ? 'Kalkulator Meteran' : 'Kalkulator Satuan' }}
                             </span>
                             @if ($product->sold_count > 0)
-                                <span class="text-xs text-stone-600">, dipesan {{ number_format($product->sold_count, 0, ',', '.') }} kali</span>
+                                <span class="text-xs text-stone-600">&middot; dipesan {{ number_format($product->sold_count, 0, ',', '.') }} kali</span>
                             @endif
                         </div>
                         <h1 class="mt-1 text-2xl font-black leading-tight text-ink sm:text-3xl">{{ $product->name }}</h1>

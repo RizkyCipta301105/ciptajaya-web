@@ -3,7 +3,7 @@
 @php
     $steps = [
         1 => 'Keranjang',
-        2 => 'Login',
+        2 => 'Checkout',
         3 => 'Pembayaran',
         4 => 'Proses',
         5 => 'Selesai',
