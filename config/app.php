@@ -16,6 +16,13 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+     * Proxy yang dipercaya (Cloudflare Tunnel, Expose, load balancer), supaya link ikut https
+     * dan alamat publiknya. Kosong = tidak percaya proxy mana pun. "*" = percaya semua,
+     * hanya kalau semua permintaan memang lewat proxy itu.
+     */
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
