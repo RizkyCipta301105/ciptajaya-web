@@ -9,6 +9,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title ?? 'Akun - '.$siteName }}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -18,6 +21,8 @@
         <a href="{{ route('home') }}" class="text-center" aria-label="{{ $siteName }}, ke beranda">
             @if (! empty($siteSettings['site_logo']))
                 <img src="{{ $siteSettings['site_logo'] }}" alt="" width="44" height="44" class="mx-auto mb-2 h-11 w-auto object-contain">
+            @else
+                <x-logo-mark class="mx-auto mb-2 h-14 w-14" />
             @endif
             <span class="block text-3xl font-black tracking-tight [font-stretch:120%]">{{ $siteName }}</span>
             @if (! empty($siteSettings['tagline']))

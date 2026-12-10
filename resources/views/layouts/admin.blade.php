@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Admin Panel') - {{ \App\Models\Setting::getValue('site_name', 'Cipta Jaya Printing') }}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -14,6 +17,7 @@
         {{-- Desktop Sidebar --}}
         <aside class="hidden w-64 shrink-0 flex-col bg-ink text-white lg:flex">
             <div class="flex items-center gap-2.5 border-b border-white/15 px-5 py-4">
+                <x-logo-mark tone="light" class="h-10 w-10 shrink-0" />
                 <div>
                     <p class="text-lg font-black leading-none text-white [font-stretch:120%]">{{ \App\Models\Setting::getValue('site_name', 'Cipta Jaya Printing') }}</p>
                     <p class="mt-1 text-xs text-stone-300">Panel admin toko</p>

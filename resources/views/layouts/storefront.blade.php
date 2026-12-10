@@ -13,6 +13,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', $siteName.' - '.($siteSettings['tagline'] ?? 'Print dan fotokopi'))</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -72,6 +75,8 @@
             <a href="{{ route('home') }}" class="flex min-h-11 shrink-0 items-center gap-2" aria-label="{{ $siteName }}, ke beranda">
                 @if (! empty($siteSettings['site_logo']))
                     <img src="{{ $siteSettings['site_logo'] }}" alt="" width="36" height="36" class="h-9 w-auto object-contain">
+                @else
+                    <x-logo-mark class="h-10 w-10 shrink-0" />
                 @endif
                 <span class="leading-none">
                     <span class="block max-w-[8.5rem] text-base font-black leading-tight tracking-tight text-ink [font-stretch:120%] sm:max-w-none sm:text-xl">{{ $siteName }}</span>
@@ -193,7 +198,10 @@
         <div class="cmyk-bar" aria-hidden="true"></div>
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
             <section aria-labelledby="footer-toko">
-                <h2 id="footer-toko" class="text-2xl font-black text-white [font-stretch:120%]">{{ $siteName }}</h2>
+                <h2 id="footer-toko" class="flex items-center gap-3 text-2xl font-black text-white [font-stretch:120%]">
+                    <x-logo-mark tone="light" class="h-10 w-10 shrink-0" />
+                    <span>{{ $siteName }}</span>
+                </h2>
                 <p class="mt-3 max-w-md text-sm leading-relaxed">
                     {{ $siteSettings['footer_about'] ?? '' }}
                 </p>
