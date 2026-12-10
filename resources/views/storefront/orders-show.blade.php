@@ -109,6 +109,9 @@
                                             <div>
                                                 <p class="text-xs font-bold text-ink">File desain tersimpan</p>
                                                 <p class="text-xs text-stone-700">{{ $item->design_file_name }}</p>
+                                                @if ($item->pdfPageSummary())
+                                                    <p class="text-xs text-stone-700">{{ $item->pdfPageSummary() }}</p>
+                                                @endif
                                             </div>
                                             <a href="{{ route('orders.items.download', [$order, $item]) }}"
                                                class="inline-flex min-h-11 items-center rounded-lg border border-ink bg-white px-3 text-xs font-bold text-ink hover:bg-ink hover:text-white">

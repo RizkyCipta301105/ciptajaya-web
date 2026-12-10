@@ -46,6 +46,7 @@ class SaveProductRequest extends FormRequest
             'is_featured' => ['nullable', 'boolean'],
             'is_partner_made' => ['nullable', 'boolean'],
             'requires_design_file' => ['nullable', 'boolean'],
+            'counts_pdf_pages' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
 
             'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:4096'],

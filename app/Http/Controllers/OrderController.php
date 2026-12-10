@@ -6,6 +6,7 @@ use App\Http\Requests\OrderFilterRequest;
 use App\Http\Requests\UploadOrderDesignRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\PdfPageCounter;
 use App\Services\WorkQueueService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -44,7 +45,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['items.product:id,lead_time_days,requires_design_file', 'branch']);
+        $order->load(['items.product:id,lead_time_days,requires_design_file,counts_pdf_pages', 'branch']);
 
         return view('storefront.orders-show', [
             'order' => $order,
@@ -69,7 +70,7 @@ class OrderController extends Controller
         return Storage::disk('local')->download($item->design_file_path, $downloadName);
     }
 
-    public function uploadDesign(UploadOrderDesignRequest $request, Order $order, OrderItem $item): RedirectResponse
+    public function uploadDesign(UploadOrderDesignRequest $request, Order $order, OrderItem $item, PdfPageCounter $pdfPageCounter): RedirectResponse
     {
         Gate::authorize('uploadFile', $order);
 
@@ -85,6 +86,7 @@ class OrderController extends Controller
 
         $file = $request->file('design_file');
         $oldPath = $item->design_file_path;
+        $pageCount = $pdfPageCounter->countUploadedFile($file);
 
         $storedPath = $file->store("design-files/orders/{$order->order_number}", 'local');
         $safeOriginal = Str::limit(basename($file->getClientOriginalName()), 200, '');
@@ -94,6 +96,7 @@ class OrderController extends Controller
             'design_file_name' => $safeOriginal,
             'design_file_mime' => $file->getClientMimeType(),
             'design_file_size' => (int) $file->getSize(),
+            'design_page_count' => $pageCount,
             // File baru harus dicek ulang oleh toko. Catatan revisi lama tetap disimpan sebagai riwayat sampai dicek.
             'file_review_status' => null,
             'file_reviewed_at' => null,

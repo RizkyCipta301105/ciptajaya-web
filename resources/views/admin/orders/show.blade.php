@@ -50,7 +50,15 @@
 
                             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs">
                                 @if ($item->hasDesignFile())
-                                    <span class="font-semibold text-ink">File Privat: {{ $item->design_file_name }}</span>
+                                    <div class="min-w-0">
+                                        <p class="break-all font-semibold text-ink">File Privat: {{ $item->design_file_name }}</p>
+                                        @if ($item->pdfPageSummary())
+                                            <p class="mt-0.5 text-stone-700">{{ $item->pdfPageSummary() }}</p>
+                                        @endif
+                                        @if ($item->pdfPagesMismatch())
+                                            <p class="mt-0.5 font-semibold text-magenta-deep">Jumlah lembar bukan kelipatan jumlah halaman. Baca catatan pelanggan sebelum cetak.</p>
+                                        @endif
+                                    </div>
                                     <a href="{{ route('admin.orders.items.download', [$order, $item]) }}" class="inline-flex min-h-11 items-center rounded-lg bg-ink px-3 font-bold text-white hover:bg-ink-deep">
                                         Unduh File Desain
                                     </a>

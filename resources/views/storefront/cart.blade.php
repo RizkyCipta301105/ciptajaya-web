@@ -93,6 +93,11 @@
                                             <span class="rounded border border-stone-400 bg-white px-2 py-0.5 font-semibold text-ink">
                                                 File: {{ $item['design_file_name'] }}
                                             </span>
+                                            @if ($item['design_page_count'])
+                                                <span class="rounded bg-stone-100 px-2 py-0.5 font-medium text-stone-700">
+                                                    PDF {{ $item['design_page_count'] }} halaman
+                                                </span>
+                                            @endif
                                         @elseif ($item['requires_design_file'])
                                             <span class="rounded border border-magenta bg-magenta-tint px-2 py-0.5 font-semibold text-magenta-deep">
                                                 Upload nanti / via WhatsApp

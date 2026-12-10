@@ -200,6 +200,10 @@
                         <input type="checkbox" name="requires_design_file" value="1" @checked(old('requires_design_file', $product->requires_design_file ?? true))>
                         Butuh file desain dari pelanggan (matikan untuk barang ATK)
                     </label>
+                    <label class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                        <input type="checkbox" name="counts_pdf_pages" value="1" @checked(old('counts_pdf_pages', $product->counts_pdf_pages))>
+                        Jumlah lembar dihitung dari halaman PDF (untuk print dokumen per lembar)
+                    </label>
                 </div>
             </div>
         </section>

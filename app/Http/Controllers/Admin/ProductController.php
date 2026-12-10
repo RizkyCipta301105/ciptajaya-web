@@ -166,6 +166,7 @@ class ProductController extends Controller
             'is_featured' => $request->boolean('is_featured'),
             'is_partner_made' => $request->boolean('is_partner_made'),
             'requires_design_file' => $request->boolean('requires_design_file'),
+            'counts_pdf_pages' => $request->boolean('counts_pdf_pages'),
             'is_active' => $request->boolean('is_active'),
         ])->save();
 

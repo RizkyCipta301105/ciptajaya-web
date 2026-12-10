@@ -53,6 +53,8 @@ class ProductController extends Controller
         $calculatorConfig = [
             'pricingType' => $product->pricing_type,
             'unitLabel' => $product->unit_label,
+            // Hanya print dokumen per lembar: jumlah lembar diisi dari halaman PDF yang dipilih pelanggan.
+            'countsPdfPages' => $product->counts_pdf_pages && $product->requires_design_file && ! $product->isMeteran(),
             'basePrice' => $product->base_price,
             'minOrder' => max(1, $product->min_order),
             'minWidth' => $product->min_width ?? 0.5,

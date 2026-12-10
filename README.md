@@ -39,6 +39,7 @@ Dari 10 masalah klasik di kajian: 9 selesai, 1 di luar cakupan. Rincian per masa
 **Pelanggan**
 
 - Beranda, katalog (`/katalog`), halaman kategori (`/k/{slug}`), dan detail produk (`/p/{slug}`) dengan kalkulator harga: varian, finishing, harga bertingkat, dan ukuran untuk produk meteran
+- Print dokumen (Print Warna, Print Hitam Putih): pilih file PDF, jumlah halamannya langsung dihitung di browser dan jumlah lembar terisi otomatis (halaman × rangkap). Server menghitung ulang halaman PDF dan menyimpannya supaya admin bisa mencocokkan dengan jumlah lembar yang dipesan
 - Kategori Print & Fotokopi, Banner & Spanduk, Stiker, Kartu Nama & Brosur, dan Alat Tulis (ATK). Barang ATK tidak perlu file desain
 - Keranjang dan checkout. Semua pesanan diambil di toko, tanpa ongkos kirim
 - Pilih cara bayar: **tunai di toko** atau **online**. Produk yang dikerjakan mitra percetakan (spanduk, banner, stiker, kartu nama, ID card, brosur) wajib DP 50% dan baru dikerjakan setelah DP masuk
@@ -180,7 +181,7 @@ Setelah webhook masuk, status bayar jadi **DP Dibayar** atau **Lunas**, dan pesa
 php artisan test
 ```
 
-Status terakhir: 115 test lulus.
+Status terakhir: 122 test lulus.
 
 ## Dokumen
 

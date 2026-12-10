@@ -105,6 +105,7 @@ class CatalogSeeder extends Seeder
                 'name' => 'Print Warna',
                 'slug' => 'print-warna',
                 'sku' => 'PRN-CLR',
+                'counts_pdf_pages' => true,
                 'short_description' => 'Print dokumen atau gambar berwarna, dihitung per lembar.',
                 'description' => 'Kirim file lewat WhatsApp atau unggah saat pesan, lalu ambil di toko. Bisa ditunggu.',
                 'file_guidelines' => 'Kirim file PDF, DOCX, JPG, atau PNG. Simpan dokumen sebagai PDF supaya tata letaknya tidak bergeser.',
@@ -128,6 +129,7 @@ class CatalogSeeder extends Seeder
                 'name' => 'Print Hitam Putih',
                 'slug' => 'print-hitam-putih',
                 'sku' => 'PRN-BW',
+                'counts_pdf_pages' => true,
                 'short_description' => 'Print dokumen hitam putih, dihitung per lembar.',
                 'description' => 'Cocok untuk tugas, makalah, dan berkas. Kirim file lewat WhatsApp atau unggah saat pesan. Bisa ditunggu.',
                 'file_guidelines' => 'Kirim file PDF, DOCX, JPG, atau PNG. Simpan dokumen sebagai PDF supaya tata letaknya tidak bergeser.',
@@ -789,6 +791,7 @@ class CatalogSeeder extends Seeder
                     'file_guidelines' => array_key_exists('file_guidelines', $item) ? $item['file_guidelines'] : 'Kirim file PDF/CDR/AI/JPG resolusi minimal 300 DPI (atau 150 DPI skala 1:1 untuk spanduk besar), mode warna CMYK, dan tambahkan bleed 3mm.',
                     'is_featured' => $item['is_featured'],
                     'requires_design_file' => $item['requires_design_file'] ?? true,
+                    'counts_pdf_pages' => $item['counts_pdf_pages'] ?? false,
                     'sort_order' => $order + 1,
                     'is_active' => true,
                 ]

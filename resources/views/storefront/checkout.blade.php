@@ -174,6 +174,9 @@
                                         </p>
                                         <p class="mt-0.5 {{ $item['design_file_name'] || ! $item['requires_design_file'] ? 'text-stone-700' : 'font-semibold text-magenta-deep' }}">
                                             {{ $item['design_file_name'] ? 'File: ' . $item['design_file_name'] : ($item['requires_design_file'] ? 'File menyusul (Menunggu File)' : 'Tidak perlu file desain') }}
+                                            @if ($item['design_file_name'] && $item['design_page_count'])
+                                                ({{ $item['design_page_count'] }} halaman)
+                                            @endif
                                         </p>
                                     </div>
                                     <span class="shrink-0 font-bold text-stone-900">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>

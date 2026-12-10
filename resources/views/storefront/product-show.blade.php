@@ -175,7 +175,10 @@
 
                     <div class="mt-5 space-y-6">
                         {{-- 1. Varian / Bahan --}}
-                        @php $step = 0; @endphp
+                        @php
+                            $step = 0;
+                            $countsPdfPages = (bool) $calculatorConfig['countsPdfPages'];
+                        @endphp
                         @if ($product->variants->isNotEmpty())
                             <div>
                                 <h2 class="text-sm font-bold text-stone-900">{{ ++$step }}. Pilih bahan atau varian</h2>
@@ -230,13 +233,50 @@
                             </div>
                         @endif
 
+                        {{-- Print dokumen per lembar: file dulu, supaya halaman PDF bisa mengisi jumlah lembar. --}}
+                        @if ($countsPdfPages)
+                            @include('storefront.partials.product-file-fieldset', ['stepNumber' => ++$step])
+                        @endif
+
                         {{-- 3. Dimensi (Khusus Meteran) & Jumlah --}}
                         <div>
                             <h2 class="text-sm font-bold text-stone-900">
-                                {{ ++$step }}. {{ $product->isMeteran() ? 'Ukuran Cetak & Jumlah' : 'Jumlah Pesanan' }}
+                                {{ ++$step }}. {{ $product->isMeteran() ? 'Ukuran Cetak & Jumlah' : ($countsPdfPages ? 'Jumlah lembar' : 'Jumlah Pesanan') }}
                             </h2>
 
                             <div class="mt-2.5 grid gap-3 sm:grid-cols-3">
+                                @if ($countsPdfPages)
+                                    <div x-show="hasPdfCount" style="display: none;">
+                                        <label for="calc-copies" class="text-xs font-semibold text-stone-700">Rangkap (salinan)</label>
+                                        <div class="mt-1 flex overflow-hidden rounded-lg border border-stone-400">
+                                            <button
+                                                type="button"
+                                                @click="decrementCopies()"
+                                                class="h-11 w-11 shrink-0 bg-ink text-base font-bold text-white hover:bg-ink-deep"
+                                                aria-label="Kurangi rangkap"
+                                            >
+                                                &minus;
+                                            </button>
+                                            <input
+                                                id="calc-copies"
+                                                type="number"
+                                                min="1"
+                                                max="1000"
+                                                x-model.number="copies"
+                                                @change="normalizeCopies()"
+                                                class="w-full border-x border-stone-200 px-2 py-2 text-center text-sm font-bold text-stone-900"
+                                            >
+                                            <button
+                                                type="button"
+                                                @click="incrementCopies()"
+                                                class="h-11 w-11 shrink-0 bg-ink text-base font-bold text-white hover:bg-ink-deep"
+                                                aria-label="Tambah rangkap"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
                                 @if ($product->isMeteran())
                                     <div>
                                         <label for="calc-length" class="text-xs font-semibold text-stone-700">Panjang (meter)</label>
@@ -274,7 +314,7 @@
                                         <button
                                             type="button"
                                             @click="decrementQty()"
-                                            class="h-11 w-11 bg-ink text-base font-bold text-white hover:bg-ink-deep"
+                                            class="h-11 w-11 shrink-0 bg-ink text-base font-bold text-white hover:bg-ink-deep"
                                             aria-label="Kurangi jumlah"
                                         >
                                             &minus;
@@ -292,7 +332,7 @@
                                         <button
                                             type="button"
                                             @click="incrementQty()"
-                                            class="h-11 w-11 bg-ink text-base font-bold text-white hover:bg-ink-deep"
+                                            class="h-11 w-11 shrink-0 bg-ink text-base font-bold text-white hover:bg-ink-deep"
                                             aria-label="Tambah jumlah"
                                         >
                                             +
@@ -300,6 +340,21 @@
                                     </div>
                                 </div>
                             </div>
+
+                            @if ($countsPdfPages)
+                                <p x-show="hasPdfCount && qtyMatchesPdf" style="display: none;" class="mt-2 text-xs text-stone-600">
+                                    <span class="tabular" x-text="pdfPages"></span> halaman &times;
+                                    <span class="tabular" x-text="copies"></span> rangkap =
+                                    <strong class="tabular text-stone-900" x-text="pdfSheets"></strong> lembar.
+                                </p>
+                                <p x-show="hasPdfCount && ! qtyMatchesPdf" style="display: none;" class="mt-2 text-xs font-semibold text-magenta-deep">
+                                    Jumlah lembar berbeda dari <span class="tabular" x-text="pdfPages"></span> halaman &times; <span class="tabular" x-text="copies"></span> rangkap.
+                                    Kalau hanya sebagian halaman yang dicetak, tulis halamannya di catatan.
+                                </p>
+                                <p x-show="! hasPdfCount" class="mt-2 text-xs text-stone-600">
+                                    Pilih file PDF di langkah sebelumnya supaya jumlah lembar terisi otomatis.
+                                </p>
+                            @endif
 
                             @if ($product->isMeteran())
                                 <p class="mt-2 text-xs text-stone-600">
@@ -343,59 +398,10 @@
                         @endif
 
                         {{-- 5. File Desain Siap Cetak & Catatan (barang ATK tidak butuh file) --}}
-                        @if ($product->requires_design_file)
-                        <fieldset class="space-y-3 rounded-xl border border-stone-200 bg-stone-50/70 p-4">
-                            <legend class="px-1 text-sm font-bold text-stone-900">{{ ++$step }}. File yang mau dicetak</legend>
-
-                            <div class="grid gap-2.5 sm:grid-cols-2">
-                                <label
-                                    for="upload-mode-later"
-                                    :class="uploadMode === 'later' ? 'border-ink bg-paper ring-1 ring-ink' : 'border-stone-200 bg-white'"
-                                    class="flex items-start gap-2.5 rounded-xl border p-3 text-xs cursor-pointer"
-                                >
-                                    <input id="upload-mode-later" type="radio" name="upload_mode" value="later" x-model="uploadMode" class="mt-0.5">
-                                    <div>
-                                        <span class="block font-bold text-stone-900">Upload nanti / kirim via WhatsApp</span>
-                                        <span class="mt-0.5 block text-xs text-stone-500">Bisa langsung lanjut ke keranjang &amp; unggah setelah checkout.</span>
-                                    </div>
-                                </label>
-
-                                <label
-                                    for="upload-mode-now"
-                                    :class="uploadMode === 'now' ? 'border-ink bg-paper ring-1 ring-ink' : 'border-stone-200 bg-white'"
-                                    class="flex items-start gap-2.5 rounded-xl border p-3 text-xs cursor-pointer"
-                                >
-                                    <input id="upload-mode-now" type="radio" name="upload_mode" value="now" x-model="uploadMode" class="mt-0.5">
-                                    <div>
-                                        <span class="block font-bold text-stone-900">Upload file desain sekarang</span>
-                                        <span class="mt-0.5 block text-xs text-stone-500">PDF, JPG, PNG, ZIP, atau RAR (maks. 50 MB).</span>
-                                    </div>
-                                </label>
-                            </div>
-
-                            <div x-show="uploadMode === 'now'" style="display: none;" class="rounded-xl border border-dashed border-ink/40 bg-white p-3.5">
-                                <label for="design_file" class="block text-xs font-semibold text-stone-800">Pilih File Desain</label>
-                                <input
-                                    id="design_file"
-                                    name="design_file"
-                                    type="file"
-                                    accept=".pdf,.jpg,.jpeg,.png,.zip,.rar"
-                                    class="mt-1.5 block min-h-11 w-full text-xs text-stone-700 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-ink file:px-3.5 file:text-xs file:font-bold file:text-white file:cursor-pointer hover:file:bg-ink-deep"
-                                >
-                                <p class="mt-1 text-xs text-stone-500">Disimpan aman secara privat di server toko. Maksimal 50 MB.</p>
-                            </div>
-
-                            <div>
-                                <label for="item-notes" class="block text-xs font-semibold text-stone-700">Catatan Cetak (Opsional)</label>
-                                <textarea
-                                    id="item-notes"
-                                    name="notes"
-                                    rows="2"
-                                    placeholder="Contoh: lubang mata ayam tiap 50 cm, potong ikut garis merah..."
-                                    class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900 focus:border-ink"
-                                >{{ old('notes') }}</textarea>
-                            </div>
-                        </fieldset>
+                        @if ($countsPdfPages)
+                            {{-- Sudah tampil sebelum langkah jumlah. --}}
+                        @elseif ($product->requires_design_file)
+                            @include('storefront.partials.product-file-fieldset', ['stepNumber' => ++$step])
                         @else
                             <input type="hidden" name="upload_mode" value="later">
                             <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">

@@ -95,6 +95,7 @@ class CheckoutService
                     'design_file_name' => $item['design_file_name'],
                     'design_file_mime' => $item['design_file_mime'],
                     'design_file_size' => $item['design_file_size'],
+                    'design_page_count' => $item['design_page_count'] ?? null,
                 ]);
             }
 

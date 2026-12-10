@@ -18,6 +18,7 @@ class CartService
 
     public function __construct(
         private readonly PricingCalculator $pricingCalculator,
+        private readonly PdfPageCounter $pdfPageCounter,
     ) {}
 
     /**
@@ -213,6 +214,7 @@ class CartService
                     'design_file_name' => $entry['design_file_name'] ?? null,
                     'design_file_mime' => $entry['design_file_mime'] ?? null,
                     'design_file_size' => $entry['design_file_size'] ?? null,
+                    'design_page_count' => $entry['design_page_count'] ?? null,
                 ];
 
                 $this->addToDatabaseCart($user, $product, $calc, $entry['notes'] ?? null, $fileData);
@@ -308,6 +310,7 @@ class CartService
             'design_file_name' => $fileData['design_file_name'],
             'design_file_mime' => $fileData['design_file_mime'],
             'design_file_size' => $fileData['design_file_size'],
+            'design_page_count' => $fileData['design_page_count'],
         ]);
     }
 
@@ -368,6 +371,7 @@ class CartService
             'design_file_name' => $fileData['design_file_name'],
             'design_file_mime' => $fileData['design_file_mime'],
             'design_file_size' => $fileData['design_file_size'],
+            'design_page_count' => $fileData['design_page_count'],
         ];
 
         session([self::SESSION_KEY => $items]);
@@ -429,6 +433,7 @@ class CartService
                 'design_file_name' => $item->design_file_name,
                 'design_file_mime' => $item->design_file_mime,
                 'design_file_size' => $item->design_file_size,
+                'design_page_count' => $item->design_page_count,
             ]);
         }
 
@@ -528,6 +533,7 @@ class CartService
             'design_file_name' => $meta['design_file_name'] ?? null,
             'design_file_mime' => $meta['design_file_mime'] ?? null,
             'design_file_size' => $meta['design_file_size'] ?? null,
+            'design_page_count' => $meta['design_page_count'] ?? null,
         ];
     }
 
@@ -578,7 +584,7 @@ class CartService
     }
 
     /**
-     * @return array{design_file_path: string|null, design_file_name: string|null, design_file_mime: string|null, design_file_size: int|null}
+     * @return array{design_file_path: string|null, design_file_name: string|null, design_file_mime: string|null, design_file_size: int|null, design_page_count: int|null}
      */
     private function storeDesignFile(?UploadedFile $file, string $uploadMode): array
     {
@@ -588,9 +594,11 @@ class CartService
                 'design_file_name' => null,
                 'design_file_mime' => null,
                 'design_file_size' => null,
+                'design_page_count' => null,
             ];
         }
 
+        $pageCount = $this->pdfPageCounter->countUploadedFile($file);
         $storedPath = $file->store('design-files/cart', 'local');
         $safeOriginal = Str::limit(basename($file->getClientOriginalName()), 200, '');
 
@@ -599,6 +607,7 @@ class CartService
             'design_file_name' => $safeOriginal,
             'design_file_mime' => $file->getClientMimeType(),
             'design_file_size' => (int) $file->getSize(),
+            'design_page_count' => $pageCount,
         ];
     }
 

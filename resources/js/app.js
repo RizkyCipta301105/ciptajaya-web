@@ -1,5 +1,24 @@
 import Alpine from 'alpinejs';
 
+// pdf.js cukup besar, jadi baru dimuat saat pelanggan memilih file PDF di halaman print dokumen.
+async function countPdfPages(file) {
+    const [{ getDocument, GlobalWorkerOptions }, { default: workerUrl }] = await Promise.all([
+        import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]);
+    GlobalWorkerOptions.workerSrc = workerUrl;
+
+    const pdf = await getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const pages = pdf.numPages;
+    await pdf.destroy();
+
+    return pages;
+}
+
+function isPdfFile(file) {
+    return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+}
+
 Alpine.data('printCalculator', (config, initialUploadMode = 'later') => ({
     config,
     uploadMode: initialUploadMode,
@@ -14,6 +33,78 @@ Alpine.data('printCalculator', (config, initialUploadMode = 'later') => ({
     length: Math.max(1, Number(config.minLength || 1)),
     width: Math.max(1, Number(config.minWidth || 1)),
     activeTab: 'description',
+
+    // Hitung halaman PDF: idle, counting, done, error (PDF tidak terbaca), not_pdf (file bukan PDF).
+    pdfStatus: 'idle',
+    pdfPages: null,
+    copies: 1,
+    pdfRequestId: 0,
+
+    async onDesignFileChange(event) {
+        const file = event.target.files?.[0] ?? null;
+        const requestId = ++this.pdfRequestId;
+        this.pdfPages = null;
+
+        if (!this.config.countsPdfPages || !file) {
+            this.pdfStatus = 'idle';
+            return;
+        }
+
+        if (!isPdfFile(file)) {
+            this.pdfStatus = 'not_pdf';
+            return;
+        }
+
+        this.pdfStatus = 'counting';
+        try {
+            const pages = await countPdfPages(file);
+            // Pelanggan bisa mengganti file sebelum hitungan selesai; hasil file lama diabaikan.
+            if (requestId !== this.pdfRequestId) {
+                return;
+            }
+            this.pdfPages = pages;
+            this.pdfStatus = 'done';
+            this.applyPdfQty();
+        } catch {
+            if (requestId === this.pdfRequestId) {
+                this.pdfStatus = 'error';
+            }
+        }
+    },
+
+    get hasPdfCount() {
+        return this.uploadMode === 'now' && this.pdfStatus === 'done' && this.pdfPages > 0;
+    },
+
+    get pdfSheets() {
+        return this.hasPdfCount ? this.pdfPages * this.copies : null;
+    },
+
+    get qtyMatchesPdf() {
+        return !this.hasPdfCount || this.qty === this.pdfSheets;
+    },
+
+    applyPdfQty() {
+        if (this.hasPdfCount) {
+            this.qty = Math.max(this.config.minOrder, this.pdfSheets);
+        }
+    },
+
+    incrementCopies() {
+        this.copies = Number(this.copies || 1) + 1;
+        this.applyPdfQty();
+    },
+
+    decrementCopies() {
+        this.copies = Math.max(1, Number(this.copies || 1) - 1);
+        this.applyPdfQty();
+    },
+
+    normalizeCopies() {
+        const parsed = parseInt(this.copies, 10);
+        this.copies = Number.isNaN(parsed) || parsed < 1 ? 1 : Math.min(parsed, 1000);
+        this.applyPdfQty();
+    },
 
     get isMeteran() {
         return this.config.pricingType === 'meteran';

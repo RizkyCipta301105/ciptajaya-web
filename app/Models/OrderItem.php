@@ -28,6 +28,7 @@ class OrderItem extends Model
         'design_file_name',
         'design_file_mime',
         'design_file_size',
+        'design_page_count',
         'file_review_status',
         'file_review_note',
         'file_reviewed_at',
@@ -50,6 +51,7 @@ class OrderItem extends Model
             'finishing_total' => 'integer',
             'subtotal' => 'integer',
             'design_file_size' => 'integer',
+            'design_page_count' => 'integer',
             'file_reviewed_at' => 'datetime',
         ];
     }
@@ -106,6 +108,44 @@ class OrderItem extends Model
     public function acceptsUpload(): bool
     {
         return $this->needsDesignFile() && ! $this->isFileApproved();
+    }
+
+    /**
+     * Jumlah halaman PDF hasil hitungan server. Untuk print dokumen per lembar, dibandingkan dengan
+     * jumlah lembar yang dipesan. Null kalau filenya bukan PDF atau halamannya tidak terbaca.
+     */
+    public function pdfPageSummary(): ?string
+    {
+        $pages = (int) $this->design_page_count;
+        if ($pages < 1) {
+            return null;
+        }
+
+        if (! $this->countsPdfPages()) {
+            return "PDF {$pages} halaman";
+        }
+
+        $summary = "PDF {$pages} halaman, dipesan {$this->qty} {$this->unit_label}";
+
+        return $this->qty % $pages === 0
+            ? $summary.' ('.intdiv($this->qty, $pages).' rangkap)'
+            : $summary;
+    }
+
+    /**
+     * Print per lembar yang jumlah lembarnya bukan kelipatan jumlah halaman PDF: kemungkinan
+     * pelanggan hanya mencetak sebagian halaman, jadi admin perlu membaca catatannya dulu.
+     */
+    public function pdfPagesMismatch(): bool
+    {
+        $pages = (int) $this->design_page_count;
+
+        return $pages > 0 && $this->countsPdfPages() && $this->qty % $pages !== 0;
+    }
+
+    private function countsPdfPages(): bool
+    {
+        return (bool) ($this->product?->counts_pdf_pages ?? false);
     }
 
     /**

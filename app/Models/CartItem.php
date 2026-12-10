@@ -25,6 +25,7 @@ class CartItem extends Model
         'design_file_name',
         'design_file_mime',
         'design_file_size',
+        'design_page_count',
     ];
 
     protected function casts(): array
@@ -40,6 +41,7 @@ class CartItem extends Model
             'finishing_total' => 'integer',
             'subtotal' => 'integer',
             'design_file_size' => 'integer',
+            'design_page_count' => 'integer',
         ];
     }
 

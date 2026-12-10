@@ -32,7 +32,7 @@ Cakupan sistem yang disarankan kajian: pencatatan pesanan, penghitungan biaya, p
 | # | Masalah | Status | Bukti di project |
 | --- | --- | --- | --- |
 | 1 | Pencatatan pesanan manual | ✅ | Tabel `orders` dan `order_items`, `order_number` unik, checkout di `/checkout` |
-| 2 | Salah hitung biaya | ✅ | `ProductVariant`, `FinishingOption`, `PriceTier` (harga sesuai jumlah). Harga per lembar print dan fotokopi sudah dari pemilik toko |
+| 2 | Salah hitung biaya | ✅ | `ProductVariant`, `FinishingOption`, `PriceTier` (harga sesuai jumlah). Harga per lembar print dan fotokopi sudah dari pemilik toko. Untuk print dokumen, jumlah lembar diisi otomatis dari halaman PDF (pdf.js di browser), dan server menghitung ulang halamannya (`PdfPageCounter`, kolom `design_page_count`). Admin melihat "PDF 12 halaman, dipesan 24 lembar (2 rangkap)" dan peringatan kalau jumlah lembar bukan kelipatan jumlah halaman |
 | 3 | Antrean belum teratur | ✅ | `/admin/antrean` mengurutkan pesanan yang belum siap dari waktu masuk antrean paling lama (`WorkQueueService`, kolom `orders.queued_at`). Masuk antrean = saat lunas online, saat DP masuk, atau saat pesan kalau bayar tunai tanpa DP. Perkiraan selesai = tanggal masuk antrean + `lead_time_days` terbesar di item pesanan. Belum ada prioritas manual (misalnya pesanan mendesak didahulukan) |
 | 4 | Status pesanan sulit dipantau | ✅ | Status Menunggu File, Menunggu Pembayaran, Dibayar, Diproses, Siap Diambil, Selesai, Dibatalkan (`Order::statusLabels()`). Pelanggan lihat di `/pesanan` |
 | 5 | Stok kertas, tinta, toner tidak tercatat | ➖ Di luar cakupan | Sengaja tidak dibuat (keputusan Cipta, 8 Des 2026). Lihat bagian "Di luar cakupan". Uang untuk beli bahan tetap tercatat di `/admin/pengeluaran` kategori Bahan |
@@ -78,7 +78,7 @@ Ringkasan: 9 selesai, 1 di luar cakupan (stok bahan).
 | Ide | Status di project |
 | --- | --- |
 | Smart Printing Management System (pesan, antrean, bayar, pantau) | ✅ Pesan, bayar, pantau, dan antrean kerja admin (`/admin/antrean`) sudah |
-| Web-Based Printing Order System (unggah dokumen, estimasi harga otomatis) | ✅ Ini inti project sekarang |
+| Web-Based Printing Order System (unggah dokumen, estimasi harga otomatis) | ✅ Ini inti project sekarang. Halaman PDF dihitung otomatis jadi jumlah lembar untuk print dokumen |
 | Inventory Prediction System (prediksi stok kertas dan tinta) | ➖ Di luar cakupan, sama dengan modul stok |
 | Digital Queue and Order Tracking (pantau status dari rumah) | ✅ Status, perkiraan selesai, dan nomor antrean tampil di halaman pesanan pelanggan |
 | Printing Business Analytics Dashboard (penjualan, untung, terlaris) | ✅ Penjualan, layanan terlaris, pengeluaran, dan laba kotor per periode ada di `/admin/laporan`. Laba per layanan belum |
