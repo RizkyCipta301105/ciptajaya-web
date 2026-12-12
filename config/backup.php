@@ -13,10 +13,10 @@ return [
     |
     */
 
-    'path' => env('BACKUP_PATH', storage_path('app/backups')),
+    'path' => env('BACKUP_PATH') ?: storage_path('app/backups'),
 
     // Jumlah backup terbaru yang disimpan. Backup yang lebih lama dihapus otomatis.
-    'keep' => (int) env('BACKUP_KEEP', 7),
+    'keep' => (int) (env('BACKUP_KEEP') ?: 7),
 
     // Cap waktu nama file memakai WIB, sama dengan jam toko.
     'timezone' => 'Asia/Jakarta',
@@ -27,7 +27,7 @@ return [
     ],
 
     // Isi path lengkap kalau mysqldump atau mysql tidak ada di PATH server.
-    'mysqldump_binary' => env('BACKUP_MYSQLDUMP_BINARY', 'mysqldump'),
-    'mysql_binary' => env('BACKUP_MYSQL_BINARY', 'mysql'),
+    'mysqldump_binary' => env('BACKUP_MYSQLDUMP_BINARY') ?: 'mysqldump',
+    'mysql_binary' => env('BACKUP_MYSQL_BINARY') ?: 'mysql',
 
 ];
