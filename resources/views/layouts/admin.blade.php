@@ -25,7 +25,7 @@
             <div class="flex items-center gap-3 border-b border-white/15 px-5 py-4">
                 <x-logo-mark tone="light" class="h-9 w-9 shrink-0" />
                 <div class="min-w-0">
-                    <p class="truncate text-base font-black leading-tight text-white [font-stretch:120%]">{{ $adminSiteName }}</p>
+                    <p class="text-sm font-black leading-tight text-white [font-stretch:112%]">{{ $adminSiteName }}</p>
                     <p class="mt-0.5 text-xs text-stone-300">Meja admin</p>
                 </div>
             </div>
@@ -94,8 +94,8 @@
                 </div>
             </header>
 
-            <main id="konten-admin" tabindex="-1" class="flex-1 p-4 sm:p-6">
-                <div class="mx-auto w-full max-w-7xl">
+            <main id="konten-admin" tabindex="-1" class="min-w-0 flex-1 p-4 sm:p-6">
+                <div class="mx-auto w-full min-w-0 max-w-7xl">
                     @if (session('success'))
                         <div role="status" class="mb-5 rounded-lg border border-ink bg-white px-4 py-3 text-sm font-semibold text-ink">
                             {{ session('success') }}
@@ -136,7 +136,7 @@
                         <div class="flex min-w-0 items-center gap-2.5">
                             <x-logo-mark tone="light" class="h-8 w-8 shrink-0" />
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-black leading-tight text-white [font-stretch:120%]">{{ $adminSiteName }}</p>
+                                <p class="text-sm font-black leading-tight text-white [font-stretch:112%]">{{ $adminSiteName }}</p>
                                 <p class="text-xs text-stone-300">Meja admin</p>
                             </div>
                         </div>

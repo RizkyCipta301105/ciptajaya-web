@@ -43,7 +43,7 @@
             >
                 <input type="hidden" name="periode" value="{{ \App\Services\Reports\ReportPeriod::CUSTOM }}">
                 @foreach (['dari' => ['Dari tanggal', $period->start], 'sampai' => ['Sampai tanggal', $period->end]] as $field => [$label, $date])
-                    <div>
+                    <div class="w-full min-w-0 sm:w-auto">
                         <label for="{{ $field }}" class="block text-xs font-bold text-stone-700">{{ $label }}</label>
                         <input
                             id="{{ $field }}"
@@ -52,7 +52,7 @@
                             required
                             value="{{ old($field, $period->isCustom() ? $date->toDateString() : '') }}"
                             @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
-                            class="mt-1 h-11 rounded-lg border bg-white px-3 text-sm focus:border-ink {{ $errors->has($field) ? 'border-magenta-deep' : ($period->isCustom() ? 'border-magenta' : 'border-stone-500') }}"
+                            class="mt-1 h-11 w-full rounded-lg border bg-white px-3 text-sm focus:border-ink sm:w-auto {{ $errors->has($field) ? 'border-magenta-deep' : ($period->isCustom() ? 'border-magenta' : 'border-stone-500') }}"
                         >
                         @error($field)
                             <p id="{{ $field }}-error" class="mt-1 max-w-48 text-xs font-semibold text-magenta-deep">{{ $message }}</p>
@@ -132,7 +132,7 @@
 
         <div class="mt-6 grid gap-6 xl:grid-cols-2">
             {{-- Omzet per hari --}}
-            <section aria-labelledby="daily-heading" class="rounded-lg border border-stone-300 bg-white p-5">
+            <section aria-labelledby="daily-heading" class="min-w-0 rounded-lg border border-stone-300 bg-white p-5">
                 <h2 id="daily-heading" class="border-b-2 border-ink pb-3 text-base font-black text-ink">Omzet per hari</h2>
 
                 <div class="mt-3 overflow-x-auto">
@@ -177,7 +177,7 @@
             </section>
 
             {{-- Layanan terlaris --}}
-            <section aria-labelledby="products-heading" class="rounded-lg border border-stone-300 bg-white p-5">
+            <section aria-labelledby="products-heading" class="min-w-0 rounded-lg border border-stone-300 bg-white p-5">
                 <h2 id="products-heading" class="border-b-2 border-ink pb-3 text-base font-black text-ink">Layanan terlaris</h2>
 
                 <div class="mt-3 overflow-x-auto">

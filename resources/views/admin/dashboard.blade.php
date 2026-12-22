@@ -22,27 +22,27 @@
 
     {{-- Pita angka hari ini (ledger strip datar) --}}
     <dl class="grid gap-px overflow-hidden rounded-lg bg-stone-300 ring-1 ring-stone-300 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="bg-white p-4 sm:p-5">
+        <div class="min-w-0 bg-white p-4 sm:p-5">
             <dt class="text-xs font-bold text-stone-600">Pesanan hari ini</dt>
-            <dd class="tabular mt-2 text-2xl font-black text-ink sm:text-3xl">{{ number_format($ordersTodayCount, 0, ',', '.') }}</dd>
+            <dd class="tabular mt-2 whitespace-nowrap text-xl font-black text-ink sm:text-2xl">{{ number_format($ordersTodayCount, 0, ',', '.') }}</dd>
             <p class="mt-1 text-xs text-stone-600">Masuk hari ini (WIB)</p>
         </div>
 
-        <div class="bg-white p-4 sm:p-5">
+        <div class="min-w-0 bg-white p-4 sm:p-5">
             <dt class="text-xs font-bold text-stone-600">Omzet hari ini</dt>
-            <dd class="tabular mt-2 text-2xl font-black text-ink sm:text-3xl">{{ $rupiah($revenueToday) }}</dd>
+            <dd class="tabular mt-2 whitespace-nowrap text-xl font-black text-ink sm:text-2xl">{{ $rupiah($revenueToday) }}</dd>
             <p class="mt-1 text-xs text-stone-600">Pesanan lunas hari ini</p>
         </div>
 
-        <div class="bg-white p-4 sm:p-5">
+        <div class="min-w-0 bg-white p-4 sm:p-5">
             <dt class="text-xs font-bold text-stone-600">Omzet bulan ini</dt>
-            <dd class="tabular mt-2 text-2xl font-black text-ink sm:text-3xl">{{ $rupiah($revenueMonth) }}</dd>
+            <dd class="tabular mt-2 whitespace-nowrap text-xl font-black text-ink sm:text-2xl">{{ $rupiah($revenueMonth) }}</dd>
             <p class="mt-1 text-xs text-stone-600">Akumulasi bulan berjalan</p>
         </div>
 
-        <div class="bg-white p-4 sm:p-5">
+        <div class="min-w-0 bg-white p-4 sm:p-5">
             <dt class="text-xs font-bold text-stone-600">Laba kotor bulan ini</dt>
-            <dd class="tabular mt-2 text-2xl font-black sm:text-3xl {{ $monthGrossProfit < 0 ? 'text-magenta-deep' : 'text-ink' }}">
+            <dd class="tabular mt-2 whitespace-nowrap text-xl font-black sm:text-2xl {{ $monthGrossProfit < 0 ? 'text-magenta-deep' : 'text-ink' }}">
                 {{ $signedRupiah($monthGrossProfit) }}
             </dd>
             @if ($monthExpenses > 0)
@@ -61,7 +61,7 @@
     {{-- Workspace 2 kolom asimetris --}}
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[1.65fr_1fr]">
         {{-- Kolom kiri: Antrean & Tindak Lanjut --}}
-        <div class="space-y-6">
+        <div class="min-w-0 space-y-6">
             @if ($overdueCount > 0)
                 <div role="alert" class="flex flex-col gap-3 rounded-lg border border-magenta bg-magenta-tint px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm font-bold text-magenta-deep">
@@ -92,61 +92,63 @@
                         </a>
                     </div>
                 @else
-                    <ol class="divide-y divide-dashed divide-stone-300" aria-label="Antrean kerja teratas">
+                    <ol aria-label="Antrean kerja teratas">
                         @foreach ($urgentQueueEntries as $entry)
                             @php
                                 $order = $entry['order'];
                                 $dueDate = $entry['due_date'];
                                 $needsFileCheck = $entry['files_missing'] > 0 || $entry['files_unchecked'] > 0 || $entry['files_revision'] > 0;
                             @endphp
-                            <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between {{ $entry['is_overdue'] ? 'border-l-4 border-l-magenta pl-3' : '' }}">
-                                <div class="flex min-w-0 gap-3">
-                                    <span class="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black {{ $entry['is_overdue'] ? 'bg-magenta text-white' : 'bg-paper text-ink border border-stone-300' }}">
-                                        {{ $entry['position'] }}
-                                        <span class="sr-only">. Antrean ke-{{ $entry['position'] }}</span>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <a href="{{ route('admin.orders.show', $order) }}" class="text-sm font-extrabold text-ink hover:underline">
-                                                {{ $order->order_number }}
-                                            </a>
-                                            @if ($entry['is_overdue'])
-                                                <span class="inline-flex rounded-md border border-magenta bg-magenta-tint px-2 py-0.5 text-xs font-bold text-magenta-deep">
-                                                    Lewat estimasi
-                                                </span>
-                                            @elseif ($entry['lead_days'] === 0)
-                                                <span class="inline-flex rounded-md border border-ink bg-white px-2 py-0.5 text-xs font-bold text-ink">
-                                                    Bisa ditunggu
-                                                </span>
-                                            @elseif ($dueDate)
-                                                <span class="text-xs font-semibold text-stone-600">
-                                                    Target {{ $dueDate->isSameDay($todayDate) ? 'hari ini' : $dueDate->translatedFormat('D, j M') }}
-                                                </span>
+                            <li class="{{ $loop->first ? '' : 'border-t border-dashed border-stone-300' }} py-4">
+                                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between {{ $entry['is_overdue'] ? 'border-l-4 border-l-magenta pl-3' : '' }}">
+                                    <div class="flex min-w-0 gap-3">
+                                        <span class="tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black {{ $entry['is_overdue'] ? 'bg-magenta text-white' : 'bg-paper text-ink border border-stone-300' }}">
+                                            {{ $entry['position'] }}
+                                            <span class="sr-only">. Antrean ke-{{ $entry['position'] }}</span>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <a href="{{ route('admin.orders.show', $order) }}" class="text-sm font-extrabold text-ink hover:underline">
+                                                    {{ $order->order_number }}
+                                                </a>
+                                                @if ($entry['is_overdue'])
+                                                    <span class="inline-flex rounded-md border border-magenta bg-magenta-tint px-2 py-0.5 text-xs font-bold text-magenta-deep">
+                                                        Lewat estimasi
+                                                    </span>
+                                                @elseif ($entry['lead_days'] === 0)
+                                                    <span class="inline-flex rounded-md border border-ink bg-white px-2 py-0.5 text-xs font-bold text-ink">
+                                                        Bisa ditunggu
+                                                    </span>
+                                                @elseif ($dueDate)
+                                                    <span class="text-xs font-semibold text-stone-600">
+                                                        Target {{ $dueDate->isSameDay($todayDate) ? 'hari ini' : $dueDate->translatedFormat('D, j M') }}
+                                                    </span>
+                                                @endif
+                                            </div>
+
+                                            <p class="mt-0.5 text-sm font-semibold text-stone-800">{{ $order->recipient_name }}</p>
+                                            <p class="mt-0.5 line-clamp-2 break-words text-xs text-stone-600">
+                                                {{ $order->items->pluck('product_name')->join(', ') }}
+                                            </p>
+
+                                            @if ($entry['files_revision'] > 0)
+                                                <p class="mt-1 text-xs font-bold text-magenta-deep">Menunggu revisi file dari pelanggan</p>
+                                            @elseif ($entry['files_unchecked'] > 0)
+                                                <p class="mt-1 text-xs font-bold text-magenta-deep">{{ $entry['files_unchecked'] }} file belum dicek</p>
+                                            @elseif ($entry['files_missing'] > 0)
+                                                <p class="mt-1 text-xs font-bold text-magenta-deep">Kurang {{ $entry['files_missing'] }} file desain</p>
                                             @endif
                                         </div>
-
-                                        <p class="mt-0.5 text-sm font-semibold text-stone-800">{{ $order->recipient_name }}</p>
-                                        <p class="mt-0.5 truncate text-xs text-stone-600">
-                                            {{ $order->items->pluck('product_name')->join(', ') }}
-                                        </p>
-
-                                        @if ($entry['files_revision'] > 0)
-                                            <p class="mt-1 text-xs font-bold text-magenta-deep">Menunggu revisi file dari pelanggan</p>
-                                        @elseif ($entry['files_unchecked'] > 0)
-                                            <p class="mt-1 text-xs font-bold text-magenta-deep">{{ $entry['files_unchecked'] }} file belum dicek</p>
-                                        @elseif ($entry['files_missing'] > 0)
-                                            <p class="mt-1 text-xs font-bold text-magenta-deep">Kurang {{ $entry['files_missing'] }} file desain</p>
-                                        @endif
                                     </div>
-                                </div>
 
-                                <div class="flex shrink-0 gap-2 sm:flex-col">
-                                    <a
-                                        href="{{ route('admin.orders.show', $order) }}"
-                                        class="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-4 text-xs font-bold {{ $needsFileCheck ? 'bg-ink text-white hover:bg-ink-deep' : 'border border-ink bg-white text-ink hover:bg-ink hover:text-white' }}"
-                                    >
-                                        {{ $needsFileCheck ? 'Cek file' : 'Detail' }}
-                                    </a>
+                                    <div class="flex shrink-0 gap-2 sm:flex-col">
+                                        <a
+                                            href="{{ route('admin.orders.show', $order) }}"
+                                            class="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-4 text-xs font-bold {{ $needsFileCheck ? 'bg-ink text-white hover:bg-ink-deep' : 'border border-ink bg-white text-ink hover:bg-ink hover:text-white' }}"
+                                        >
+                                            {{ $needsFileCheck ? 'Cek file' : 'Detail' }}
+                                        </a>
+                                    </div>
                                 </div>
                             </li>
                         @endforeach
@@ -156,7 +158,7 @@
 
             {{-- Perlu dicek atau ditagih --}}
             <div class="grid gap-6 md:grid-cols-2">
-                <section aria-labelledby="file-belum-dicek-heading" class="rounded-lg border border-stone-300 bg-white p-5">
+                <section aria-labelledby="file-belum-dicek-heading" class="min-w-0 rounded-lg border border-stone-300 bg-white p-5">
                     <div class="flex items-center justify-between gap-2 border-b-2 border-ink pb-3">
                         <h2 id="file-belum-dicek-heading" class="text-sm font-black text-ink">File belum dicek</h2>
                         <span class="tabular text-xs font-bold {{ $uncheckedFileOrders->isNotEmpty() ? 'text-magenta-deep' : 'text-stone-600' }}">
@@ -188,7 +190,7 @@
                     @endif
                 </section>
 
-                <section aria-labelledby="siap-belum-lunas-heading" class="rounded-lg border border-stone-300 bg-white p-5">
+                <section aria-labelledby="siap-belum-lunas-heading" class="min-w-0 rounded-lg border border-stone-300 bg-white p-5">
                     <div class="flex items-center justify-between gap-2 border-b-2 border-ink pb-3">
                         <h2 id="siap-belum-lunas-heading" class="text-sm font-black text-ink">Siap diambil, belum lunas</h2>
                         <span class="tabular text-xs font-bold {{ $unpaidReadyOrders->isNotEmpty() ? 'text-magenta-deep' : 'text-stone-600' }}">
@@ -220,12 +222,12 @@
         </div>
 
         {{-- Kolom kanan: Alur Status (8 status vertikal) & Aksi Cepat --}}
-        <aside class="space-y-6">
+        <aside class="min-w-0 space-y-6">
             <section aria-labelledby="status-pesanan-heading" class="rounded-lg border border-stone-300 bg-white p-5">
                 <div class="flex items-center justify-between gap-2 border-b-2 border-ink pb-3">
-                    <h2 id="status-pesanan-heading" class="text-base font-black text-ink">Status pesanan</h2>
-                    <a href="{{ route('admin.orders.index') }}" class="inline-flex min-h-11 items-center text-xs font-bold text-ink underline underline-offset-4 hover:text-magenta">
-                        Semua pesanan
+                    <h2 id="status-pesanan-heading" class="whitespace-nowrap text-sm font-black text-ink">Status pesanan</h2>
+                    <a href="{{ route('admin.orders.index') }}" class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-xs font-bold text-ink underline underline-offset-4 hover:text-magenta">
+                        Lihat semua
                     </a>
                 </div>
 

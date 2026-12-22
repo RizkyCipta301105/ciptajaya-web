@@ -82,56 +82,55 @@
         <table class="admin-responsive-table w-full border-collapse text-left text-sm">
             <thead class="border-b-2 border-ink bg-paper text-xs font-bold text-stone-700">
                 <tr>
-                    <th scope="col" class="px-4 py-3">No. pesanan</th>
-                    <th scope="col" class="px-4 py-3">Pelanggan</th>
-                    <th scope="col" class="px-4 py-3">Cara bayar</th>
-                    <th scope="col" class="px-4 py-3">Tanggal</th>
-                    <th scope="col" class="px-4 py-3">Total</th>
-                    <th scope="col" class="px-4 py-3">Pembayaran</th>
-                    <th scope="col" class="px-4 py-3">Status</th>
-                    <th scope="col" class="px-4 py-3 text-right">Aksi</th>
+                    <th scope="col" class="px-3 py-3">No. pesanan</th>
+                    <th scope="col" class="px-3 py-3">Pelanggan</th>
+                    <th scope="col" class="px-3 py-3">Tanggal</th>
+                    <th scope="col" class="px-3 py-3">Total</th>
+                    <th scope="col" class="px-3 py-3">Pembayaran</th>
+                    <th scope="col" class="px-3 py-3">Status</th>
+                    <th scope="col" class="px-3 py-3 text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-stone-200">
                 @forelse ($orders as $order)
                     <tr class="hover:bg-paper/60">
-                        <td data-label="No. pesanan" class="px-4 py-3 font-extrabold text-ink">
+                        <td data-label="No. pesanan" class="px-3 py-3 font-extrabold text-ink">
                             <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-11 items-center whitespace-nowrap hover:underline">{{ $order->order_number }}</a>
+                            <span class="block text-xs font-medium text-stone-600">{{ $order->items_count }} item</span>
                         </td>
-                        <td data-label="Pelanggan" class="px-4 py-3 text-xs">
+                        <td data-label="Pelanggan" class="px-3 py-3 text-xs">
                             <p class="font-bold text-ink">{{ $order->recipient_name }}</p>
-                            <p class="text-stone-600">{{ $order->recipient_phone }}, {{ $order->user?->email }}</p>
+                            <p class="max-w-[13rem] truncate text-stone-600" title="{{ $order->recipient_phone }}, {{ $order->user?->email }}">{{ $order->recipient_phone }}, {{ $order->user?->email }}</p>
                         </td>
-                        <td data-label="Cara bayar" class="px-4 py-3 text-xs text-stone-700">
-                            {{ $order->paymentMethodLabel() }}
-                            <span class="block text-stone-600">{{ $order->items_count }} item</span>
-                        </td>
-                        <td data-label="Tanggal" class="px-4 py-3 text-xs text-stone-600">
+                        <td data-label="Tanggal" class="whitespace-nowrap px-3 py-3 text-xs text-stone-600">
                             {{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                         </td>
-                        <td data-label="Total" class="tabular whitespace-nowrap px-4 py-3 font-bold text-ink">
+                        <td data-label="Total" class="tabular whitespace-nowrap px-3 py-3 font-bold text-ink">
                             Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                         </td>
-                        <td data-label="Pembayaran" class="px-4 py-3">
-                            <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $order->paymentStatusBadgeClass() }}">
+                        <td data-label="Pembayaran" class="px-3 py-3">
+                            <span class="inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $order->paymentStatusBadgeClass() }}">
                                 {{ $order->paymentStatusLabel() }}
                             </span>
-                            <span class="mt-0.5 block text-xs text-stone-600">{{ $order->paymentTypeLabel() }}</span>
+                            <span class="mt-0.5 block text-xs text-stone-700">{{ $order->paymentMethodLabel() }}</span>
+                            @if ($order->payment_type)
+                                <span class="block text-xs text-stone-600">{{ $order->paymentTypeLabel() }}</span>
+                            @endif
                         </td>
-                        <td data-label="Status" class="px-4 py-3">
-                            <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $order->statusBadgeClass() }}">
+                        <td data-label="Status" class="px-3 py-3">
+                            <span class="inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $order->statusBadgeClass() }}">
                                 {{ $order->statusLabel() }}
                             </span>
                         </td>
-                        <td data-actions class="px-4 py-3 text-right">
-                            <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex h-11 items-center rounded-lg border border-ink px-4 text-xs font-bold text-ink hover:bg-ink hover:text-white">
+                        <td data-actions class="px-3 py-3 text-right">
+                            <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex h-11 items-center whitespace-nowrap rounded-lg border border-ink px-3.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
                                 Kelola
                             </a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td data-empty colspan="8" class="px-4 py-10 text-center">
+                        <td data-empty colspan="7" class="px-4 py-10 text-center">
                             @if ($isFiltered)
                                 <p class="text-sm font-bold text-ink">Tidak ada pesanan yang cocok dengan filter ini.</p>
                                 <p class="mt-1 text-xs text-stone-600">Coba ganti kata kunci pencarian atau hapus filter status dan pembayaran.</p>

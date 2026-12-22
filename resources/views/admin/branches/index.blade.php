@@ -27,12 +27,7 @@
                     <tr class="hover:bg-paper/60">
                         <td data-label="Cabang" class="px-4 py-3">
                             <p class="font-bold text-ink">{{ $branch->name }}</p>
-                            <p class="text-xs text-stone-600">
-                                {{ $branch->city }}
-                                @if ($branch->is_main)
-                                    <span class="font-bold text-ink">, Cabang utama</span>
-                                @endif
-                            </p>
+                            <p class="text-xs text-stone-600">{{ $branch->city }}@if ($branch->is_main), <span class="font-bold text-ink">Cabang utama</span>@endif</p>
                         </td>
                         <td data-label="Alamat" class="px-4 py-3 text-xs text-stone-700">
                             <p>{{ $branch->address }}</p>
