@@ -107,19 +107,7 @@ class OrderController extends Controller
             Storage::disk('local')->delete($oldPath);
         }
 
-        if (
-            $order->status === Order::STATUS_WAITING_FILE
-            && ! $order->items()->with('product:id,requires_design_file')->get()->contains(fn (OrderItem $orderItem): bool => $orderItem->isMissingDesignFile())
-        ) {
-            $nextStatus = match (true) {
-                // Lunas online: Dibayar, lalu admin mengecek file sebelum memproses.
-                $order->isPaid() && ! $order->isCashPayment() && ! $order->requiresDownPayment() => Order::STATUS_PAID,
-                // Sudah boleh dikerjakan (tunai, DP masuk, atau lunas): masuk antrean.
-                $order->canEnterQueue() => Order::STATUS_QUEUED,
-                default => Order::STATUS_WAITING_PAYMENT,
-            };
-            $order->update(['status' => $nextStatus]);
-        }
+        $order->advanceFromWaitingFileIfReady();
 
         return redirect()
             ->route('orders.show', $order)

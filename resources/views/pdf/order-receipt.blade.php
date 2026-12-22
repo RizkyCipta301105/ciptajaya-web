@@ -40,6 +40,16 @@
             font-size: 12px;
             font-weight: bold;
         }
+        .badge-tagihan {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #FBE7EE;
+            color: #99104A;
+            border: 1px solid #C0185A;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
         .section-box {
             margin-top: 14px;
             padding: 10px 12px;
@@ -105,9 +115,15 @@
                 @endif
             </td>
             <td class="text-right" style="width: 40%;">
-                <div style="font-size: 14px; font-weight: bold; color: #1B1A22;">BUKTI PEMBAYARAN</div>
+                <div style="font-size: 14px; font-weight: bold; color: #1B1A22;">{{ $order->isPaid() ? 'BUKTI PEMBAYARAN' : 'NOTA PESANAN' }}</div>
                 <div style="margin-top: 3px; font-size: 12px; font-weight: bold; color: #1B1A22;">{{ $order->order_number }}</div>
-                <div style="margin-top: 5px;"><span class="badge-lunas">LUNAS</span></div>
+                <div style="margin-top: 5px;">
+                    @if ($order->isPaid())
+                        <span class="badge-lunas">LUNAS</span>
+                    @else
+                        <span class="badge-tagihan">{{ strtoupper($order->paymentStatusLabel()) }}</span>
+                    @endif
+                </div>
             </td>
         </tr>
     </table>
@@ -128,7 +144,11 @@
                 @foreach ($order->payments()->where('status', \App\Models\Order::PAYMENT_PAID)->orderBy('id')->get() as $receiptPayment)
                     {{ $receiptPayment->purposeLabel() }} ({{ $receiptPayment->paymentTypeLabel() }}): Rp {{ number_format($receiptPayment->gross_amount, 0, ',', '.') }}<br>
                 @endforeach
-                Tanggal Bayar: {{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB<br>
+                @if ($order->isPaid())
+                    Tanggal Bayar: {{ ($order->paid_at ?? $order->updated_at)->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB<br>
+                @else
+                    Tanggal Pesanan: {{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB<br>
+                @endif
                 Status Pesanan: {{ $order->statusLabel() }}
             </td>
         </tr>
@@ -188,10 +208,25 @@
                 {{ $order->isPickup() ? 'Gratis' : ($order->shipping_cost !== null ? 'Rp '.number_format($order->shipping_cost, 0, ',', '.') : 'Konfirmasi WA') }}
             </td>
         </tr>
-        <tr class="total-row">
-            <td>Total Dibayar</td>
-            <td class="text-right">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
-        </tr>
+        @if ($order->isPaid())
+            <tr class="total-row">
+                <td>Total Dibayar</td>
+                <td class="text-right">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+            </tr>
+        @else
+            <tr>
+                <td><strong>Total Tagihan</strong></td>
+                <td class="text-right"><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></td>
+            </tr>
+            <tr>
+                <td>Sudah Dibayar</td>
+                <td class="text-right">Rp {{ number_format((int) $order->amount_paid, 0, ',', '.') }}</td>
+            </tr>
+            <tr class="total-row">
+                <td>Sisa Pembayaran</td>
+                <td class="text-right">Rp {{ number_format($order->remainingAmount(), 0, ',', '.') }}</td>
+            </tr>
+        @endif
     </table>
 
     <div class="footer">

@@ -47,6 +47,13 @@ class ReceiptService
             ->download("Receipt-{$order->order_number}.pdf");
     }
 
+    public function streamPdf(Order $order): Response
+    {
+        return Pdf::loadView('pdf.order-receipt', $this->buildViewData($order))
+            ->setPaper('a4')
+            ->stream("Nota-{$order->order_number}.pdf");
+    }
+
     private function resolveLogoDataUri(string $siteLogo): ?string
     {
         if ($siteLogo === '' || ! str_starts_with($siteLogo, '/storage/')) {

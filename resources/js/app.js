@@ -393,7 +393,10 @@ function initAdminDrawer() {
         return;
     }
 
+    let wasOpened = false;
+
     async function openDrawer() {
+        wasOpened = true;
         drawer.showModal();
 
         if (!CSS.supports('scroll-initial-target', 'nearest')) {
@@ -417,6 +420,10 @@ function initAdminDrawer() {
             drawer.close();
         }
         openBtn.setAttribute('aria-expanded', 'false');
+        if (wasOpened) {
+            wasOpened = false;
+            openBtn.focus();
+        }
     }
 
     const visibleThreshold = 1 / Math.max(1, window.innerWidth);
@@ -577,9 +584,99 @@ function initXenditCheckout() {
     }
 }
 
+function initAdminConfirmDialogs() {
+    const dialog = document.getElementById('admin-confirm-dialog');
+    if (!dialog) {
+        return;
+    }
+
+    const titleEl = dialog.querySelector('[data-confirm-dialog-title]');
+    const messageEl = dialog.querySelector('[data-confirm-dialog-message]');
+    const acceptBtn = dialog.querySelector('[data-confirm-dialog-accept]');
+    const cancelBtn = dialog.querySelector('[data-confirm-dialog-cancel]');
+
+    let pendingForm = null;
+    let activeTrigger = null;
+
+    const baseAcceptClasses = 'inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-bold text-white cursor-pointer';
+
+    function closeDialog() {
+        if (dialog.open) {
+            dialog.close();
+        }
+    }
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+            return;
+        }
+
+        if (form.dataset.confirmed === 'true') {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pendingForm = form;
+        activeTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+        if (titleEl) {
+            titleEl.textContent = form.dataset.confirmTitle || 'Konfirmasi tindakan';
+        }
+        if (messageEl) {
+            messageEl.textContent = form.dataset.confirm || '';
+        }
+        if (acceptBtn) {
+            acceptBtn.textContent = form.dataset.confirmButton || 'Ya, lanjutkan';
+            const toneClass = form.dataset.confirmTone === 'danger'
+                ? 'bg-magenta hover:bg-magenta-deep'
+                : 'bg-ink hover:bg-ink-deep';
+            acceptBtn.className = `${baseAcceptClasses} ${toneClass}`;
+        }
+
+        dialog.showModal();
+    }, true);
+
+    acceptBtn?.addEventListener('click', () => {
+        const form = pendingForm;
+        pendingForm = null;
+        activeTrigger = null;
+        if (!form) {
+            closeDialog();
+            return;
+        }
+
+        form.dataset.confirmed = 'true';
+        closeDialog();
+        form.requestSubmit();
+    });
+
+    cancelBtn?.addEventListener('click', () => {
+        pendingForm = null;
+        closeDialog();
+    });
+
+    dialog.addEventListener('close', () => {
+        pendingForm = null;
+        if (activeTrigger) {
+            const trigger = activeTrigger;
+            activeTrigger = null;
+            trigger.focus();
+        }
+    });
+
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('form[data-confirm][data-confirmed="true"]').forEach((form) => {
+            delete form.dataset.confirmed;
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initCarousels();
     initDialogLightDismissFallback();
     initAdminDrawer();
+    initAdminConfirmDialogs();
     initXenditCheckout();
 });

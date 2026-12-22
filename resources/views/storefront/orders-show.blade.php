@@ -100,7 +100,12 @@
                                 </div>
 
                                 {{-- File Desain Status & Action --}}
-                                @if (! $item->hasDesignFile() && ! $item->isMissingDesignFile())
+                                @if ($item->isFileApprovedViaWhatsapp())
+                                    <div class="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5">
+                                        <p class="text-xs font-bold text-ink">File desain diterima via WhatsApp</p>
+                                        <p class="mt-1 text-xs text-stone-700">Sudah dicek toko, siap dicetak.</p>
+                                    </div>
+                                @elseif (! $item->hasDesignFile() && ! $item->isMissingDesignFile())
                                     <p class="mt-3 text-xs text-stone-600">Tidak perlu file desain.</p>
                                 @else
                                 <div class="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5">

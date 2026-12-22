@@ -10,6 +10,8 @@ class ReviewDesignFileRequest extends FormRequest
 {
     public const APPROVE = 'ok';
 
+    public const APPROVE_WHATSAPP = 'whatsapp';
+
     public const REVISE = 'revisi';
 
     public function authorize(): bool
@@ -30,7 +32,7 @@ class ReviewDesignFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'keputusan' => ['required', Rule::in([self::APPROVE, self::REVISE])],
+            'keputusan' => ['required', Rule::in([self::APPROVE, self::APPROVE_WHATSAPP, self::REVISE])],
             'catatan' => ['nullable', 'string', 'max:500', Rule::requiredIf($this->input('keputusan') === self::REVISE)],
         ];
     }

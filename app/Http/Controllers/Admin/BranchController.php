@@ -71,7 +71,7 @@ class BranchController extends Controller
             'phone' => $data['phone'],
             'whatsapp' => $this->normalizeWhatsapp((string) $data['whatsapp']),
             'operational_hours' => $data['operational_hours'],
-            'google_maps_url' => $data['google_maps_url'] ?? null,
+            'google_maps_url' => array_key_exists('google_maps_url', $data) ? ($data['google_maps_url'] ?: null) : $branch->google_maps_url,
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'is_main' => $request->boolean('is_main'),
             'is_active' => $request->boolean('is_active'),

@@ -37,6 +37,8 @@ class OrderItem extends Model
 
     public const FILE_APPROVED = 'approved';
 
+    public const FILE_APPROVED_WHATSAPP = 'approved_whatsapp';
+
     public const FILE_REVISION = 'revision';
 
     protected function casts(): array
@@ -71,6 +73,40 @@ class OrderItem extends Model
         return filled($this->design_file_path);
     }
 
+    public function previewMimeType(): ?string
+    {
+        if (! $this->hasDesignFile()) {
+            return null;
+        }
+
+        $extension = strtolower((string) pathinfo((string) ($this->design_file_name ?: $this->design_file_path), PATHINFO_EXTENSION));
+
+        return match ($extension) {
+            'pdf' => 'application/pdf',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            '' => match (strtolower(trim((string) $this->design_file_mime))) {
+                'application/pdf' => 'application/pdf',
+                'image/jpeg', 'image/jpg' => 'image/jpeg',
+                'image/png' => 'image/png',
+                'image/webp' => 'image/webp',
+                default => null,
+            },
+            default => null,
+        };
+    }
+
+    public function isPreviewableDesignFile(): bool
+    {
+        return $this->previewMimeType() !== null;
+    }
+
+    public function isImageDesignFile(): bool
+    {
+        return in_array($this->previewMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true);
+    }
+
     public function needsDesignFile(): bool
     {
         return (bool) ($this->product?->requires_design_file ?? true);
@@ -78,7 +114,12 @@ class OrderItem extends Model
 
     public function isFileApproved(): bool
     {
-        return $this->file_review_status === self::FILE_APPROVED;
+        return in_array($this->file_review_status, [self::FILE_APPROVED, self::FILE_APPROVED_WHATSAPP], true);
+    }
+
+    public function isFileApprovedViaWhatsapp(): bool
+    {
+        return $this->file_review_status === self::FILE_APPROVED_WHATSAPP;
     }
 
     public function needsFileRevision(): bool
@@ -95,11 +136,13 @@ class OrderItem extends Model
     }
 
     /**
-     * Siap dicetak: tidak butuh file, atau filenya sudah disetujui toko.
+     * Siap dicetak: tidak butuh file, diterima via WhatsApp, atau file unggahan sudah disetujui toko.
      */
     public function isReadyToPrint(): bool
     {
-        return ! $this->needsDesignFile() || ($this->hasDesignFile() && $this->isFileApproved());
+        return ! $this->needsDesignFile()
+            || $this->isFileApprovedViaWhatsapp()
+            || ($this->hasDesignFile() && $this->isFileApproved());
     }
 
     /**
@@ -149,10 +192,10 @@ class OrderItem extends Model
     }
 
     /**
-     * Item yang wajib punya file desain tapi belum diunggah. Barang ATK tidak butuh file.
+     * Item yang wajib punya file desain tapi belum diunggah dan belum dikonfirmasi lewat WhatsApp. Barang ATK tidak butuh file.
      */
     public function isMissingDesignFile(): bool
     {
-        return ($this->product?->requires_design_file ?? true) && ! $this->hasDesignFile();
+        return $this->needsDesignFile() && ! $this->hasDesignFile() && ! $this->isFileApprovedViaWhatsapp();
     }
 }

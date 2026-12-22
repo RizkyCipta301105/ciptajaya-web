@@ -392,6 +392,31 @@ class Order extends Model
         return $this->items->every(fn (OrderItem $item): bool => $item->isReadyToPrint());
     }
 
+    /**
+     * Majukan status dari Menunggu File begitu semua item yang wajib file sudah terpenuhi.
+     */
+    public function advanceFromWaitingFileIfReady(): void
+    {
+        if ($this->status !== self::STATUS_WAITING_FILE) {
+            return;
+        }
+
+        $items = $this->items()->with('product:id,requires_design_file')->get();
+        if ($items->contains(fn (OrderItem $item): bool => $item->isMissingDesignFile())) {
+            return;
+        }
+
+        $nextStatus = match (true) {
+            // Lunas online: Dibayar, lalu admin mengecek file sebelum memproses.
+            $this->isPaid() && ! $this->isCashPayment() && ! $this->requiresDownPayment() => self::STATUS_PAID,
+            // Sudah boleh dikerjakan (tunai, DP masuk, atau lunas): masuk antrean.
+            $this->canEnterQueue() => self::STATUS_QUEUED,
+            default => self::STATUS_WAITING_PAYMENT,
+        };
+
+        $this->update(['status' => $nextStatus]);
+    }
+
     public function recalculateTotalAmount(): int
     {
         $this->loadMissing('items');

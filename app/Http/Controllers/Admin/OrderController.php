@@ -9,12 +9,16 @@ use App\Http\Requests\Admin\ReviewDesignFileRequest;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Setting;
 use App\Services\OrderPaymentService;
+use App\Services\ReceiptService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
@@ -67,7 +71,7 @@ class OrderController extends Controller
         if (str_starts_with($digits, '0')) {
             $digits = '62'.substr($digits, 1);
         }
-        $waMessage = rawurlencode("Halo {$order->recipient_name}, kami dari Cipta Jaya Printing ingin mengonfirmasi pesanan {$order->order_number} (Status: {$order->statusLabel()}).");
+        $waMessage = rawurlencode($this->buildWhatsAppMessage($order));
         $whatsappUrl = $digits !== '' ? "https://wa.me/{$digits}?text={$waMessage}" : null;
 
         return view('admin.orders.show', [
@@ -111,11 +115,37 @@ class OrderController extends Controller
 
     public function reviewFile(ReviewDesignFileRequest $request, Order $order, OrderItem $item): RedirectResponse
     {
-        if ($item->order_id !== $order->id || ! $item->hasDesignFile()) {
+        if ($item->order_id !== $order->id) {
             abort(404);
         }
 
-        $approved = $request->validated('keputusan') === ReviewDesignFileRequest::APPROVE;
+        $item->loadMissing('product:id,requires_design_file');
+        $decision = $request->validated('keputusan');
+
+        if ($decision === ReviewDesignFileRequest::APPROVE_WHATSAPP) {
+            if (! $item->needsDesignFile() || $item->hasDesignFile()) {
+                abort(404);
+            }
+
+            $item->update([
+                'file_review_status' => OrderItem::FILE_APPROVED_WHATSAPP,
+                'file_review_note' => null,
+                'file_reviewed_at' => now(),
+                'file_reviewed_by' => $request->user()->id,
+            ]);
+
+            $order->advanceFromWaitingFileIfReady();
+
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('success', "File {$item->product_name} ditandai sudah diterima via WhatsApp dan siap cetak.");
+        }
+
+        if (! $item->hasDesignFile()) {
+            abort(404);
+        }
+
+        $approved = $decision === ReviewDesignFileRequest::APPROVE;
 
         $item->update([
             'file_review_status' => $approved ? OrderItem::FILE_APPROVED : OrderItem::FILE_REVISION,
@@ -131,6 +161,30 @@ class OrderController extends Controller
         return redirect()->route('admin.orders.show', $order)->with('success', $message);
     }
 
+    public function previewDesign(Order $order, OrderItem $item): StreamedResponse
+    {
+        if ($item->order_id !== $order->id || ! $item->design_file_path) {
+            abort(404);
+        }
+
+        $mime = $item->previewMimeType();
+        if ($mime === null || ! Storage::disk('local')->exists($item->design_file_path)) {
+            abort(404);
+        }
+
+        $fileName = $item->design_file_name ?: basename($item->design_file_path);
+
+        return Storage::disk('local')->response(
+            $item->design_file_path,
+            $fileName,
+            [
+                'Content-Type' => $mime,
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+            'inline',
+        );
+    }
+
     public function downloadDesign(Order $order, OrderItem $item): StreamedResponse
     {
         if ($item->order_id !== $order->id || ! $item->design_file_path) {
@@ -144,5 +198,44 @@ class OrderController extends Controller
         $downloadName = $item->design_file_name ?: basename($item->design_file_path);
 
         return Storage::disk('local')->download($item->design_file_path, $downloadName);
+    }
+
+    public function downloadReceipt(Request $request, Order $order, ReceiptService $receiptService): Response
+    {
+        if ($order->status === Order::STATUS_CANCELLED) {
+            abort(404);
+        }
+
+        return $request->boolean('inline')
+            ? $receiptService->streamPdf($order)
+            : $receiptService->downloadPdf($order);
+    }
+
+    private function buildWhatsAppMessage(Order $order): string
+    {
+        $siteName = Setting::getValue('site_name', 'Cipta Jaya Printing');
+        $rupiah = fn (int $amount): string => 'Rp '.number_format($amount, 0, ',', '.');
+        $greeting = "Halo {$order->recipient_name}, kami dari {$siteName} terkait pesanan {$order->order_number}.";
+
+        $revisionItems = $order->items->filter(fn (OrderItem $item): bool => $item->needsFileRevision());
+        if ($revisionItems->isNotEmpty()) {
+            $notes = $revisionItems
+                ->map(fn (OrderItem $item): string => $item->product_name.($item->file_review_note ? " ({$item->file_review_note})" : ''))
+                ->join('; ');
+
+            return "{$greeting} Ada file desain yang perlu direvisi sebelum dicetak: {$notes}. Mohon kirim ulang file perbaikannya lewat halaman pesanan atau chat ini ya.";
+        }
+
+        return match ($order->status) {
+            Order::STATUS_WAITING_FILE => "{$greeting} File desain untuk pesanan ini belum kami terima. Silakan unggah di halaman pesanan atau kirim lewat WhatsApp ini agar bisa segera kami kerjakan.",
+            Order::STATUS_WAITING_PAYMENT => $order->requiresDownPayment() && ! $order->isDownPaymentSettled()
+                ? "{$greeting} Pesanan membutuhkan DP {$rupiah($order->nextPaymentAmount())} sebelum bisa masuk antrean pengerjaan. Silakan selesaikan pembayaran di halaman pesanan atau datang ke toko."
+                : "{$greeting} Menunggu pembayaran sebesar {$rupiah($order->remainingAmount())}. Silakan selesaikan pembayaran agar pesanan bisa segera kami kerjakan.",
+            Order::STATUS_READY_OR_SHIPPED => $order->remainingAmount() > 0
+                ? "{$greeting} Pesanan kamu sudah siap diambil di toko. Sisa pembayaran saat ambil: {$rupiah($order->remainingAmount())}. Terima kasih."
+                : "{$greeting} Pesanan kamu sudah siap diambil di toko. Pembayaran sudah lunas. Terima kasih.",
+            Order::STATUS_PROCESSING => "{$greeting} Pesanan kamu saat ini sedang kami kerjakan. Kami kabari lagi begitu sudah siap diambil.",
+            default => "Halo {$order->recipient_name}, kami dari {$siteName} ingin mengonfirmasi pesanan {$order->order_number} (Status: {$order->statusLabel()}).",
+        };
     }
 }

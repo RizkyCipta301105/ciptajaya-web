@@ -73,7 +73,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
     Route::post('/orders/{order}/tunai', [AdminOrderController::class, 'receiveCash'])->name('orders.cash');
     Route::post('/orders/{order}/items/{item}/cek-file', [AdminOrderController::class, 'reviewFile'])->name('orders.items.review');
+    Route::get('/orders/{order}/items/{item}/preview', [AdminOrderController::class, 'previewDesign'])->name('orders.items.preview');
     Route::get('/orders/{order}/items/{item}/file', [AdminOrderController::class, 'downloadDesign'])->name('orders.items.download');
+    Route::get('/orders/{order}/receipt', [AdminOrderController::class, 'downloadReceipt'])->name('orders.receipt');
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/ekspor', [ReportController::class, 'export'])->name('reports.export');
     Route::resource('pengeluaran', ExpenseController::class)

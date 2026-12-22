@@ -149,6 +149,79 @@ class FileReviewAndQueueNumberTest extends TestCase
             ->assertSessionHasNoErrors();
     }
 
+    public function test_admin_can_confirm_design_file_received_via_whatsapp(): void
+    {
+        $this->addToCart('print-warna', 2);
+        $this->checkout();
+
+        $order = Order::where('user_id', $this->customer->id)->latest('id')->firstOrFail();
+        $item = $order->items()->firstOrFail();
+
+        $this->assertSame(Order::STATUS_WAITING_FILE, $order->status);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('File belum diunggah di web')
+            ->assertSee('File diterima via WhatsApp');
+
+        $this->actingAs($this->customer)
+            ->post(route('admin.orders.items.review', [$order, $item]), ['keputusan' => 'whatsapp'])
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.orders.items.review', [$order, $item]), ['keputusan' => 'whatsapp'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHas('success');
+
+        $order->refresh();
+        $item->refresh();
+
+        $this->assertTrue($item->isFileApproved());
+        $this->assertTrue($item->isFileApprovedViaWhatsapp());
+        $this->assertFalse($item->isMissingDesignFile());
+        $this->assertFalse($item->acceptsUpload());
+        $this->assertSame($this->admin->id, $item->file_reviewed_by);
+        $this->assertSame(Order::STATUS_QUEUED, $order->status);
+        $this->assertTrue($order->isReadyToPrint());
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.orders.status', $order), ['status' => Order::STATUS_PROCESSING])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(Order::STATUS_PROCESSING, $order->fresh()->status);
+
+        $this->actingAs($this->customer)
+            ->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('File desain diterima via WhatsApp')
+            ->assertSee('Sudah dicek toko, siap dicetak.')
+            ->assertDontSee('Upload file desain');
+
+        $this->actingAs($this->customer)
+            ->post(route('orders.items.upload', [$order, $item]), [
+                'design_file' => UploadedFile::fake()->create('susulan.pdf', 200, 'application/pdf'),
+            ])
+            ->assertSessionHas('error');
+    }
+
+    public function test_whatsapp_confirmation_returns_404_when_file_already_exists_or_not_required(): void
+    {
+        [$orderWithFile, $fileItem] = $this->cashOrderWithFile('print-warna');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.orders.items.review', [$orderWithFile, $fileItem]), ['keputusan' => 'whatsapp'])
+            ->assertNotFound();
+
+        $this->addToCart('pulpen-standar', 2);
+        $this->checkout();
+        $atkOrder = Order::where('user_id', $this->customer->id)->latest('id')->firstOrFail();
+        $atkItem = $atkOrder->items()->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.orders.items.review', [$atkOrder, $atkItem]), ['keputusan' => 'whatsapp'])
+            ->assertNotFound();
+    }
+
     public function test_customer_sees_queue_number(): void
     {
         [$first] = $this->cashOrderWithFile('print-warna');

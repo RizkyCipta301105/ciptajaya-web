@@ -12,11 +12,11 @@
 
 @section('content')
     <div class="mb-4">
-        <a href="{{ route('admin.expenses.index') }}" class="inline-flex min-h-11 items-center text-sm font-bold text-ink hover:underline">&larr; Kembali ke daftar pengeluaran</a>
+        <a href="{{ route('admin.expenses.index') }}" class="inline-flex min-h-11 items-center text-xs font-bold text-ink underline underline-offset-4 hover:text-magenta">Kembali ke daftar pengeluaran</a>
     </div>
 
     @if ($errors->any())
-        <p role="alert" class="mb-4 max-w-2xl rounded-xl border border-magenta bg-magenta-tint px-4 py-3 text-sm font-semibold text-magenta-deep">
+        <p role="alert" class="mb-4 max-w-2xl rounded-lg border border-magenta bg-magenta-tint px-4 py-3 text-sm font-semibold text-magenta-deep">
             Pengeluaran belum tersimpan. Periksa isian yang ditandai di bawah.
         </p>
     @endif
@@ -27,7 +27,7 @@
         x-data="{ loading: false }"
         x-on:submit="loading = true"
         x-on:pageshow.window="loading = false"
-        class="max-w-2xl space-y-5 rounded-2xl border border-stone-200 bg-white p-5"
+        class="max-w-2xl space-y-5 rounded-lg border border-stone-300 bg-white p-5 sm:p-6"
         novalidate
     >
         @csrf
