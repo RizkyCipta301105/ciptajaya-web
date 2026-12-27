@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\BackupService;
+use App\Support\AuditLogger;
 use Illuminate\Console\Command;
 use RuntimeException;
 
@@ -17,10 +18,20 @@ class BackupCommand extends Command
         try {
             $result = $backups->create();
         } catch (RuntimeException $exception) {
+            AuditLogger::record('ops.backup_failed', [
+                'reason' => $exception->getMessage(),
+            ], 'error');
+
             $this->components->error('Backup gagal: '.$exception->getMessage());
 
             return self::FAILURE;
         }
+
+        AuditLogger::record('ops.backup_completed', [
+            'database_file' => basename($result['database']),
+            'files_archive' => $result['files'] ? basename($result['files']) : null,
+            'pruned_count' => count($result['deleted']),
+        ]);
 
         $this->components->info('Backup selesai.');
         $this->components->twoColumnDetail('Database', basename($result['database']));

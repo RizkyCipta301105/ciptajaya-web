@@ -12,6 +12,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality:
+    name: Code style & dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, fileinfo, gd, zip
+          coverage: none
+
+      - name: Install dependensi PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Cek gaya kode (Laravel Pint)
+        run: php vendor/bin/pint --test
+
+      - name: Audit dependensi Composer
+        run: |
+          output=$(composer audit --no-interaction --format=summary 2>&1 || true)
+          echo "$output"
+          {
+            echo "### Composer Audit Summary"
+            echo '```text'
+            echo "$output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   test:
     name: Test (SQLite)
     runs-on: ubuntu-latest
@@ -236,6 +267,16 @@ jobs:
           docker run --rm -e CACHE_STORE=array --entrypoint sh printshop-app:ci -c \
             'mysqldump --version && mysql --version && test -f /var/www/html/public/build/manifest.json && php artisan schedule:list'
 
+      - name: Scan keamanan image runtime (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: printshop-app:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
       - name: Build image web (Nginx)
         uses: docker/build-push-action@v6
         with:
@@ -253,3 +294,13 @@ jobs:
           test -n "$user" && test "$user" != "root" && test "$user" != "0"
           docker run --rm --add-host app:127.0.0.1 --entrypoint sh printshop-web:ci -c \
             'test -f /var/www/html/public/build/manifest.json && nginx -t'
+
+      - name: Scan keamanan image web (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: printshop-web:ci
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH

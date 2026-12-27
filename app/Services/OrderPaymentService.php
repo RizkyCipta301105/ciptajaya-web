@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\AuditLogger;
 use App\Support\CacheKeys;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -89,6 +90,17 @@ class OrderPaymentService
         }
 
         $order->save();
+
+        AuditLogger::record('payment.recorded', [
+            'order_number' => $order->order_number,
+            'payment_id' => $payment->id,
+            'method' => $method,
+            'purpose' => $purpose,
+            'amount' => $amount,
+            'payment_status' => $order->payment_status,
+            'became_paid' => $becamePaid,
+            'received_by_user_id' => $receivedBy?->id,
+        ]);
 
         CacheKeys::forgetDashboardSummary();
 

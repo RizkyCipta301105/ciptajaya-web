@@ -171,6 +171,14 @@ Pratinjau file yang akan dihapus tanpa mengubah data:
 php artisan orders:prune-design-files --days=30 --dry-run
 ```
 
+### Observability dan keamanan
+
+- Correlation ID (`X-Request-Id`): `RequestIdMiddleware` memvalidasi atau membuat UUID baru per request, mengirimkannya kembali di response header, menyisipkannya ke Laravel `Context`, dan mencatat log `http.slow_request` bila durasi melebihi ambang (default 1000 ms).
+- Structured JSON logging: channel `stderr_json` di `config/logging.php` memakai `Monolog\Formatter\JsonFormatter` dan menjadi default di Docker Compose.
+- Audit log transaksi dan keamanan: `App\Support\AuditLogger` mencatat event penting (`payment.recorded`, `order.status_updated`, `order.file_reviewed`, `webhook.xendit_processed`, `auth.two_factor_*`, `ops.backup_*`, `ops.restore_*`, `ops.design_files_pruned`) sembari menyaring field sensitif (`password`, `secret`, `token`, `recovery_codes`).
+- Security headers: `SecurityHeadersMiddleware` menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Permitted-Cross-Domain-Policies`, serta `Strict-Transport-Security` saat request HTTPS.
+- Rate limit endpoint sensitif: `login` (5/menit), `checkout` (10/menit), `payment-initiate` (15/menit), `design-upload` (15/menit), dan `xendit-webhook` (60/menit).
+
 ## Konfigurasi `.env`
 
 ```dotenv
@@ -235,7 +243,7 @@ Setelah webhook masuk, status bayar jadi **DP Dibayar** atau **Lunas**, dan pesa
 php artisan test
 ```
 
-Status terakhir: 194 test lulus. GitHub Actions menjalankan 4 job di setiap push dan pull request: `Test (SQLite)`, `Backup dan restore (MySQL)`, `Rollback migrasi (MySQL)`, dan `Docker build & compose` (lihat [`docs/devops.md`](docs/devops.md)).
+Status terakhir: 200 test lulus. GitHub Actions menjalankan 5 job di setiap push dan pull request: `Code style & dependency audit`, `Test (SQLite)`, `Backup dan restore (MySQL)`, `Rollback migrasi (MySQL)`, dan `Docker build & compose` termasuk scan kerentanan image Trivy (lihat [`docs/devops.md`](docs/devops.md)).
 
 ## Dokumen
 

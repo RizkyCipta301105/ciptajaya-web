@@ -12,6 +12,7 @@ use App\Models\OrderItem;
 use App\Models\Setting;
 use App\Services\OrderPaymentService;
 use App\Services\ReceiptService;
+use App\Support\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,7 +85,16 @@ class OrderController extends Controller
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
     {
         // Ubah status hanya mengubah tahap kerja. Uang masuk dicatat lewat Xendit atau tombol terima tunai.
-        $order->update(['status' => (string) $request->validated()['status']]);
+        $previousStatus = $order->status;
+        $newStatus = (string) $request->validated()['status'];
+        $order->update(['status' => $newStatus]);
+
+        AuditLogger::record('order.status_updated', [
+            'order_number' => $order->order_number,
+            'from_status' => $previousStatus,
+            'to_status' => $newStatus,
+            'actor_id' => $request->user()?->id,
+        ]);
 
         $backTo = $request->validated('kembali') === 'antrean'
             ? route('admin.queue.index')
@@ -134,6 +144,14 @@ class OrderController extends Controller
                 'file_reviewed_by' => $request->user()->id,
             ]);
 
+            AuditLogger::record('order.file_reviewed', [
+                'order_number' => $order->order_number,
+                'order_item_id' => $item->id,
+                'decision' => $decision,
+                'file_review_status' => OrderItem::FILE_APPROVED_WHATSAPP,
+                'actor_id' => $request->user()?->id,
+            ]);
+
             $order->advanceFromWaitingFileIfReady();
 
             return redirect()
@@ -147,11 +165,21 @@ class OrderController extends Controller
 
         $approved = $decision === ReviewDesignFileRequest::APPROVE;
 
+        $reviewStatus = $approved ? OrderItem::FILE_APPROVED : OrderItem::FILE_REVISION;
+
         $item->update([
-            'file_review_status' => $approved ? OrderItem::FILE_APPROVED : OrderItem::FILE_REVISION,
+            'file_review_status' => $reviewStatus,
             'file_review_note' => $approved ? null : $request->validated('catatan'),
             'file_reviewed_at' => now(),
             'file_reviewed_by' => $request->user()->id,
+        ]);
+
+        AuditLogger::record('order.file_reviewed', [
+            'order_number' => $order->order_number,
+            'order_item_id' => $item->id,
+            'decision' => $decision,
+            'file_review_status' => $reviewStatus,
+            'actor_id' => $request->user()?->id,
         ]);
 
         $message = $approved

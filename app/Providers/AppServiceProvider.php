@@ -40,6 +40,22 @@ class AppServiceProvider extends ServiceProvider
             ));
         });
 
+        RateLimiter::for('checkout', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('design-upload', function (Request $request): Limit {
+            return Limit::perMinute(15)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('payment-initiate', function (Request $request): Limit {
+            return Limit::perMinute(15)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('xendit-webhook', function (Request $request): Limit {
+            return Limit::perMinute(60)->by((string) $request->ip());
+        });
+
         View::composer(['layouts.storefront', 'layouts.guest', 'storefront.*'], function (BladeView $view): void {
             $request = request();
 

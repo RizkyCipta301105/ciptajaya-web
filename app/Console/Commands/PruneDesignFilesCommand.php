@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Support\AuditLogger;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
@@ -90,6 +91,13 @@ class PruneDesignFilesCommand extends Command
         }
 
         $this->info("Selesai: {$deletedFiles} file dihapus, {$updatedItems} item diperbarui, {$deletedDirs} folder kosong dibersihkan.");
+
+        AuditLogger::record('ops.design_files_pruned', [
+            'days' => $days,
+            'deleted_files' => $deletedFiles,
+            'updated_items' => $updatedItems,
+            'deleted_dirs' => $deletedDirs,
+        ]);
 
         return self::SUCCESS;
     }

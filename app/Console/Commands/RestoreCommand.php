@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\BackupService;
+use App\Support\AuditLogger;
 use Illuminate\Console\Command;
 use RuntimeException;
 
@@ -29,11 +30,22 @@ class RestoreCommand extends Command
         try {
             $result = $backups->restore($file, withFiles: ! $this->option('database-only'));
         } catch (RuntimeException $exception) {
+            AuditLogger::record('ops.restore_failed', [
+                'file' => basename($file),
+                'reason' => $exception->getMessage(),
+            ], 'error');
+
             $this->components->error('Restore gagal: '.$exception->getMessage());
             $this->listAvailable($backups);
 
             return self::FAILURE;
         }
+
+        AuditLogger::record('ops.restore_completed', [
+            'database_file' => $result['database'] ? basename($result['database']) : null,
+            'files_archive' => $result['files'] ? basename($result['files']) : null,
+            'database_only' => (bool) $this->option('database-only'),
+        ]);
 
         $this->components->info('Restore selesai.');
         $this->components->twoColumnDetail('Database', $result['database'] ? basename($result['database']) : 'Tidak diubah');

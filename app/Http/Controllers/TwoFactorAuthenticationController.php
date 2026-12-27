@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\TwoFactorService;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -89,6 +90,11 @@ class TwoFactorAuthenticationController extends Controller
             'two_factor_confirmed_at' => now(),
         ])->save();
 
+        AuditLogger::record('auth.two_factor_confirmed', [
+            'user_id' => $user->id,
+            'role' => $user->role,
+        ]);
+
         // Disimpan di flash session: tampil sekali, hilang saat halaman dimuat ulang.
         return back()->with('two_factor_recovery_codes', $codes);
     }
@@ -115,6 +121,11 @@ class TwoFactorAuthenticationController extends Controller
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
+
+        AuditLogger::record('auth.two_factor_disabled', [
+            'user_id' => $user->id,
+            'role' => $user->role,
+        ]);
 
         return back()->with('status', 'two-factor-disabled');
     }

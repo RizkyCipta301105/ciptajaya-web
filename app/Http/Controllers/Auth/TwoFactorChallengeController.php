@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\TwoFactorService;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -75,6 +76,13 @@ class TwoFactorChallengeController extends Controller
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([$errorField => $errorMessage]);
+        }
+
+        if ($recoveryCode !== '') {
+            AuditLogger::record('auth.two_factor_recovery_used', [
+                'user_id' => $user->id,
+                'role' => $user->role,
+            ], 'warning');
         }
 
         RateLimiter::clear($key);

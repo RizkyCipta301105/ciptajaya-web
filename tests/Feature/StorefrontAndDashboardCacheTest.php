@@ -378,6 +378,8 @@ class StorefrontAndDashboardCacheTest extends TestCase
     public function test_cart_orders_queue_reports_and_customer_pages_are_never_cached(): void
     {
         config()->set('cache.default', 'database');
+        // Pisahkan counter rate limiter agar assertion tabel cache hanya memeriksa key cache aplikasi.
+        config()->set('cache.limiter', 'array');
         Cache::purge();
         DB::table('cache')->delete();
 

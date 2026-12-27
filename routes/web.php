@@ -38,24 +38,32 @@ Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/cart/{itemKey}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{itemKey}', [CartController::class, 'destroy'])->name('cart.destroy');
 
-Route::post('/xendit/webhook', [XenditWebhookController::class, 'handle'])->name('xendit.webhook');
+Route::post('/xendit/webhook', [XenditWebhookController::class, 'handle'])
+    ->middleware('throttle:xendit-webhook')
+    ->name('xendit.webhook');
 
 // Verifikasi email tidak wajib untuk pesan: pelanggan toko dihubungi lewat nomor HP.
 // Email tetap diverifikasi untuk reset kata sandi dan receipt (pengingat di /pesanan dan profil).
 Route::middleware(['auth'])->group(function (): void {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->middleware('throttle:checkout')
+        ->name('checkout.store');
 
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/pesanan/{order}/pay', [PaymentController::class, 'pay'])->name('orders.pay');
+    Route::post('/pesanan/{order}/pay', [PaymentController::class, 'pay'])
+        ->middleware('throttle:payment-initiate')
+        ->name('orders.pay');
     Route::get('/pesanan/{order}/payment-status', [PaymentController::class, 'status'])->name('orders.payment-status');
     // Halaman bayar tiruan untuk demo; 404 kalau PAYMENT_GATEWAY bukan "simulasi" atau bukan APP_ENV local.
     Route::get('/simulasi-bayar/{order}', [PaymentSimulationController::class, 'show'])->name('payment-simulation.show');
     Route::post('/simulasi-bayar/{order}', [PaymentSimulationController::class, 'complete'])->name('payment-simulation.complete');
     Route::get('/pesanan/{order}/receipt', [PaymentController::class, 'downloadReceipt'])->name('orders.receipt');
     Route::get('/pesanan/{order}/items/{item}/file', [OrderController::class, 'downloadDesign'])->name('orders.items.download');
-    Route::post('/pesanan/{order}/items/{item}/file', [OrderController::class, 'uploadDesign'])->name('orders.items.upload');
+    Route::post('/pesanan/{order}/items/{item}/file', [OrderController::class, 'uploadDesign'])
+        ->middleware('throttle:design-upload')
+        ->name('orders.items.upload');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
