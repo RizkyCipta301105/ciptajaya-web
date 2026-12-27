@@ -181,7 +181,7 @@ Setelah webhook masuk, status bayar jadi **DP Dibayar** atau **Lunas**, dan pesa
 php artisan test
 ```
 
-Status terakhir: 122 test lulus.
+Status terakhir: 133 test lulus. GitHub Actions menjalankan test ini di setiap push dan pull request, ditambah uji backup-restore dan rollback migrasi di MySQL (lihat [`docs/devops.md`](docs/devops.md)).
 
 ## Dokumen
 
@@ -189,6 +189,7 @@ Status terakhir: 122 test lulus.
 - [`docs/ringkasan-laporan.md`](docs/ringkasan-laporan.md): ringkasan fitur, riwayat pekerjaan, dan hasil test untuk laporan
 - [`docs/handoff-redesain.md`](docs/handoff-redesain.md): aturan desain, data toko, dan catatan pekerjaan
 - [`docs/foto-unsplash.md`](docs/foto-unsplash.md): sumber dan lisensi foto ilustrasi
+- [`docs/devops.md`](docs/devops.md): CI, backup dan restore, deploy staging/production, dan rollback
 - [`docs/screenshots`](docs/screenshots): screenshot halaman untuk laporan
 
 ## Yang belum selesai
