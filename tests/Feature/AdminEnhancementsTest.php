@@ -12,6 +12,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Once;
 use Tests\TestCase;
@@ -37,8 +38,13 @@ class AdminEnhancementsTest extends TestCase
         config()->set('auth.admin_password', 'temporary-test-pass');
 
         $this->seed(DatabaseSeeder::class);
+        Cache::flush();
 
         $this->admin = User::where('email', 'owner@tokoanda.com')->firstOrFail();
+        $this->admin->forceFill([
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ])->save();
         $this->customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
         $this->printWarna = Product::where('slug', 'print-warna')->firstOrFail();
         $this->spanduk = Product::where('slug', 'spanduk-flexi-china-280gr')->firstOrFail();
