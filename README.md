@@ -56,6 +56,7 @@ Dari 10 masalah klasik di kajian: 9 selesai, 1 di luar cakupan. Rincian per masa
 - Laporan (`/admin/laporan`): periode hari ini, 7 hari, bulan ini, atau rentang tanggal; omzet, omzet per hari, layanan terlaris, pengeluaran, laba kotor, dan ekspor CSV. Omzet dihitung dari pesanan lunas
 - Pengeluaran (`/admin/pengeluaran`): catat, ubah, dan hapus biaya toko per tanggal dan kategori
 - Kelola produk (termasuk tanda "Dikerjakan mitra" dan "Butuh file desain"), kategori, subkategori, banner, cabang, dan pengaturan toko
+- Keamanan akun: autentikasi dua faktor (2FA TOTP) wajib untuk akses panel admin, lengkap dengan kode pemulihan
 
 Screenshot tiap halaman ada di [`docs/screenshots`](docs/screenshots).
 
@@ -137,6 +138,39 @@ Untuk menghapus seluruh isi cache secara manual dari terminal:
 php artisan cache:clear
 ```
 
+### Pakai Docker Compose
+
+Stack multi-service tersedia di `compose.yaml` (`app`, `web`, `mysql`, `redis`, `worker`, dan `scheduler`). Image `app` (PHP-FPM) dan `web` (Nginx unprivileged) dibangun multi-stage tanpa root dari `Dockerfile`.
+
+```bash
+cp .env.docker.example .env
+docker compose up -d --build
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+Buka `http://localhost:8080`. Sebelum mematikan container, gunakan `docker compose down` tanpa `-v` agar data database, Redis, dan file desain tetap aman.
+
+### Healthcheck
+
+Endpoint publik `GET /health` memeriksa koneksi database, cache (tulis/baca/hapus probe key), dan izin tulis folder `storage/app` serta `storage/logs`.
+
+- Semua sehat: HTTP `200` dengan `{"status":"ok","checks":{...},"timestamp":"..."}`
+- Salah satu gagal: HTTP `503` dengan `{"status":"degraded",...}` tanpa membocorkan pesan error internal
+
+### Scheduler dan retensi file desain
+
+Jadwal otomatis didaftarkan di `routes/console.php` (dijalankan oleh service `scheduler` lewat `php artisan schedule:work` atau cron `schedule:run`):
+
+- `app:backup`: setiap hari pukul 02.00 WIB
+- `orders:prune-design-files --days=30`: setiap Minggu pukul 03.00 WIB untuk menghapus file desain pesanan selesai atau dibatalkan yang melewati masa retensi (nama file tetap disimpan untuk jejak audit)
+
+Pratinjau file yang akan dihapus tanpa mengubah data:
+
+```bash
+php artisan orders:prune-design-files --days=30 --dry-run
+```
+
 ## Konfigurasi `.env`
 
 ```dotenv
@@ -201,7 +235,7 @@ Setelah webhook masuk, status bayar jadi **DP Dibayar** atau **Lunas**, dan pesa
 php artisan test
 ```
 
-Status terakhir: 142 test lulus. GitHub Actions menjalankan test ini di setiap push dan pull request, ditambah uji backup-restore dan rollback migrasi di MySQL (lihat [`docs/devops.md`](docs/devops.md)).
+Status terakhir: 194 test lulus. GitHub Actions menjalankan 4 job di setiap push dan pull request: `Test (SQLite)`, `Backup dan restore (MySQL)`, `Rollback migrasi (MySQL)`, dan `Docker build & compose` (lihat [`docs/devops.md`](docs/devops.md)).
 
 ## Dokumen
 

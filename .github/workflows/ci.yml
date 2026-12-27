@@ -200,3 +200,56 @@ jobs:
         run: |
           php artisan migrate --force
           php artisan migrate:status
+
+  docker:
+    name: Docker build & compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validasi compose.yaml
+        run: docker compose --env-file .env.docker.example config --quiet
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image runtime (PHP-FPM)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          load: true
+          tags: printshop-app:ci
+          cache-from: type=gha,scope=runtime
+          cache-to: type=gha,mode=max,scope=runtime
+
+      - name: Verifikasi image runtime
+        run: |
+          user=$(docker image inspect printshop-app:ci --format '{{.Config.User}}')
+          echo "Runtime user: $user"
+          test "$user" = "appuser"
+          modules=$(docker run --rm --entrypoint php printshop-app:ci -m)
+          for ext in pdo_mysql redis gd zip intl bcmath "Zend OPcache" pcntl; do
+            echo "$modules" | grep -qi "^${ext}$" || { echo "Ekstensi tidak ditemukan: $ext"; exit 1; }
+          done
+          docker run --rm --entrypoint sh printshop-app:ci -c \
+            'mysqldump --version && mysql --version && test -f /var/www/html/public/build/manifest.json && php artisan schedule:list'
+
+      - name: Build image web (Nginx)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: web
+          load: true
+          tags: printshop-web:ci
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Verifikasi image web
+        run: |
+          user=$(docker image inspect printshop-web:ci --format '{{.Config.User}}')
+          echo "Web user: $user"
+          test -n "$user" && test "$user" != "root" && test "$user" != "0"
+          docker run --rm --add-host app:127.0.0.1 --entrypoint sh printshop-web:ci -c \
+            'test -f /var/www/html/public/build/manifest.json && nginx -t'

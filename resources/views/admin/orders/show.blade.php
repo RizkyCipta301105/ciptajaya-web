@@ -124,6 +124,8 @@
                                     </div>
                                 @elseif ($item->isFileApprovedViaWhatsapp())
                                     <span class="font-semibold text-ink">File diterima via WhatsApp (tidak diunggah ke web)</span>
+                                @elseif ($item->isDesignFilePruned())
+                                    <span class="font-semibold text-stone-700">File desain ({{ $item->design_file_name }}) sudah dibersihkan otomatis.</span>
                                 @elseif ($item->isMissingDesignFile())
                                     <span class="font-semibold text-magenta-deep">Belum ada file desain diunggah pelanggan</span>
                                 @else

@@ -192,10 +192,21 @@ class OrderItem extends Model
     }
 
     /**
+     * File desain pernah diunggah tapi sudah dibersihkan otomatis setelah masa retensi.
+     */
+    public function isDesignFilePruned(): bool
+    {
+        return ! $this->hasDesignFile() && filled($this->design_file_name);
+    }
+
+    /**
      * Item yang wajib punya file desain tapi belum diunggah dan belum dikonfirmasi lewat WhatsApp. Barang ATK tidak butuh file.
      */
     public function isMissingDesignFile(): bool
     {
-        return $this->needsDesignFile() && ! $this->hasDesignFile() && ! $this->isFileApprovedViaWhatsapp();
+        return $this->needsDesignFile()
+            && ! $this->hasDesignFile()
+            && ! $this->isDesignFilePruned()
+            && ! $this->isFileApprovedViaWhatsapp();
     }
 }

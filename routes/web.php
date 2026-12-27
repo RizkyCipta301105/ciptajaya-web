@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\SubcategoryController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
@@ -24,6 +25,8 @@ use App\Http\Controllers\TwoFactorAuthenticationController;
 use App\Http\Controllers\XenditWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/health', HealthCheckController::class)->name('health');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [CategoryController::class, 'index'])->name('catalog.index');
