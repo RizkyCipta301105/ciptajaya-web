@@ -233,7 +233,7 @@ jobs:
           for ext in pdo_mysql redis gd zip intl bcmath "Zend OPcache" pcntl; do
             echo "$modules" | grep -qi "^${ext}$" || { echo "Ekstensi tidak ditemukan: $ext"; exit 1; }
           done
-          docker run --rm --entrypoint sh printshop-app:ci -c \
+          docker run --rm -e CACHE_STORE=array --entrypoint sh printshop-app:ci -c \
             'mysqldump --version && mysql --version && test -f /var/www/html/public/build/manifest.json && php artisan schedule:list'
 
       - name: Build image web (Nginx)
