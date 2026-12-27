@@ -6,24 +6,35 @@ File yang terlibat:
 
 | File | Isi |
 | --- | --- |
-| `.github/workflows/ci.yml` | CI: test, uji backup-restore, uji rollback migrasi |
+| `.github/workflows/ci.yml` | CI: Pint & audit dependensi, test, backup-restore, rollback migrasi, Docker build & scan Trivy |
 | `.github/workflows/deploy.yml` | Deploy ke staging atau production lewat SSH |
 | `scripts/deploy.sh` | Langkah deploy yang dijalankan di server |
+| `Dockerfile`, `.dockerignore` | Build multi-stage 5 target (`runtime` PHP-FPM & `web` Nginx non-root) |
+| `compose.yaml`, `.env.docker.example` | Orkestrasi 6 service (`app`, `web`, `worker`, `scheduler`, `mysql`, `redis`) |
+| `docker/nginx/default.conf`, `docker/php/php.ini`, `docker/php/zz-app.conf`, `docker/entrypoint.sh` | Konfigurasi Nginx unprivileged, PHP-FPM, OPcache, dan entrypoint container |
+| `app/Http/Controllers/HealthCheckController.php` | Endpoint publik `GET /health` (cek DB, cache, izin tulis storage) |
 | `app/Console/Commands/BackupCommand.php` | `php artisan app:backup` |
 | `app/Console/Commands/RestoreCommand.php` | `php artisan app:restore` |
+| `app/Console/Commands/PruneDesignFilesCommand.php` | `php artisan orders:prune-design-files` (retensi file desain) |
+| `routes/console.php` | Jadwal otomatis `app:backup` dan `orders:prune-design-files` |
+| `app/Http/Middleware/RequestIdMiddleware.php` | Correlation ID `X-Request-Id`, Laravel `Context`, dan log `http.slow_request` |
+| `app/Http/Middleware/SecurityHeadersMiddleware.php` | Header keamanan HTTP defensif dan `HSTS` pada HTTPS |
+| `app/Support/AuditLogger.php` | Audit logger terstruktur dengan penyaringan field sensitif |
 | `app/Services/BackupService.php` | Logika backup dan restore |
 | `config/backup.php` | Folder backup, jumlah yang disimpan, path `mysqldump` |
 | `.env.staging.example`, `.env.production.example` | Contoh `.env` untuk server |
 
 ## Alur CI
 
-Workflow `CI` jalan di setiap push ke branch mana pun dan di setiap pull request. Isinya tiga job yang berjalan bersamaan:
+Workflow `CI` jalan di setiap push ke branch mana pun dan di setiap pull request. Isinya lima job yang berjalan bersamaan:
 
-| Job | Database | Yang dicek |
+| Job | Database / Runtime | Yang dicek |
 | --- | --- | --- |
+| Code style & dependency audit | PHP 8.3 | `php vendor/bin/pint --test` (blocking) dan ringkasan `composer audit --format=summary` ke GitHub Step Summary |
 | Test (SQLite) | SQLite di memori | `composer install`, `npm ci`, `npm run build`, lalu `php artisan test`. Build dijalankan dulu karena halaman Blade butuh `public/build/manifest.json` |
 | Backup dan restore (MySQL) | MySQL 8.0 | `migrate --seed`, buat satu file desain contoh, catat jumlah baris `products`, `categories`, `users`, jalankan `app:backup`, hapus semua data dengan `migrate:fresh` tanpa seed, jalankan `app:restore` dengan file backup tadi, lalu pastikan jumlah barisnya sama dan file desain contoh kembali |
 | Rollback migrasi (MySQL) | MySQL 8.0 | `migrate --step` (tiap migrasi punya batch sendiri), `migrate:rollback` berulang sampai tabel `migrations` kosong, lalu `migrate` lagi. Semua `down()` ikut teruji satu per satu |
+| Docker build & compose | Docker BuildKit + Trivy | Validasi `compose.yaml`, build target `runtime` dan `web`, cek user non-root, ekstensi PHP, `mysqldump`/`mysql`, manifest Vite, `schedule:list`, `nginx -t`, lalu scan kerentanan OS dan library dengan Trivy (`CRITICAL,HIGH`, `ignore-unfixed: true`) |
 
 Kalau salah satu job merah, jangan merge. Buka tab Actions di GitHub, klik job yang gagal, dan baca langkah yang gagal.
 
@@ -53,7 +64,12 @@ storage/app/backups/
 
 Folder backup ada di server yang sama dengan web. Kalau server rusak, backup ikut hilang. Salin isi `storage/app/backups/` ke tempat lain secara berkala (Google Drive, laptop, atau penyimpanan lain yang dipilih toko).
 
-`app:backup` belum dijadwalkan otomatis. Lihat bagian "Yang masih perlu diputuskan".
+`app:backup` dan `orders:prune-design-files --days=30` sudah dijadwalkan di `routes/console.php` (WIB, dengan `withoutOverlapping()`):
+
+- `app:backup`: setiap hari pukul 02.00 WIB
+- `orders:prune-design-files --days=30`: setiap Minggu pukul 03.00 WIB (menghapus file desain pesanan selesai atau dibatalkan yang melewati retensi, sambil mempertahankan `design_file_name` untuk jejak audit)
+
+Di Docker Compose, jadwal dijalankan oleh service `scheduler` (`php artisan schedule:work`). Di server tanpa Docker, pasang cron `php artisan schedule:run` setiap menit.
 
 ### Memulihkan dari backup
 
@@ -212,9 +228,27 @@ bash scripts/deploy.sh /var/www/printshop v1.1.0
 
 Kalau rollback migrasi gagal atau datanya rusak, pulihkan dari backup yang dibuat tepat sebelum deploy (`php artisan app:restore <nama-file>.sql`), lalu deploy tag lama.
 
+## Containerization (Docker & Compose)
+
+`Dockerfile` memakai build multi-stage 5 target berbasis tag Alpine yang dipin:
+
+1. `php-base`: `php:8.3-fpm-alpine3.25` dengan `apk upgrade`, ekstensi `bcmath`, `gd` (freetype, jpeg, webp), `intl`, `opcache`, `pcntl`, `pdo_mysql`, `zip`, `redis` (PECL), dan `mariadb-client` untuk `app:backup`/`app:restore`.
+2. `composer-deps`: install dependensi produksi (`--no-dev`) menggunakan `composer:2.11` dengan BuildKit bind/cache mount dan authoritative classmap.
+3. `assets`: build Vite dan Tailwind CSS 4 menggunakan `node:22-alpine3.25`.
+4. `runtime`: berjalan sebagai user non-root `appuser` (UID `1001`), port `9000`, `upload_max_filesize = 55M`, OPcache produksi aktif.
+5. `web`: `nginx/nginx-unprivileged:1.31-alpine3.24-slim` non-root, port `8080`, `client_max_body_size 55M`, menyajikan aset `/build/` langsung tanpa berbagi volume root.
+
+`compose.yaml` menjalankan 6 service: `app`, `web`, `worker` (`queue:work`), `scheduler` (`schedule:work`), `mysql:8.0`, dan `redis:8.6-alpine3.23`, lengkap dengan healthcheck, `depends_on: condition: service_healthy`, dan named volumes (`mysql_data`, `redis_data`, `app_storage`).
+
+## Observability, Healthcheck, dan Keamanan
+
+- **Healthcheck (`GET /health`)**: memeriksa koneksi database (`SELECT 1`), round-trip cache, dan izin tulis `storage/app` serta `storage/logs`. Mengembalikan HTTP `200` (`status: ok`) atau `503` (`status: degraded`) dengan `Cache-Control: no-store` tanpa membocorkan detail error internal.
+- **Correlation ID & JSON Log**: `RequestIdMiddleware` memvalidasi atau membuat UUID `X-Request-Id`, menyimpannya ke Laravel `Context`, dan mencatat `http.slow_request` bila durasi >= 1000 ms. Channel `stderr_json` di `config/logging.php` mengeluarkan log JSON terstruktur (default di Docker Compose).
+- **Audit Log (`AuditLogger`)**: mencatat event bisnis dan keamanan penting (`payment.recorded`, `order.status_updated`, `order.file_reviewed`, `webhook.xendit_processed`, `auth.two_factor_*`, `ops.backup_*`, `ops.restore_*`, `ops.design_files_pruned`) dengan redaksi otomatis pada key sensitif (`password`, `secret`, `token`, `recovery_code`, `recovery_codes`, `two_factor_secret`, `authorization`).
+- **Security Headers & Rate Limiting**: `SecurityHeadersMiddleware` menambahkan header defensif (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Permitted-Cross-Domain-Policies`, dan `Strict-Transport-Security` saat HTTPS). Throttle aktif pada `login` (5/menit), `checkout` (10/menit), `payment-initiate` (15/menit), `design-upload` (15/menit), dan `xendit-webhook` (60/menit).
+
 ## Yang masih perlu diputuskan
 
 - Server staging dan production belum ada. Workflow deploy baru jalan setelah server disiapkan dan secrets diisi.
-- `app:backup` belum dijadwalkan otomatis. Kalau mau harian, tambahkan jadwal di `routes/console.php` dan pasang cron `php artisan schedule:run` di server.
 - Tempat menyimpan salinan backup di luar server belum dipilih.
 - Domain staging dan production belum ada, jadi `APP_URL` di contoh `.env` masih kosong.

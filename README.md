@@ -1,5 +1,9 @@
 # Cipta Jaya Printing
 
+[![CI](https://github.com/RizkyCipta301105/ciptajaya-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RizkyCipta301105/ciptajaya-web/actions/workflows/ci.yml)
+
+`PHP 8.3` · `Laravel 13` · `MySQL 8.0` · `Redis 8` · `Docker Multi-Stage` · `GitHub Actions CI/CD`
+
 Web toko untuk **Cipta Jaya Printing**, usaha print, fotokopi, spanduk, dan ATK di Pekarungan, Sukodono, Sidoarjo. Dibuat untuk tugas praktikum Pemrograman Web dan Aplikasi (PENS) dengan Cipta Jaya Printing sebagai mitra UMKM.
 
 Pelanggan bisa melihat katalog, menghitung harga, mengunggah file desain, lalu memesan dan mengambil pesanan di toko. Bayarnya tunai saat ambil (sesuai kebiasaan toko) atau online. Pemilik toko mengelola pesanan, antrean kerja, pembayaran tunai, laporan, pengeluaran, produk, dan pengaturan toko dari halaman admin.
@@ -27,12 +31,44 @@ Dari 10 masalah klasik di kajian: 9 selesai, 1 di luar cakupan. Rincian per masa
 
 ## Stack
 
-- Laravel 13 (PHP 8.3+), Blade, Laravel Breeze untuk login dan registrasi
-- Tailwind CSS 4 lewat Vite, Alpine.js, font Archivo Variable
-- MySQL (SQLite di memori untuk test)
-- Pembayaran online: mode simulasi untuk demo, atau Xendit Invoices API v2 kalau sudah punya kunci
-- DomPDF (`barryvdh/laravel-dompdf`) untuk receipt PDF
-- Queue `database` untuk mengirim email receipt
+- Laravel 13 (PHP 8.3+), Blade, Laravel Breeze, dan 2FA TOTP (`pragmarx/google2fa` + `bacon/bacon-qr-code`) wajib untuk admin
+- Tailwind CSS 4 lewat Vite, Alpine.js, font Archivo Variable, dan `pdfjs-dist` untuk hitung halaman PDF di sisi browser
+- MySQL 8.0 (SQLite di memori untuk PHPUnit)
+- Redis 8 untuk cache, session, dan queue di Docker Compose (driver `database` tersedia untuk lokal)
+- Pembayaran online: mode simulasi untuk demo (`APP_ENV=local`), atau Xendit Invoices API v2 dengan webhook idempoten
+- DomPDF (`barryvdh/laravel-dompdf`) untuk receipt PDF dan `smalot/pdfparser` untuk verifikasi halaman PDF di server
+- Docker multi-stage non-root (`php-fpm` + `nginx/nginx-unprivileged`), Compose, dan GitHub Actions CI/CD
+
+## Arsitektur Sistem
+
+```mermaid
+flowchart LR
+    Client["Pelanggan & Admin"] --> Web["Nginx web (non-root :8080)"]
+    Web --> App["PHP-FPM app (non-root :9000)"]
+    App --> MySQL[("MySQL 8.0")]
+    App --> Redis[("Redis 8 (cache, session, queue)")]
+    App --> Storage[("Storage Privat (desain & backup)")]
+    App --> Xendit["Xendit API v2"]
+    Xendit -->|"POST /xendit/webhook (idempoten)"| Web
+    Worker["Worker (queue:work)"] --> Redis
+    Worker --> SMTP["SMTP / Email Receipt PDF"]
+    Scheduler["Scheduler (schedule:work)"] -->|"02:00 WIB"| Backup["app:backup"]
+    Scheduler -->|"Minggu 03:00 WIB"| Prune["orders:prune-design-files"]
+    Backup --> MySQL
+    Backup --> Storage
+    Prune --> Storage
+```
+
+## Sorotan Teknis (Backend & DevOps)
+
+| Area | Keputusan teknis |
+| --- | --- |
+| Konkurensi & Integritas Pembayaran | Pencatatan pembayaran tunai dan webhook Xendit dikunci dengan `lockForUpdate()` di dalam transaksi DB serta pengecekan idempoten `provider_transaction_id` |
+| Keamanan & 2FA | 2FA TOTP wajib untuk admin, kode pemulihan ter-hash, `Password::defaults()`, HTTP security headers (`nosniff`, `SAMEORIGIN`, `HSTS` di HTTPS), dan rate limit per endpoint (`login`, `checkout`, `payment-initiate`, `design-upload`, `xendit-webhook`) |
+| Performa & Caching | `StorefrontCache` menyimpan array skalar agar aman dengan `serializable_classes=false`, invalidasi otomatis lewat model event, serta ringkasan dashboard admin di-cache 5 menit tanpa menahan data operasional live |
+| Containerization Hardened | Dockerfile 5 stage (`php-base`, `composer-deps`, `assets`, `runtime`, `web`), base image Alpine terkini tanpa user root (`appuser` UID 1001 dan `nginx-unprivileged`), volume terpisah untuk DB, Redis, dan `storage/app` |
+| Observability & Audit | Endpoint `GET /health` (`200`/`503`), correlation ID `X-Request-Id` di Laravel `Context`, structured JSON log (`stderr_json`), log `http.slow_request`, dan `AuditLogger` dengan penyaringan field sensitif |
+| CI/CD & Disaster Recovery | 5 job GitHub Actions (`Code style & dependency audit`, `Test (SQLite)`, `Backup dan restore (MySQL)`, `Rollback migrasi (MySQL)`, `Docker build & compose` + scan Trivy), ditambah command `app:backup`, `app:restore`, dan `orders:prune-design-files` terjadwal |
 
 ## Fitur
 

@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
-FROM php:8.3-fpm-alpine3.21 AS php-base
+FROM php:8.3-fpm-alpine3.25 AS php-base
 
 RUN --mount=type=cache,target=/etc/apk/cache,sharing=locked \
+    apk upgrade && \
     apk add \
         freetype \
         icu-libs \
@@ -38,7 +39,7 @@ FROM php-base AS composer-deps
 
 WORKDIR /app
 
-COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11 /usr/bin/composer /usr/bin/composer
 
 RUN --mount=type=bind,source=composer.json,target=composer.json \
     --mount=type=bind,source=composer.lock,target=composer.lock \
@@ -58,7 +59,7 @@ COPY --link database ./database
 
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative --no-scripts
 
-FROM node:22-alpine3.21 AS assets
+FROM node:22-alpine3.25 AS assets
 
 WORKDIR /app
 
@@ -112,7 +113,7 @@ EXPOSE 9000
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["php-fpm"]
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine3.21 AS web
+FROM nginx/nginx-unprivileged:1.31-alpine3.24-slim AS web
 
 LABEL org.opencontainers.image.source="https://github.com/RizkyCipta301105/ciptajaya-web"
 
