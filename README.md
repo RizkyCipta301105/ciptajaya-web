@@ -181,7 +181,7 @@ Setelah webhook masuk, status bayar jadi **DP Dibayar** atau **Lunas**, dan pesa
 php artisan test
 ```
 
-Status terakhir: 133 test lulus. GitHub Actions menjalankan test ini di setiap push dan pull request, ditambah uji backup-restore dan rollback migrasi di MySQL (lihat [`docs/devops.md`](docs/devops.md)).
+Status terakhir: 142 test lulus. GitHub Actions menjalankan test ini di setiap push dan pull request, ditambah uji backup-restore dan rollback migrasi di MySQL (lihat [`docs/devops.md`](docs/devops.md)).
 
 ## Dokumen
 
